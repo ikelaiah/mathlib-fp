@@ -39,10 +39,19 @@ The optimized Win64 suite passed all 1,110 tests.
 
 ## Wavelets
 
-- [ ] Implement `TWaveletPlan` for Haar, Db2, Db4, and Db8.
-- [ ] Pass fixtures, round trip, energy, vanishing-moment, and short-length wrap checks.
-- [ ] Verify Haar parity and that `HaarTransform` results are unchanged.
-- [ ] Verify errors, aliasing, busy guard, storage ceiling, and zero warm allocations.
+- [x] Implement `TWaveletPlan` for Haar, Db2, Db4, and Db8.
+- [x] Pass fixtures, round trip, energy, vanishing-moment, and short-length wrap checks.
+- [x] Verify Haar parity and that `HaarTransform` results are unchanged.
+- [x] Verify errors, aliasing, busy guard, storage ceiling, and zero warm allocations.
+
+All 19 [spectral tests](../tests/TestSpectralPlans.pas) passed on checked
+Win64 and Win32 with FPC 3.2.2. Analysis and synthesis matched 44 fixture
+cases, including Db8 at N=2. Round trips and energy met the provisional
+`1e-13` budgets through N=65536. Full-depth Haar matched the unchanged
+2.17.0 `HaarTransform` in both directions at N=2, 4, 8, 1024 and 65536.
+Warm calls allocated nothing across the tested families and depths.
+The heap-traced Win64 spectral suite reported zero unfreed blocks.
+The optimized Win64 suite passed all 1,115 tests.
 
 ## Integration
 

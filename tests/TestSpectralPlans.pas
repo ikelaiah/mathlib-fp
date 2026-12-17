@@ -18,6 +18,11 @@ type
     procedure TestDCTValidationAndReuse;
     procedure TestDCTWarmAllocations;
     procedure TestDCTBusyGuard;
+    procedure TestWaveletFixtures;
+    procedure TestWaveletFiltersAndMoments;
+    procedure TestWaveletRoundTripsAndHaarParity;
+    procedure TestWaveletValidationAndReuse;
+    procedure TestWaveletBusyGuard;
     procedure TestFFTIndependentFixtureAndNormalizations;
     procedure TestSTFTIndependentFixtureAndEditedReconstruction;
     procedure TestFFTPreparedDestinationValidationAndReuse;
@@ -812,7 +817,8 @@ begin
   end;
 end;
 
-procedure CheckDCTVector(const Context: string; const Expected, Actual: array of Double);
+procedure CheckRelativeVector(const Context: string; const Expected, Actual: array of Double;
+  const Tolerance: Double);
 var
   I: SizeInt;
   Error, Energy: Double;
@@ -825,7 +831,12 @@ begin
     Error := Error + Sqr(Actual[I] - Expected[I]);
     Energy := Energy + Sqr(Expected[I]);
   end;
-  TAssert.AssertTrue(Context, Error <= 1E-24 * Energy);
+  TAssert.AssertTrue(Context, Error <= Sqr(Tolerance) * Energy);
+end;
+
+procedure CheckDCTVector(const Context: string; const Expected, Actual: array of Double);
+begin
+  CheckRelativeVector(Context, Expected, Actual, 1E-12);
 end;
 
 procedure TSpectralPlanTest.TestDCTFixtures;
@@ -1133,6 +1144,399 @@ begin
     end;
     AssertTrue('overlapping DCT rejected', Rejected);
     Plan.ExecuteInto(X, X, dkII);
+  finally
+    Plan.Free;
+  end;
+end;
+
+procedure CheckWaveletVector(const Context: string; const Expected, Actual: array of Double);
+begin
+  CheckRelativeVector(Context, Expected, Actual, 1E-13);
+end;
+
+procedure TSpectralPlanTest.TestWaveletFixtures;
+  procedure Check(Family: TWaveletFamily; Depth: Integer;
+    const Samples, Analysis, Synthesis: array of Double);
+  var
+    Plan: TWaveletPlan;
+    X: TDoubleArray;
+    Context: string;
+  begin
+    SetLength(X, Length(Samples));
+    Move(Samples[0], X[0], Length(X) * SizeOf(Double));
+    Context := Format(' family=%d N=%d L=%d', [Ord(Family), Length(X), Depth]);
+    Plan := TWaveletPlan.Create(Length(X), Family, Depth);
+    try
+      CheckWaveletVector('analysis' + Context, Analysis, Plan.Analyze(X));
+      CheckWaveletVector('synthesis' + Context, Synthesis, Plan.Synthesize(X));
+    finally
+      Plan.Free;
+    end;
+  end;
+begin
+  Check(wfHaar, 1, WaveletFixture2Input,
+    HaarFixture2L1Analysis, HaarFixture2L1Synthesis);
+  Check(wfDb2, 1, WaveletFixture2Input,
+    Db2Fixture2L1Analysis, Db2Fixture2L1Synthesis);
+  Check(wfDb4, 1, WaveletFixture2Input,
+    Db4Fixture2L1Analysis, Db4Fixture2L1Synthesis);
+  Check(wfDb8, 1, WaveletFixture2Input,
+    Db8Fixture2L1Analysis, Db8Fixture2L1Synthesis);
+  Check(wfHaar, 1, WaveletFixture4Input,
+    HaarFixture4L1Analysis, HaarFixture4L1Synthesis);
+  Check(wfHaar, 2, WaveletFixture4Input,
+    HaarFixture4L2Analysis, HaarFixture4L2Synthesis);
+  Check(wfDb2, 1, WaveletFixture4Input,
+    Db2Fixture4L1Analysis, Db2Fixture4L1Synthesis);
+  Check(wfDb2, 2, WaveletFixture4Input,
+    Db2Fixture4L2Analysis, Db2Fixture4L2Synthesis);
+  Check(wfDb4, 1, WaveletFixture4Input,
+    Db4Fixture4L1Analysis, Db4Fixture4L1Synthesis);
+  Check(wfDb4, 2, WaveletFixture4Input,
+    Db4Fixture4L2Analysis, Db4Fixture4L2Synthesis);
+  Check(wfDb8, 1, WaveletFixture4Input,
+    Db8Fixture4L1Analysis, Db8Fixture4L1Synthesis);
+  Check(wfDb8, 2, WaveletFixture4Input,
+    Db8Fixture4L2Analysis, Db8Fixture4L2Synthesis);
+  Check(wfHaar, 1, WaveletFixture8Input,
+    HaarFixture8L1Analysis, HaarFixture8L1Synthesis);
+  Check(wfHaar, 3, WaveletFixture8Input,
+    HaarFixture8L3Analysis, HaarFixture8L3Synthesis);
+  Check(wfDb2, 1, WaveletFixture8Input,
+    Db2Fixture8L1Analysis, Db2Fixture8L1Synthesis);
+  Check(wfDb2, 3, WaveletFixture8Input,
+    Db2Fixture8L3Analysis, Db2Fixture8L3Synthesis);
+  Check(wfDb4, 1, WaveletFixture8Input,
+    Db4Fixture8L1Analysis, Db4Fixture8L1Synthesis);
+  Check(wfDb4, 3, WaveletFixture8Input,
+    Db4Fixture8L3Analysis, Db4Fixture8L3Synthesis);
+  Check(wfDb8, 1, WaveletFixture8Input,
+    Db8Fixture8L1Analysis, Db8Fixture8L1Synthesis);
+  Check(wfDb8, 3, WaveletFixture8Input,
+    Db8Fixture8L3Analysis, Db8Fixture8L3Synthesis);
+  Check(wfHaar, 1, WaveletFixture48Input,
+    HaarFixture48L1Analysis, HaarFixture48L1Synthesis);
+  Check(wfHaar, 4, WaveletFixture48Input,
+    HaarFixture48L4Analysis, HaarFixture48L4Synthesis);
+  Check(wfDb2, 1, WaveletFixture48Input,
+    Db2Fixture48L1Analysis, Db2Fixture48L1Synthesis);
+  Check(wfDb2, 4, WaveletFixture48Input,
+    Db2Fixture48L4Analysis, Db2Fixture48L4Synthesis);
+  Check(wfDb4, 1, WaveletFixture48Input,
+    Db4Fixture48L1Analysis, Db4Fixture48L1Synthesis);
+  Check(wfDb4, 4, WaveletFixture48Input,
+    Db4Fixture48L4Analysis, Db4Fixture48L4Synthesis);
+  Check(wfDb8, 1, WaveletFixture48Input,
+    Db8Fixture48L1Analysis, Db8Fixture48L1Synthesis);
+  Check(wfDb8, 4, WaveletFixture48Input,
+    Db8Fixture48L4Analysis, Db8Fixture48L4Synthesis);
+  Check(wfHaar, 1, WaveletFixture96Input,
+    HaarFixture96L1Analysis, HaarFixture96L1Synthesis);
+  Check(wfHaar, 5, WaveletFixture96Input,
+    HaarFixture96L5Analysis, HaarFixture96L5Synthesis);
+  Check(wfDb2, 1, WaveletFixture96Input,
+    Db2Fixture96L1Analysis, Db2Fixture96L1Synthesis);
+  Check(wfDb2, 5, WaveletFixture96Input,
+    Db2Fixture96L5Analysis, Db2Fixture96L5Synthesis);
+  Check(wfDb4, 1, WaveletFixture96Input,
+    Db4Fixture96L1Analysis, Db4Fixture96L1Synthesis);
+  Check(wfDb4, 5, WaveletFixture96Input,
+    Db4Fixture96L5Analysis, Db4Fixture96L5Synthesis);
+  Check(wfDb8, 1, WaveletFixture96Input,
+    Db8Fixture96L1Analysis, Db8Fixture96L1Synthesis);
+  Check(wfDb8, 5, WaveletFixture96Input,
+    Db8Fixture96L5Analysis, Db8Fixture96L5Synthesis);
+  Check(wfHaar, 1, WaveletFixture1024Input,
+    HaarFixture1024L1Analysis, HaarFixture1024L1Synthesis);
+  Check(wfHaar, 10, WaveletFixture1024Input,
+    HaarFixture1024L10Analysis, HaarFixture1024L10Synthesis);
+  Check(wfDb2, 1, WaveletFixture1024Input,
+    Db2Fixture1024L1Analysis, Db2Fixture1024L1Synthesis);
+  Check(wfDb2, 10, WaveletFixture1024Input,
+    Db2Fixture1024L10Analysis, Db2Fixture1024L10Synthesis);
+  Check(wfDb4, 1, WaveletFixture1024Input,
+    Db4Fixture1024L1Analysis, Db4Fixture1024L1Synthesis);
+  Check(wfDb4, 10, WaveletFixture1024Input,
+    Db4Fixture1024L10Analysis, Db4Fixture1024L10Synthesis);
+  Check(wfDb8, 1, WaveletFixture1024Input,
+    Db8Fixture1024L1Analysis, Db8Fixture1024L1Synthesis);
+  Check(wfDb8, 10, WaveletFixture1024Input,
+    Db8Fixture1024L10Analysis, Db8Fixture1024L10Synthesis);
+end;
+
+procedure TSpectralPlanTest.TestWaveletFiltersAndMoments;
+  procedure Check(Family: TWaveletFamily; const H, G: array of Double);
+  const
+    N = 128;
+  var
+    Plan: TWaveletPlan;
+    X, Y: TDoubleArray;
+    J, Degree: Integer;
+  begin
+    Plan := TWaveletPlan.Create(N, Family, 1);
+    try
+      SetLength(X, N);
+      { A unit approximation or detail coefficient isolates one synthesis row. }
+      X[0] := 1;
+      Y := Plan.Synthesize(X);
+      for J := 0 to High(H) do AssertEquals('low tap', H[J], Y[J], 0.0);
+      X[0] := 0;
+      X[N div 2] := 1;
+      Y := Plan.Synthesize(X);
+      for J := 0 to High(G) do AssertEquals('high tap', G[J], Y[J], 0.0);
+      for Degree := 0 to Length(H) div 2 - 1 do
+      begin
+        for J := 0 to N - 1 do X[J] := IntPower((J + 1) / N, Degree);
+        Y := Plan.Analyze(X);
+        for J := 0 to (N - Length(H)) div 2 do
+          AssertEquals('interior detail', 0.0, Y[N div 2 + J], 1E-13);
+      end;
+    finally
+      Plan.Free;
+    end;
+  end;
+begin
+  Check(wfHaar, HaarFixtureLow, HaarFixtureHigh);
+  Check(wfDb2, Db2FixtureLow, Db2FixtureHigh);
+  Check(wfDb4, Db4FixtureLow, Db4FixtureHigh);
+  Check(wfDb8, Db8FixtureLow, Db8FixtureHigh);
+end;
+
+procedure TSpectralPlanTest.TestWaveletRoundTripsAndHaarParity;
+const
+  Sizes: array[0..6] of Integer = (2, 4, 8, 48, 96, 1024, 65536);
+  MaxDepth: array[0..6] of Integer = (1, 2, 3, 4, 5, 10, 16);
+  FilterSize: array[TWaveletFamily] of Integer = (2, 4, 8, 16);
+var
+  Plan: TWaveletPlan;
+  Family: TWaveletFamily;
+  X, Y: TDoubleArray;
+  I, J, N, Depth, Pattern: Integer;
+  OldSeed: Cardinal;
+  EX, EY: Extended;
+  Context: string;
+begin
+  OldSeed := RandSeed;
+  try
+    RandSeed := 218;
+    for I := 0 to High(Sizes) do
+    begin
+      N := Sizes[I];
+      AssertEquals('maximum levels', MaxDepth[I], TWaveletPlan.MaximumLevels(N));
+      SetLength(X, N);
+      for Family := Low(TWaveletFamily) to High(TWaveletFamily) do
+        for Depth := 1 to MaxDepth[I] do
+        begin
+          if (Depth <> 1) and (Depth <> MaxDepth[I]) and (Depth <> 3) then Continue;
+          Plan := TWaveletPlan.Create(N, Family, Depth);
+          try
+            AssertEquals('sample count', N, Plan.SampleCount);
+            AssertTrue('family', Family = Plan.Family);
+            AssertEquals('levels', Depth, Plan.Levels);
+            AssertEquals('approximation', N shr Depth, Plan.ApproximationCount);
+            for J := 1 to Depth do
+            begin
+              AssertEquals('offset', N shr J, Plan.DetailOffset(J));
+              AssertEquals('count', N shr J, Plan.DetailCount(J));
+            end;
+            AssertTrue('storage', Plan.RetainedBytes <= 16*N + 16*FilterSize[Family]);
+            for Pattern := 0 to 4 do
+            begin
+              Context := Format(' family=%d N=%d L=%d pattern=%d',
+                [Ord(Family), N, Depth, Pattern]);
+              for J := 0 to N - 1 do
+                case Pattern of
+                  0: X[J] := 0;
+                  1: X[J] := Ord(J = N - 1) * 1E-6;
+                  2: X[J] := -3;
+                  3: X[J] := Sqr((J + 1) / N);
+                  4: X[J] := (2 * Random - 1) * 1E6;
+                end;
+              Y := Copy(X);
+              Plan.AnalyzeInto(Y, Y);
+              EX := 0;
+              EY := 0;
+              for J := 0 to N - 1 do
+              begin
+                EX := EX + Sqr(X[J]);
+                EY := EY + Sqr(Y[J]);
+              end;
+              AssertTrue('energy' + Context, Abs(Sqrt(EX) - Sqrt(EY)) <= 1E-13 * Sqrt(EX));
+              if (Family = wfHaar) and (Plan.ApproximationCount = 1) then
+              begin
+                CheckWaveletVector('Haar forward' + Context, TDSPKit.HaarTransform(X, False), Y);
+                CheckWaveletVector('Haar inverse' + Context, TDSPKit.HaarTransform(X, True),
+                  Plan.Synthesize(X));
+              end;
+              Plan.SynthesizeInto(Y, Y);
+              CheckWaveletVector('round trip' + Context, X, Y);
+            end;
+            StartAllocationCounting;
+            try
+              Plan.AnalyzeInto(X, Y);
+              Plan.SynthesizeInto(Y, Y);
+            finally
+              StopAllocationCounting;
+            end;
+            AssertEquals('warm wavelet allocations', QWord(0), CountedAllocationCalls);
+          finally
+            Plan.Free;
+          end;
+        end;
+    end;
+  finally
+    RandSeed := OldSeed;
+  end;
+end;
+
+procedure TSpectralPlanTest.TestWaveletValidationAndReuse;
+var
+  Plan: TWaveletPlan;
+  BadFamily: TWaveletFamily;
+  X, Y: TDoubleArray;
+
+  procedure RejectPlan(N, Depth: SizeInt; Family: TWaveletFamily);
+  begin
+    try
+      TWaveletPlan.Create(N, Family, Depth).Free;
+      Fail('accepted invalid wavelet plan');
+    except
+      on EDSPError do ;
+    end;
+  end;
+
+  procedure RejectBoth;
+  var
+    Saved: TDoubleArray;
+    Inverse: Boolean;
+    I: Integer;
+  begin
+    Saved := Copy(Y);
+    for Inverse := False to True do
+    begin
+      try
+        if Inverse then Plan.SynthesizeInto(X, Y)
+        else Plan.AnalyzeInto(X, Y);
+        Fail('accepted invalid wavelet call');
+      except
+        on EDSPError do ;
+      end;
+      AssertEquals('unchanged length', Length(Saved), Length(Y));
+      for I := 0 to High(Y) do
+        AssertEquals('unchanged destination', Saved[I], Y[I], 0.0);
+    end;
+  end;
+
+begin
+  AssertEquals('odd length', 0, TWaveletPlan.MaximumLevels(3));
+  try
+    TWaveletPlan.MaximumLevels(0);
+    Fail('zero sample count');
+  except
+    on EDSPError do ;
+  end;
+  RejectPlan(-2, 1, wfHaar);
+  RejectPlan(1, 1, wfHaar);
+  RejectPlan(3, 1, wfDb4);
+  RejectPlan(48, 0, wfDb2);
+  RejectPlan(48, 5, wfDb8);
+  RejectPlan(High(SizeInt) - 1, 1, wfDb8);
+  FillChar(BadFamily, SizeOf(BadFamily), 9);
+  RejectPlan(2, 1, BadFamily);
+  Plan := TWaveletPlan.Create(2, wfHaar, 1);
+  try
+    try
+      Plan.DetailCount(0);
+      Fail('zero detail level');
+    except
+      on EDSPError do ;
+    end;
+    try
+      Plan.DetailOffset(2);
+      Fail('excess detail level');
+    except
+      on EDSPError do ;
+    end;
+    X := TDoubleArray.Create(1);
+    Y := TDoubleArray.Create(7, 8);
+    RejectBoth;
+    X := TDoubleArray.Create(1, 2);
+    SetLength(Y, 1);
+    RejectBoth;
+    Y := TDoubleArray.Create(7, 8);
+    X[0] := NaN;
+    RejectBoth;
+    X[0] := Infinity;
+    RejectBoth;
+    X[0] := MaxDouble;
+    X[1] := MaxDouble;
+    RejectBoth;
+    X := TDoubleArray.Create(3, -1);
+    Plan.AnalyzeInto(X, Y);
+    Plan.SynthesizeInto(Y, Y);
+    CheckWaveletVector('reused after errors', X, Y);
+  finally
+    Plan.Free;
+  end;
+end;
+
+type
+  TWaveletOverlapProbe = class(TThread)
+    Plan: TWaveletPlan;
+    Data: TDoubleArray;
+    Rejected: Boolean;
+    procedure Execute; override;
+  end;
+
+procedure TWaveletOverlapProbe.Execute;
+begin
+  try
+    Plan.SynthesizeInto(Data, Data);
+  except
+    on E: EDSPError do
+      if Pos('already executing', E.Message) > 0 then Rejected := True
+      else raise;
+  end;
+end;
+
+procedure TSpectralPlanTest.TestWaveletBusyGuard;
+const
+  N = 262144;
+var
+  Plan: TWaveletPlan;
+  Worker: TWaveletOverlapProbe;
+  X: TDoubleArray;
+  Attempt: Integer;
+  Rejected: Boolean;
+begin
+  SetLength(X, N);
+  Plan := TWaveletPlan.Create(N, wfDb8, 18);
+  try
+    Rejected := False;
+    for Attempt := 1 to 4 do
+    begin
+      Worker := TWaveletOverlapProbe.Create(True);
+      try
+        Worker.Plan := Plan;
+        SetLength(Worker.Data, N);
+        Worker.Start;
+        try
+          Plan.AnalyzeInto(X, X);
+        except
+          on E: EDSPError do
+            if Pos('already executing', E.Message) > 0 then Rejected := True
+            else raise;
+        end;
+        Worker.WaitFor;
+        AssertTrue('worker exception', Worker.FatalException = nil);
+        Rejected := Rejected xor Worker.Rejected;
+        if Rejected then Break;
+      finally
+        Worker.Free;
+      end;
+    end;
+    AssertTrue('overlapping wavelet call rejected', Rejected);
+    Plan.AnalyzeInto(X, X);
   finally
     Plan.Free;
   end;
