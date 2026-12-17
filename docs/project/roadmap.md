@@ -1211,7 +1211,7 @@ Version 2.16.0 implements the bounded real-double scope. See the
 [release notes](../releases/2.16.0/release-notes.md) and
 [qualification record](../releases/2.16.0/qualification.md).
 
-## Previous release: 2.17.0 — Exact big integers and rationals
+## Previous published stable release: 2.17.0 — Exact big integers and rationals
 
 Version 2.17.0 adds bounded variable-width signed integers and exact rationals
 in `MathBase.ExactArithmetic`. It provides arithmetic,
@@ -1241,7 +1241,7 @@ reproduction. The [resource measurements](../releases/2.17.0/exact-arithmetic-li
 record the selected 131,072-bit magnitude cap and native Windows measurements.
 The [release checklist](../../tasks/todo-2.17.md) tracks qualification.
 
-## Next release: 2.18.0 — Wavelets and DCT
+## Release candidate target: 2.18.0 — Wavelets and DCT
 
 Add multi-level discrete wavelet transforms with reconstruction within a
 documented floating-point tolerance for a small, fixed set of orthogonal
@@ -1258,6 +1258,8 @@ with an orthonormal scaling option on the reusable spectral plans.
 
 Wavelet packets, continuous wavelet transforms, biorthogonal families, and DST
 remain outside this release.
+
+See the [candidate notes](../releases/2.18.0/release-notes.md) and [qualification record](../releases/2.18.0/qualification.md).
 
 ## Planned 2.19.0 — SIMD dense multiplication (conditional)
 

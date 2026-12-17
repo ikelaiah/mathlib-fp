@@ -35,7 +35,9 @@ class NumericalMutationTests(unittest.TestCase):
         self.temporary.cleanup()
 
     def test_spectral_faults_are_loaded_once_and_still_target_the_source(self) -> None:
-        for base in (DEFAULT_CATALOGUE, ROOT / "tests/wavelet-dct-mutations.json"):
+        version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+        current = ROOT / "docs/releases" / version / "numerical-evidence.json"
+        for base in (DEFAULT_CATALOGUE, current):
             with self.subTest(base=base):
                 catalogue = load_mutation_catalogue(ROOT, base)
                 faults = [m for m in mutations_from_catalogue(catalogue)

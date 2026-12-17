@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "release": "2.17.0",
+  "release": "2.18.0",
   "support_matrix": "docs/project/support.md",
   "portability_evidence": "docs/releases/1.9.6/portability-evidence.json",
   "migration_rehearsal": "docs/releases/1.9.7/migration-rehearsal.json",
@@ -878,8 +878,7 @@
         "DetailCount",
         "RetainedBytes"
       ],
-      "maturity": "preview",
-      "target_release": "2.18.0",
+      "maturity": "stable",
       "scalars": ["double"],
       "shapes": ["dct_ii_iii", "periodic_multilevel_haar_db2_db4_db8"],
       "complexity": "DCT O(N log N) with FFT payload plus 32N bytes. Wavelets O(MN) with 16N + 16M bytes for M taps.",

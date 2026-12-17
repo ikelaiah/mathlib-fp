@@ -361,6 +361,11 @@ def documentation_gates(
         ],
     )
     qualification.run(
+        "wavelet-dct-reference-fixtures",
+        [sys.executable, str(ROOT / "tools" / "generate_wavelet_dct_fixtures.py"),
+         "--check"],
+    )
+    qualification.run(
         "exact-arithmetic-reference-fixtures",
         [
             sys.executable,
@@ -411,7 +416,9 @@ def documentation_gates(
         [
             sys.executable, str(ROOT / "tools" / "run_numerical_mutation.py"),
             "--compiler", compiler,
+            "--work-dir", str(qualification.work / "numerical-mutation"),
         ],
+        timeout=1800,
     )
     site = qualification.work / "docs-site" / release
     archive = qualification.work / f"mathlib-fp-docs-{release}.zip"
@@ -497,6 +504,16 @@ def benchmark_gate(
         "--result", str(qualification.work / "performance-results.json"),
     ])
     qualification.run("benchmark-validate", validation)
+    qualification.run(
+        "wavelet-dct-benchmark-compile",
+        [compiler, "-B", "-O3", "-FcUTF8", f"-Fu{ROOT / 'src'}",
+         f"-Fu{ROOT / 'benchmarks'}", f"-FU{directory}", f"-FE{directory}",
+         str(ROOT / "benchmarks" / "WaveletDCTBenchmarkRunner.lpr")],
+    )
+    qualification.run(
+        "wavelet-dct-benchmark-run",
+        [str(executable_path(directory, "WaveletDCTBenchmarkRunner"))],
+    )
 
 
 def portability_gate(
