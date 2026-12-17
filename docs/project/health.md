@@ -1,20 +1,20 @@
 # Release maintenance view
 
-Refreshed for 2.17.0.
+Refreshed for 2.18.0.
 
 Counts describe the current source/API and curated capability inventory.
 They are not a scorecard or a substitute for numerical and platform evidence.
 
-- Units and declaration rows come from the [current API snapshot](../reference/api/public-api-2.17.0.json).
+- Units and declaration rows come from the [current API snapshot](../reference/api/public-api-2.18.0.json).
 - Stable families come from [capabilities.json](../reference/capabilities.json); zero means this curated inventory has no separately measured family for that domain.
 - Example counts use domain labels in [examples/README.md](../../examples/README.md); shared examples may count in more than one domain.
-- Qualification status is in the [2.17.0 report](../releases/2.17.0/qualification.md).
+- Qualification status is in the [2.18.0 report](../releases/2.18.0/qualification.md).
 
 | Domain | Stable capability families | Units | Public API rows | Runnable examples | Important limitations |
 | --- | ---: | ---: | ---: | ---: | --- |
 | AlgebraLib | 14 | 14 | 1217 | 14 | Serial baselines plus opt-in parallel dense multiplication; sparse fill is data dependent; partial eigensystems target largest magnitude |
 | CombinatoricsLib | 0 | 1 | 45 | 2 | Exact factorial and binomial coefficients capped at 131,072 bits |
-| EngineeringLib | 3 | 8 | 472 | 6 | SOS Butterworth/Chebyshev I prototype orders 1–12; no equiripple, resampling or broader wavelet families |
+| EngineeringLib | 4 | 8 | 505 | 7 | Periodic Haar, Db2, Db4 and Db8 only. DCT-II/III and wavelets use one-dimensional double arrays |
 | FinanceLib | 0 | 3 | 71 | 2 | Documented rate/time conventions and bounded numerical models |
 | GeometryLib | 0 | 1 | 133 | 1 | Zero/non-finite normalization and degenerate constructions follow explicit contracts |
 | InterchangeLib | 2 | 1 | 18 | 2 | Selected adapters including GLM/PLS prediction; no arbitrary model/decomposition graphs |
@@ -26,16 +26,16 @@ They are not a scorecard or a substitute for numerical and platform evidence.
 | StatsLib | 3 | 4 | 245 | 9 | Bernoulli/Poisson GLMs with offsets/exposure and integer frequencies; no analytic weights, regularization or robust covariance; moderate dense data |
 | TimeSeriesLib | 1 | 2 | 116 | 4 | Linear-Gaussian filtering/forecasting baseline; no missing-observation or smoothing workflow |
 
-The snapshot contains 56 units and 3,352 declarations. The example catalogue
-contains 55 programs.
+The snapshot contains 56 units and 3,385 declarations. The example catalogue
+contains 56 programs.
 Declarations include advanced, compatibility and specialization support; they
 are not a count of recommended application entry points.
 
 ## Current evidence
 
-See the [numerical catalogue](../releases/2.17.0/numerical-evidence.json),
-[workflow qualification](../releases/2.17.0/workflow-qualification.md),
-[performance contract](../releases/2.17.0/performance-evidence.json), and
+See the [numerical catalogue](../releases/2.18.0/numerical-evidence.json),
+[workflow qualification](../releases/2.18.0/workflow-qualification.md),
+[performance contract](../releases/2.18.0/performance-evidence.json), and
 [support matrix](support.md). The [historical 1.9.9 provenance audit](../releases/1.9.9/provenance-audit.md)
 remains frozen evidence for its own baseline; new numerical families carry
 their own cited provenance and validation in the current release.

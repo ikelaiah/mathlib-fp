@@ -1241,11 +1241,11 @@ reproduction. The [resource measurements](../releases/2.17.0/exact-arithmetic-li
 record the selected 131,072-bit magnitude cap and native Windows measurements.
 The [release checklist](../../tasks/todo-2.17.md) tracks qualification.
 
-## Next release: 2.18.0 — Wavelets and DCT
+## Previous release: 2.18.0 — Wavelets and DCT
 
-Add multi-level discrete wavelet transforms with reconstruction within a
+Version 2.18.0 adds multi-level discrete wavelet transforms with reconstruction within a
 documented floating-point tolerance for a small, fixed set of orthogonal
-Daubechies filters alongside the existing Haar transform. Build DCT-II/DCT-III
+Daubechies filters alongside the existing Haar transform. It provides DCT-II/DCT-III
 with an orthonormal scaling option on the reusable spectral plans.
 
 - Gate: filter coefficients match published tables; forward/inverse round
@@ -1259,7 +1259,9 @@ with an orthonormal scaling option on the reusable spectral plans.
 Wavelet packets, continuous wavelet transforms, biorthogonal families, and DST
 remain outside this release.
 
-## Planned 2.19.0 — SIMD dense multiplication (conditional)
+See the [release notes](../releases/2.18.0/release-notes.md) and [qualification record](../releases/2.18.0/qualification.md).
+
+## Next release: 2.19.0 — SIMD dense multiplication (conditional)
 
 Add an optional x86-64 SSE2/AVX2 micro-kernel for typed dense multiplication,
 enabled at compile time and written in this source tree. The portable Pascal
@@ -1445,8 +1447,8 @@ review; lanes may be reordered or rejected.
 - broader practical wavelet support.
 
 Activation requires clear API boundaries, reference evidence, and demonstrated
-workflow value. Daubechies wavelets and DCT-II/III are scheduled for 2.18.0;
-windowed FIR design and resampling are deferred workflow scopes.
+workflow value. Daubechies wavelets and DCT-II/III shipped in 2.18.0.
+Windowed FIR design and resampling are deferred workflow scopes.
 
 #### Statistics II
 

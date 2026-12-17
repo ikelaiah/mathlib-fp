@@ -6,7 +6,8 @@ current `src/` interfaces. The historical 1.9 baseline
 (`docs/public-api-1.9.json` + `docs/releases/1.9.0/api-reference.md`) is immutable and is
 never regenerated here; the current release (default reads `VERSION`) is
 written to its own `public-api-<release>.json` + `API_REFERENCE_<release>.md`
-files."""
+files. Use --next-minor to stage the next minor release without changing
+VERSION or the published API baseline."""
 
 from __future__ import annotations
 
@@ -30,7 +31,17 @@ assert DECISION_INPUT is not None
 CURRENT_RELEASE = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
 
 
-def snapshot_paths(release: str) -> tuple[Path, Path]:
+def next_minor_release(current: str) -> str:
+    major, minor, _ = current.split(".")
+    return f"{major}.{int(minor) + 1}.0"
+
+
+def snapshot_paths(release: str, *, preview: bool = False) -> tuple[Path, Path]:
+    if preview:
+        if release != next_minor_release(CURRENT_RELEASE):
+            raise ValueError("a preview must target the next minor release")
+        directory = DOCS / "reference" / "api"
+        return directory / f"public-api-{release}.json", directory / f"reference-{release}.md"
     if release != CURRENT_RELEASE:
         raise ValueError("only the current API snapshot can be regenerated")
     return LAYOUT.artifact("public_api"), LAYOUT.artifact("api_reference")
@@ -571,14 +582,17 @@ def main() -> int:
         description="Write the versioned public-API snapshot and reference "
         "for the current src/ interfaces."
     )
-    parser.add_argument(
+    target = parser.add_mutually_exclusive_group()
+    target.add_argument(
         "--release",
         default=CURRENT_RELEASE,
         help=f"release version used in the output file names (default {CURRENT_RELEASE})",
     )
+    target.add_argument("--next-minor", action="store_true",
+                        help="stage the next minor snapshot alongside the current release")
     args = parser.parse_args()
-    release = args.release
-    output_path, reference_path = snapshot_paths(release)
+    release = next_minor_release(CURRENT_RELEASE) if args.next_minor else args.release
+    output_path, reference_path = snapshot_paths(release, preview=args.next_minor)
     decision = load_decision(DECISION_INPUT)
     units = []
     declaration_count = 0

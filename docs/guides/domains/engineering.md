@@ -21,6 +21,7 @@ workspace.
 | Fluid/pipe calculation | `TFluidDynamicsKit` | [Fluid methods](#engineeringlibfluiddynamics-tfluiddynamicskit) |
 | Heat/thermodynamic calculation | `TThermodynamicsKit` | [Thermodynamic methods](#engineeringlibthermodynamics-tthermodynamicskit) |
 | FFT convolution or filtering | `TDSPKit` | [DSP selection](applied-numerics.md#choose-a-transform-or-convolution) |
+| Compress a real signal (2.18.0) | `TDCTPlan` or `TWaveletPlan` | [Choose a basis and depth](applied-numerics.md#cosine-and-wavelet-transforms) |
 | Legacy power-of-two spectrum | `TSignalKit` | [Signal methods](#engineeringlibsignal-tsignalkit) |
 | Physical unit conversion | `TUnitConversionKit` | [Conversion contract](#engineeringlibunitconversion-tunitconversionkit) |
 
@@ -69,6 +70,34 @@ Independent record instances are reentrant; concurrent mutation of one record
 requires caller synchronization. The portable serial direct and FFT paths are
 the stable oracle. Equiripple and Chebyshev/elliptic/Bessel design, wavelet
 packets, and parallel/SIMD dispatch remain outside 1.8.
+
+## Signal compression in 2.18.0
+
+Use `EngineeringLib.DSP` and the existing `TDoubleArray` type. A cosine
+coefficient describes a basis function spanning the whole block. A wavelet
+detail describes a change at a particular position and scale. To choose a
+transform, compare the reconstruction error at the same coefficient count
+on representative data.
+
+[Example 55](../../../examples/55_wavelet_dct_compression.pas) keeps the 64
+largest magnitudes across all 1,024 coefficients, including approximations.
+Ties go to the lower index. The example zeroes the rest, reconstructs the
+signal and reports `||x - reconstructed||₂ / ||x||₂`.
+
+| Signal | Haar, full depth | Db2, 6 levels | Db4, 6 levels | Db8, 6 levels | Orthonormal DCT-II |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Doppler | 0.169359 | 0.079496 | 0.045040 | 0.038844 | 0.186188 |
+| HeaviSine | 0.048720 | 0.006784 | 0.001905 | 0.004492 | 0.029829 |
+
+Db8 gives the smallest error on Doppler, where the DCT loses more detail
+than Haar. Db4 gives the smallest error on HeaviSine. These errors measure
+the effect of discarding coefficients. A file format would also need to
+store positions and values, so the fraction retained alone cannot predict
+compressed file size.
+
+For unedited round trips, coefficient offsets and the periodic boundary
+convention, see [cosine and wavelet transforms](applied-numerics.md#cosine-and-wavelet-transforms).
+The published 2.17 `TDSPKit.HaarTransform` remains available unchanged.
 
 ## Exception Hierarchy
 

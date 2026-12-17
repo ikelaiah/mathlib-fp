@@ -5,6 +5,7 @@ unit SpectralPlanBenchmarks;
 interface
 
 procedure RunV250SpectralPlanBenchmarks;
+procedure RunWaveletDCTBenchmarks;
 
 implementation
 
@@ -351,6 +352,131 @@ begin
   finally
     FFTPlan.Free;
     Plan.Free;
+  end;
+end;
+
+procedure BenchmarkRealPlan(const N, Depth, Builds, Calls: SizeInt;
+  const Family: TWaveletFamily);
+const
+  Names: array[TWaveletFamily] of string = ('Haar', 'Db2', 'Db4', 'Db8');
+var
+  DCT: TDCTPlan;
+  Wavelet: TWaveletPlan;
+  X, C, Y: TDoubleArray;
+  I, Bytes, Ceiling: SizeInt;
+  Started: Int64;
+  BuildTime, ForwardTime, InverseTime, Error, Energy, Limit: Double;
+  Name: string;
+  ForwardAllocations, InverseAllocations: QWord;
+  FFT: TFFTPlan;
+
+  procedure CreatePlan;
+  begin
+    if Depth = 0 then DCT := TDCTPlan.Create(N)
+    else Wavelet := TWaveletPlan.Create(N, Family, Depth);
+  end;
+
+  procedure FreePlan;
+  begin
+    if Depth = 0 then DCT.Free else Wavelet.Free;
+  end;
+
+  procedure Execute(const Inverse: Boolean);
+  begin
+    if Depth = 0 then
+    begin
+      if Inverse then DCT.ExecuteInto(C, Y, dkIII)
+      else DCT.ExecuteInto(X, C, dkII);
+    end
+    else if Inverse then Wavelet.SynthesizeInto(C, Y)
+    else Wavelet.AnalyzeInto(X, C);
+  end;
+
+  function Measure(const Inverse: Boolean; out Allocations: QWord): Double;
+  var
+    Start: Int64;
+    J: SizeInt;
+  begin
+    Execute(Inverse);
+    BeginAllocationCount;
+    try
+      Start := ReadBenchmarkCounter;
+      for J := 1 to Calls do Execute(Inverse);
+      Result := CounterDeltaMilliseconds(ReadBenchmarkCounter - Start) / Calls;
+    finally
+      EndAllocationCount;
+    end;
+    Allocations := AllocationCalls;
+  end;
+
+begin
+  SetLength(X, N);
+  SetLength(C, N);
+  SetLength(Y, N);
+  for I := 0 to N - 1 do X[I] := Sin(0.013 * I) + 0.25 * Cos(0.031 * I);
+  if Depth = 0 then
+  begin
+    Name := 'DCT';
+    Limit := 1E-12;
+    FFT := TFFTPlan.Create(N);
+    try
+      Ceiling := FFT.RetainedBytes + 32 * N;
+    finally
+      FFT.Free;
+    end;
+  end
+  else
+  begin
+    Name := Names[Family];
+    Limit := 1E-13;
+    Ceiling := 16 * N + 16 * (2 shl Ord(Family));
+  end;
+  Started := ReadBenchmarkCounter;
+  for I := 1 to Builds do
+  begin
+    CreatePlan;
+    FreePlan;
+  end;
+  BuildTime := CounterDeltaMilliseconds(ReadBenchmarkCounter - Started) / Builds;
+  CreatePlan;
+  try
+    if Depth = 0 then Bytes := DCT.RetainedBytes else Bytes := Wavelet.RetainedBytes;
+    ForwardTime := Measure(False, ForwardAllocations);
+    InverseTime := Measure(True, InverseAllocations);
+    Error := 0;
+    Energy := 0;
+    for I := 0 to N - 1 do
+    begin
+      Error := Error + Sqr(X[I] - Y[I]);
+      Energy := Energy + Sqr(X[I]);
+    end;
+    Error := Sqrt(Error / Energy);
+    if not (Error <= Limit) or (Bytes <= 0) or (Bytes > Ceiling) or
+       (ForwardAllocations <> 0) or (InverseAllocations <> 0) then
+      raise Exception.CreateFmt('%s N=%d failed reconstruction or memory checks', [Name, N]);
+    WriteLn(Name, ',', N, ',', Depth, ',', Builds, ',', Calls, ',',
+      BuildTime:0:7, ',', ForwardTime:0:7, ',', InverseTime:0:7, ',', Bytes,
+      ',', ForwardAllocations, ',', InverseAllocations, ',', FloatToStr(Error));
+  finally
+    FreePlan;
+  end;
+end;
+
+procedure RunWaveletDCTBenchmarks;
+var
+  Family: TWaveletFamily;
+begin
+  DefaultFormatSettings.DecimalSeparator := '.';
+  WriteLn('plan,n,levels,builds,calls,create_free_ms,forward_ms,inverse_ms,',
+    'retained_bytes,forward_allocations,inverse_allocations,relative_l2');
+  BenchmarkRealPlan(1009, 0, 30, 100, wfHaar);
+  BenchmarkRealPlan(1024, 0, 100, 200, wfHaar);
+  BenchmarkRealPlan(65536, 0, 5, 10, wfHaar);
+  for Family := wfHaar to wfDb8 do
+  begin
+    BenchmarkRealPlan(96, 5, 1000, 2000, Family);
+    BenchmarkRealPlan(1024, 6, 500, 500, Family);
+    BenchmarkRealPlan(65536, 16, 30, 20, Family);
   end;
 end;
 

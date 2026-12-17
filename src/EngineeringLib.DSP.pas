@@ -177,6 +177,65 @@ type
     function RetainedBytes: SizeInt;
   end;
 
+  TDCTKind = (dkII, dkIII);
+  TDCTNormalization = (dnOrthonormal, dnNone);
+
+  { Orthonormal II and III are inverses. With dnNone the pair scales by 2N.
+    ExecuteInto allows exact aliasing and rejects overlapping calls. }
+  TDCTPlan = class
+  private
+    FLength, FRetainedBytes: SizeInt;
+    FBusy: LongInt;
+    FFFT: TFFTPlan;
+    FWork, FPhase: TComplexArray;
+    procedure Forward(const Input: TDoubleArray; const Ortho: Boolean);
+    procedure Backward(const Input: TDoubleArray; const Ortho: Boolean);
+  public
+    constructor Create(const ATransformLength: SizeInt);
+    destructor Destroy; override;
+    function Execute(const Input: TDoubleArray; const Kind: TDCTKind;
+      const Normalization: TDCTNormalization = dnOrthonormal): TDoubleArray;
+    procedure ExecuteInto(const Input: TDoubleArray;
+      var Destination: TDoubleArray; const Kind: TDCTKind;
+      const Normalization: TDCTNormalization = dnOrthonormal);
+    function TransformLength: SizeInt;
+    function RetainedBytes: SizeInt;
+  end;
+
+  TWaveletFamily = (wfHaar, wfDb2, wfDb4, wfDb8);
+
+  { Periodic analysis packs [a_L, d_L, ..., d_1]. Level 1 is finest.
+    Into methods support exact aliasing. Use separate plans concurrently. }
+  TWaveletPlan = class
+  private
+    FSampleCount, FLevels, FRetainedBytes: SizeInt;
+    FFamily: TWaveletFamily;
+    FBusy: LongInt;
+    FLow, FHigh, FWork, FStage: TDoubleArray;
+    procedure AnalyzeLevel(const Active: SizeInt);
+    procedure SynthesizeLevel(const Active: SizeInt);
+    procedure TransformInto(const Input: TDoubleArray;
+      var Destination: TDoubleArray; const Inverse: Boolean);
+  public
+    constructor Create(const ASampleCount: SizeInt;
+      const AFamily: TWaveletFamily; const ALevels: SizeInt);
+    destructor Destroy; override;
+    class function MaximumLevels(const ASampleCount: SizeInt): SizeInt; static;
+    function Analyze(const Input: TDoubleArray): TDoubleArray;
+    procedure AnalyzeInto(const Input: TDoubleArray;
+      var Destination: TDoubleArray);
+    function Synthesize(const Coefficients: TDoubleArray): TDoubleArray;
+    procedure SynthesizeInto(const Coefficients: TDoubleArray;
+      var Destination: TDoubleArray);
+    function SampleCount: SizeInt;
+    function Family: TWaveletFamily;
+    function Levels: SizeInt;
+    function ApproximationCount: SizeInt;
+    function DetailOffset(const Level: SizeInt): SizeInt;
+    function DetailCount(const Level: SizeInt): SizeInt;
+    function RetainedBytes: SizeInt;
+  end;
+
   { Fixed-geometry full-spectrum STFT analysis and weighted overlap-add
     synthesis for one finite real-double signal. }
   TSTFTPlan = class
@@ -1010,16 +1069,11 @@ begin
   end;
 end;
 
-constructor TFFTPlan.Create(const ATransformLength: SizeInt);
+function FFTStorage(const FLength: SizeInt; out FWorkLength: SizeInt;
+  out FIsBluestein: Boolean): SizeInt;
 var
-  I, Bit, Bits, ReverseIndex, Value, MinimumWork, TotalBytes,
-    ArrayBytes: SizeInt;
-  Angle, ChirpAngle: Double;
-  Chirp: TComplex;
+  MinimumWork, TotalBytes, ArrayBytes: SizeInt;
 begin
-  inherited Create;
-  FBusy := 0;
-  FLength := ATransformLength;
   if FLength < 1 then
     raise EDSPError.Create('TFFTPlan.Create: TransformLength must be positive.');
 
@@ -1062,6 +1116,18 @@ begin
       'TFFTPlan.Create retained storage');
   end;
 
+  Result := TotalBytes;
+end;
+
+constructor TFFTPlan.Create(const ATransformLength: SizeInt);
+var
+  I, Bit, Bits, ReverseIndex, Value, TotalBytes: SizeInt;
+  Angle, ChirpAngle: Double;
+  Chirp: TComplex;
+begin
+  inherited Create;
+  FLength := ATransformLength;
+  TotalBytes := FFTStorage(FLength, FWorkLength, FIsBluestein);
   SetLength(FWorkspace, FWorkLength);
   SetLength(FBitReverse, FWorkLength);
   SetLength(FTwiddles, FWorkLength div 2);
@@ -1275,6 +1341,386 @@ end;
 function TFFTPlan.RetainedBytes: SizeInt;
 begin
   Result := FRetainedBytes;
+end;
+
+constructor TDCTPlan.Create(const ATransformLength: SizeInt);
+var
+  K, WorkLength, Bytes: SizeInt;
+  Bluestein: Boolean;
+  Angle: Double;
+begin
+  inherited Create;
+  FLength := ATransformLength;
+  if FLength < 1 then
+    raise EDSPError.Create('TDCTPlan.Create: TransformLength must be positive.');
+  Bytes := CheckedArrayBytes(FLength, 2 * SizeOf(TComplex), 'TDCTPlan.Create');
+  FRetainedBytes := CheckedByteSum(Bytes,
+    FFTStorage(FLength, WorkLength, Bluestein), 'TDCTPlan.Create');
+  FFFT := TFFTPlan.Create(FLength);
+  SetLength(FWork, FLength);
+  SetLength(FPhase, FLength);
+  for K := 0 to FLength - 1 do
+  begin
+    Angle := DSP_PI * Double(K) / (2.0 * Double(FLength));
+    FPhase[K] := TComplex.Create(Cos(Angle), Sin(Angle));
+  end;
+end;
+
+destructor TDCTPlan.Destroy;
+begin
+  FFFT.Free;
+  inherited Destroy;
+end;
+
+function TDCTPlan.TransformLength: SizeInt;
+begin
+  Result := FLength;
+end;
+
+function TDCTPlan.RetainedBytes: SizeInt;
+begin
+  Result := FRetainedBytes;
+end;
+
+function DCTIndex(const I, N: SizeInt): SizeInt; inline;
+begin
+  { Even samples in order followed by odd samples in reverse. }
+  if Odd(I) then Result := N - 1 - I div 2 else Result := I div 2;
+end;
+
+procedure TDCTPlan.Forward(const Input: TDoubleArray; const Ortho: Boolean);
+var
+  K: SizeInt;
+  Scale: Double;
+begin
+  for K := 0 to FLength - 1 do
+    FWork[DCTIndex(K, FLength)] := TComplex.Create(Input[K], 0.0);
+  FFFT.ExecuteInto(FWork, FWork, False, fnNone);
+  if Ortho then
+  begin
+    FWork[0].Re := FWork[0].Re / Sqrt(Double(FLength));
+    Scale := Sqrt(2.0 / Double(FLength));
+  end
+  else
+  begin
+    FWork[0].Re := 2.0 * FWork[0].Re;
+    Scale := 2.0;
+  end;
+  for K := 1 to FLength - 1 do
+    FWork[K].Re := Scale * (FWork[K].Re * FPhase[K].Re +
+      FWork[K].Im * FPhase[K].Im);
+end;
+
+procedure TDCTPlan.Backward(const Input: TDoubleArray; const Ortho: Boolean);
+var
+  K: SizeInt;
+  Scale: Double;
+begin
+  FWork[0] := TComplex.Create(Input[0], 0.0);
+  Scale := 1.0;
+  if Ortho then
+  begin
+    FWork[0].Re := Input[0] / Sqrt(Double(FLength));
+    Scale := 1.0 / Sqrt(2.0 * Double(FLength));
+  end;
+  { The reflected coefficient supplies the negative imaginary component
+    of the phase-rotated spectrum. The inverse FFT is unscaled. }
+  for K := 1 to FLength - 1 do
+    FWork[K] := TComplex.Create(Input[K] * Scale,
+      -Input[FLength - K] * Scale) * FPhase[K];
+  FFFT.ExecuteInto(FWork, FWork, True, fnNone);
+end;
+
+function TDCTPlan.Execute(const Input: TDoubleArray; const Kind: TDCTKind;
+  const Normalization: TDCTNormalization): TDoubleArray;
+begin
+  Result := nil;
+  SetLength(Result, FLength);
+  ExecuteInto(Input, Result, Kind, Normalization);
+end;
+
+procedure TDCTPlan.ExecuteInto(const Input: TDoubleArray;
+  var Destination: TDoubleArray; const Kind: TDCTKind;
+  const Normalization: TDCTNormalization);
+var
+  I: SizeInt;
+begin
+  AcquireBusyFlag(FBusy, 'TDCTPlan.ExecuteInto');
+  try
+    if (Length(Input) <> FLength) or (Length(Destination) <> FLength) then
+      raise EDSPError.CreateFmt('TDCTPlan.ExecuteInto: both lengths must be %d.',
+        [FLength]);
+    if not (Normalization in [dnOrthonormal, dnNone]) then
+      raise EDSPError.Create('TDCTPlan.ExecuteInto: unknown normalization.');
+    RequireFinite(Input, 'TDCTPlan.ExecuteInto');
+    try
+      case Kind of
+        dkII: Forward(Input, Normalization = dnOrthonormal);
+        dkIII: Backward(Input, Normalization = dnOrthonormal);
+      else
+        raise EDSPError.Create('TDCTPlan.ExecuteInto: unknown kind.');
+      end;
+      for I := 0 to FLength - 1 do
+        if not IsFiniteDouble(FWork[I].Re) then
+          raise EDSPError.Create('TDCTPlan.ExecuteInto: numerical overflow.');
+    except
+      on E: EMathError do
+        raise EDSPError.Create('TDCTPlan.ExecuteInto: floating-point failure.');
+    end;
+    for I := 0 to FLength - 1 do
+      if Kind = dkII then Destination[I] := FWork[I].Re
+      else Destination[I] := FWork[DCTIndex(I, FLength)].Re;
+  finally
+    ReleaseBusyFlag(FBusy);
+  end;
+end;
+
+{ Minimum-phase low-pass taps rounded to binary64 from the spectral
+  factorization in tools/generate_wavelet_dct_fixtures.py. }
+const
+  HaarLow: array[0..1] of Double = (
+    7.07106781186547572737e-01,
+    7.07106781186547572737e-01);
+  Db2Low: array[0..3] of Double = (
+    4.82962913144534156107e-01,
+    8.36516303737807942476e-01,
+    2.24143868042013388875e-01,
+    -1.29409522551260369738e-01);
+  Db4Low: array[0..7] of Double = (
+    2.30377813308896506328e-01,
+    7.14846570552915672181e-01,
+    6.30880767929858921050e-01,
+    -2.79837694168598542788e-02,
+    -1.87034811719093085891e-01,
+    3.08413818355607639854e-02,
+    3.28830116668851965556e-02,
+    -1.05974017850690317016e-02);
+  Db8Low: array[0..15] of Double = (
+    5.44158422431040081357e-02,
+    3.12871590914299946284e-01,
+    6.75630736297289757886e-01,
+    5.85354683654206731092e-01,
+    -1.58291052563493059302e-02,
+    -2.84015542961546907375e-01,
+    4.72484573913282794588e-04,
+    1.28747426620478472303e-01,
+    -1.73693010018075473522e-02,
+    -4.40882539307947546314e-02,
+    1.39810279173982823786e-02,
+    8.74609404740577661697e-03,
+    -4.87035299345157414452e-03,
+    -3.91740373376947049761e-04,
+    6.75449406450569331435e-04,
+    -1.17476784124769534768e-04);
+
+class function TWaveletPlan.MaximumLevels(const ASampleCount: SizeInt): SizeInt;
+var
+  Active: SizeInt;
+begin
+  if ASampleCount < 1 then
+    raise EDSPError.Create('TWaveletPlan.MaximumLevels: sample count must be positive.');
+  Active := ASampleCount;
+  Result := 0;
+  while not Odd(Active) do
+  begin
+    Inc(Result);
+    Active := Active div 2;
+  end;
+end;
+
+constructor TWaveletPlan.Create(const ASampleCount: SizeInt;
+  const AFamily: TWaveletFamily; const ALevels: SizeInt);
+var
+  WorkBytes: SizeInt;
+
+  procedure PrepareFilters(const Taps: array of Double);
+  var
+    J: SizeInt;
+  begin
+    SetLength(FLow, Length(Taps));
+    SetLength(FHigh, Length(Taps));
+    for J := 0 to High(Taps) do
+    begin
+      FLow[J] := Taps[J];
+      FHigh[J] := Taps[High(Taps) - J];
+      if Odd(J) then FHigh[J] := -FHigh[J];
+    end;
+  end;
+
+begin
+  inherited Create;
+  if (ALevels < 1) or (ALevels > MaximumLevels(ASampleCount)) then
+    raise EDSPError.Create('TWaveletPlan.Create: invalid decomposition depth.');
+  FSampleCount := ASampleCount;
+  FLevels := ALevels;
+  FFamily := AFamily;
+  case AFamily of
+    wfHaar: PrepareFilters(HaarLow);
+    wfDb2: PrepareFilters(Db2Low);
+    wfDb4: PrepareFilters(Db4Low);
+    wfDb8: PrepareFilters(Db8Low);
+  else
+    raise EDSPError.Create('TWaveletPlan.Create: unknown wavelet family.');
+  end;
+  WorkBytes := CheckedArrayBytes(FSampleCount, 2 * SizeOf(Double), 'TWaveletPlan.Create');
+  FRetainedBytes := CheckedByteSum(WorkBytes, Length(FLow) * 2 * SizeOf(Double),
+    'TWaveletPlan.Create');
+  SetLength(FWork, FSampleCount);
+  SetLength(FStage, FSampleCount);
+end;
+
+destructor TWaveletPlan.Destroy;
+begin
+  FWork := nil;
+  FStage := nil;
+  FLow := nil;
+  FHigh := nil;
+  inherited Destroy;
+end;
+
+function TWaveletPlan.SampleCount: SizeInt;
+begin
+  Result := FSampleCount;
+end;
+
+function TWaveletPlan.Family: TWaveletFamily;
+begin
+  Result := FFamily;
+end;
+
+function TWaveletPlan.Levels: SizeInt;
+begin
+  Result := FLevels;
+end;
+
+function TWaveletPlan.ApproximationCount: SizeInt;
+begin
+  Result := FSampleCount shr FLevels;
+end;
+
+function TWaveletPlan.DetailCount(const Level: SizeInt): SizeInt;
+begin
+  if (Level < 1) or (Level > FLevels) then
+    raise EDSPError.Create('TWaveletPlan.DetailCount: level outside plan.');
+  Result := FSampleCount shr Level;
+end;
+
+function TWaveletPlan.DetailOffset(const Level: SizeInt): SizeInt;
+begin
+  Result := DetailCount(Level);
+end;
+
+function TWaveletPlan.RetainedBytes: SizeInt;
+begin
+  Result := FRetainedBytes;
+end;
+
+procedure TWaveletPlan.AnalyzeLevel(const Active: SizeInt);
+var
+  K, J, Index, Half: SizeInt;
+  LowValue, HighValue: Double;
+begin
+  Half := Active div 2;
+  for K := 0 to Half - 1 do
+  begin
+    LowValue := 0;
+    HighValue := 0;
+    Index := 2 * K;
+    for J := 0 to High(FLow) do
+    begin
+      LowValue := LowValue + FLow[J] * FStage[Index];
+      HighValue := HighValue + FHigh[J] * FStage[Index];
+      Inc(Index);
+      if Index = Active then Index := 0;
+    end;
+    FWork[K] := LowValue;
+    FWork[Half + K] := HighValue;
+  end;
+end;
+
+procedure TWaveletPlan.SynthesizeLevel(const Active: SizeInt);
+var
+  K, J, Index, Half: SizeInt;
+begin
+  { Transpose the analysis step. Short periods can visit a sample
+    several times within one filter, so every contribution accumulates. }
+  Half := Active div 2;
+  FillChar(FWork[0], Active * SizeOf(Double), 0);
+  for K := 0 to Half - 1 do
+  begin
+    Index := 2 * K;
+    for J := 0 to High(FLow) do
+    begin
+      FWork[Index] := FWork[Index] + FLow[J] * FStage[K] +
+        FHigh[J] * FStage[Half + K];
+      Inc(Index);
+      if Index = Active then Index := 0;
+    end;
+  end;
+end;
+
+procedure TWaveletPlan.TransformInto(const Input: TDoubleArray;
+  var Destination: TDoubleArray; const Inverse: Boolean);
+var
+  Step, Active: SizeInt;
+begin
+  AcquireBusyFlag(FBusy, 'TWaveletPlan');
+  try
+    if (Length(Input) <> FSampleCount) or (Length(Destination) <> FSampleCount) then
+      raise EDSPError.CreateFmt('TWaveletPlan: both lengths must be %d.', [FSampleCount]);
+    RequireFinite(Input, 'TWaveletPlan');
+    Move(Input[0], FStage[0], FSampleCount * SizeOf(Double));
+    try
+      for Step := 1 to FLevels do
+      begin
+        if Inverse then
+        begin
+          Active := FSampleCount shr (FLevels - Step);
+          SynthesizeLevel(Active);
+        end
+        else
+        begin
+          Active := FSampleCount shr (Step - 1);
+          AnalyzeLevel(Active);
+        end;
+        { Preserve finer detail bands beyond the active prefix. }
+        Move(FWork[0], FStage[0], Active * SizeOf(Double));
+      end;
+      RequireFinite(FStage, 'TWaveletPlan output');
+    except
+      on E: EMathError do
+        raise EDSPError.Create('TWaveletPlan: floating-point failure.');
+    end;
+    Move(FStage[0], Destination[0], FSampleCount * SizeOf(Double));
+  finally
+    ReleaseBusyFlag(FBusy);
+  end;
+end;
+
+function TWaveletPlan.Analyze(const Input: TDoubleArray): TDoubleArray;
+begin
+  Result := nil;
+  SetLength(Result, FSampleCount);
+  AnalyzeInto(Input, Result);
+end;
+
+procedure TWaveletPlan.AnalyzeInto(const Input: TDoubleArray;
+  var Destination: TDoubleArray);
+begin
+  TransformInto(Input, Destination, False);
+end;
+
+function TWaveletPlan.Synthesize(const Coefficients: TDoubleArray): TDoubleArray;
+begin
+  Result := nil;
+  SetLength(Result, FSampleCount);
+  SynthesizeInto(Coefficients, Result);
+end;
+
+procedure TWaveletPlan.SynthesizeInto(const Coefficients: TDoubleArray;
+  var Destination: TDoubleArray);
+begin
+  TransformInto(Coefficients, Destination, True);
 end;
 
 constructor TSTFTPlan.Create(const ASampleCount, AFrameLength,

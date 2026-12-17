@@ -1,5 +1,10 @@
 # Representative benchmarks
 
+For 2.18.0, [DCT and wavelet measurements](wavelet-dct-2.18.md)
+cover plan setup, warm forward and inverse calls, allocation counts,
+retained bytes and reconstruction error on Win64 and Win32.
+Use [WaveletDCTBenchmarkRunner.lpr](WaveletDCTBenchmarkRunner.lpr) to rerun them.
+
 `BenchmarkRunner.lpr` retains the historical scalar, geometry, vector, dense
 solve, decomposition, FFT/DSP, statistics, modelling, and data-analysis
 measurements. Version 1.9.5 additionally emits 14 canonical `PERF|key=value`

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "release": "2.17.0",
+  "release": "2.18.0",
   "support_matrix": "docs/project/support.md",
   "portability_evidence": "docs/releases/1.9.6/portability-evidence.json",
   "migration_rehearsal": "docs/releases/1.9.7/migration-rehearsal.json",
@@ -861,11 +861,44 @@
       ]
     },
     {
+      "family": "wavelet_dct",
+      "unit": "EngineeringLib.DSP",
+      "entry_points": [
+        "TDCTPlan",
+        "Execute",
+        "ExecuteInto",
+        "TWaveletPlan",
+        "MaximumLevels",
+        "Analyze",
+        "AnalyzeInto",
+        "Synthesize",
+        "SynthesizeInto",
+        "ApproximationCount",
+        "DetailOffset",
+        "DetailCount",
+        "RetainedBytes"
+      ],
+      "maturity": "stable",
+      "scalars": ["double"],
+      "shapes": ["dct_ii_iii", "periodic_multilevel_haar_db2_db4_db8"],
+      "complexity": "DCT O(N log N) with FFT payload plus 32N bytes. Wavelets O(MN) with 16N + 16M bytes for M taps.",
+      "accuracy": "Relative L2 limits of 1e-12 for DCT direct comparisons and round trips, 1e-13 for wavelet round trips and relative norm difference",
+      "docs": "docs/guides/domains/applied-numerics.md",
+      "example": "examples/55_wavelet_dct_compression.pas",
+      "benchmark": "benchmarks/WaveletDCTBenchmarkRunner.lpr",
+      "tests": "tests/TestSpectralPlans.pas",
+      "limitations": [
+        "One-dimensional real doubles with one concurrent execution per plan",
+        "DCT length must be positive. Each wavelet level requires an even active length and uses periodic extension.",
+        "Coefficient selection belongs to the caller"
+      ]
+    },
+    {
       "family": "advanced_dsp_design_and_wavelets",
       "maturity": "unsupported",
       "scalars": [],
       "limitations": [
-        "stable SOS Butterworth and Chebyshev Type I design is available; Chebyshev Type II, elliptic/Bessel IIR design, broader wavelets, and wavelet packets remain unsupported"
+        "Chebyshev Type II, elliptic and Bessel IIR design, biorthogonal wavelets and wavelet packets remain unsupported"
       ]
     },
     {

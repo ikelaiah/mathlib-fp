@@ -220,6 +220,7 @@ def main() -> int:
         default=DEFAULT_CATALOGUE,
     )
     parser.add_argument("--compiler", default="fpc")
+    parser.add_argument("--family", help="Run only this numerical family for local development")
     parser.add_argument(
         "--work-dir", type=Path, default=Path("build-temp/numerical-mutation")
     )
@@ -229,6 +230,10 @@ def main() -> int:
         mutations = mutations_from_catalogue(catalogue)
         if len(mutations) < 3:
             raise ValueError("at least three high-risk fault injections are required")
+        if args.family:
+            mutations = [item for item in mutations if item.family == args.family]
+            if not mutations:
+                raise ValueError(f"unknown mutation family: {args.family}")
         work_dir = (ROOT / args.work_dir).resolve()
         for index, mutation in enumerate(mutations, start=1):
             repository_file(ROOT, mutation.test)

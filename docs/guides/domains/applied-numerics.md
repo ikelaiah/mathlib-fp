@@ -7,7 +7,8 @@ matrix containers. The original design decisions and the audited 1.7/1.8 gap
 closure are in the [applied-numerics design record](../../design/applied-numerics-1.8.md)
 and [release gap-closure record](../../design/release-1.8-gap-closure.md).
 
-Maturity: **stable for the APIs documented on this page**. The capability
+The DCT and wavelet plans are stable as of 2.18.0. Other APIs on this page
+are stable unless marked otherwise. The capability
 inventory lists the broader roadmap families that remain unsupported.
 
 ## 60-second workflow
@@ -57,6 +58,8 @@ Kalman filtering without private array conversions.
 | Finite block convolution | `TOverlapAddConvolver` | Returns each block plus a final `Flush` tail |
 | Continuous same-size blocks | `TOverlapSaveConvolver` | Returns one output per input sample and retains `tap count - 1` history |
 | Dyadic wavelet analysis | `HaarTransform` | Portable orthonormal Haar transform; length must be a power of two |
+| Cosine coefficients for a whole block | `TDCTPlan` (2.18.0) | Any positive length, including odd and prime lengths |
+| Selectable depth and local detail bands | `TWaveletPlan` (2.18.0) | Periodic Haar, Db2, Db4 or Db8 with at least one factor of two per level |
 
 Forward transforms use `exp(-2*pi*i*k*n/N)`. `fnBackward`, the default, leaves
 the forward transform unscaled and divides the inverse by `N`. `fnForward`
@@ -165,6 +168,91 @@ assume zero state after construction or `Reset`. A complete invalid block is
 rejected before state advances, including arithmetic overflow; spectral
 estimators reject a zero-energy window. Independent state records are
 reentrant; concurrent mutation of the same state is not safe.
+
+## Cosine and wavelet transforms
+
+Version 2.18.0 adds two fixed-length plans for one-dimensional
+real double arrays. Both live in `EngineeringLib.DSP`. The following
+example uses 96 samples, which allow five levels because 96 = 3 × 2⁵.
+
+```pascal
+program DetailBands;
+{$mode objfpc}{$H+}
+uses MathBase.SharedTypes, EngineeringLib.DSP;
+var
+  Plan: TWaveletPlan;
+  X, C: TDoubleArray;
+begin
+  SetLength(X, 96);
+  X[7] := 1.0;
+  Plan := TWaveletPlan.Create(Length(X), wfDb4, 5);
+  try
+    C := Plan.Analyze(X);
+    WriteLn('approximation count = ', Plan.ApproximationCount);
+    WriteLn('finest detail starts at ', Plan.DetailOffset(1));
+    Plan.SynthesizeInto(C, C);
+    WriteLn('restored sample = ', C[7]:0:6);
+  finally
+    Plan.Free;
+  end;
+end.
+```
+
+Expected output:
+
+```text
+approximation count = 3
+finest detail starts at 48
+restored sample = 1.000000
+```
+
+### Reading and editing bands
+
+`MaximumLevels(N)` counts factors of two in a positive N. Odd lengths
+return zero. Choose a depth L from 1 through that maximum. The layout is
+`[a_L, d_L, ..., d_1]`. The first `N / 2^L` entries describe the coarse
+approximation. For level j, `DetailOffset(j)` and `DetailCount(j)` both
+equal `N / 2^j`. In the example, the approximation occupies indices 0–2,
+the coarsest detail occupies 3–5 and the finest occupies 48–95.
+
+| Family | Taps | Vanishing moments |
+| --- | ---: | ---: |
+| `wfHaar` | 2 | 1 |
+| `wfDb2` | 4 | 2 |
+| `wfDb4` | 8 | 4 |
+| `wfDb8` | 16 | 8 |
+
+At each level the filter starts at sample `2*k` and advances forward.
+The low-pass taps use minimum phase with the large taps first. For M taps
+the high-pass convention is `g[j] = (-1)^j h[M-1-j]`. Indices wrap modulo
+the active length, even when one filter spans several periods. Joining
+unequal endpoints can create large detail coefficients near that boundary.
+Other packages may circularly shift the bands. Check phase and signs with
+an impulse before exchanging coefficients. Full-depth Haar agrees with
+`TDSPKit.HaarTransform` on power-of-two inputs.
+
+### Choosing cosine normalization
+
+Create `TDCTPlan.Create(N)` for any N ≥ 1. Call `C := Plan.Execute(X, dkII)`
+and `Plan.ExecuteInto(C, C, dkIII)` to reconstruct in place. The default
+`dnOrthonormal` preserves energy. Its forward scale on the cosine sum is
+`1/sqrt(N)` for DC and `sqrt(2/N)` elsewhere. DCT-III is its transpose.
+With `dnNone`, DCT-II doubles every sum and DCT-III weights DC once and
+the remaining terms twice. Divide the result of the pair by `2*N`.
+
+### Reuse and accuracy
+
+`Execute`, `Analyze` and `Synthesize` allocate their result. For repeated
+calls, pre-size the destination to N and use the corresponding `Into`
+method. Exact in-place use is supported. Warm calls allocate nothing.
+Create one plan per concurrent operation and free it in a `finally` block.
+Invalid geometry, overlapping calls, wrong lengths, nonfinite data and
+numerical overflow raise `EDSPError`. Failed calls preserve the destination
+and leave the plan reusable.
+
+The tested relative L2 round-trip limits are `1e-12` for DCT and `1e-13`
+for wavelets, through 65,536 samples. See [the compression example](../../../examples/55_wavelet_dct_compression.pas)
+for a comparison after editing coefficients.
 
 ## Online and mergeable statistics
 
@@ -286,6 +374,8 @@ Arrays are zero-indexed.
 | Operation | Time | Additional working storage |
 | --- | --- | --- |
 | FFT | O(N log N) | O(N), or next power of two above `2N-1` for Bluestein |
+| DCT-II/III (2.18.0) | O(N log N) | Nested length-N FFT payload plus 32N bytes |
+| Wavelets (2.18.0) | O(MN) for M taps across all levels | 16N + 16M bytes |
 | Direct / FFT convolution | O(NM) / O(L log L) | output / padded spectra |
 | FFT batch | Sum of member FFT costs | independent output arrays |
 | Overlap-add/save block | direct O(block*taps), FFT O(L log L) | output plus O(taps) retained state |

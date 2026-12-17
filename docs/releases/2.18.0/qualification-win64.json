@@ -1,0 +1,990 @@
+{
+  "schema_version": 1,
+  "release": "2.18.0",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.5",
+  "compiler": "3.2.2",
+  "qualification_context": {
+    "network_isolated": false
+  },
+  "gates": [
+    {
+      "name": "compiler-version",
+      "status": "passed",
+      "seconds": 0.111,
+      "log": "logs/compiler-version.log"
+    },
+    {
+      "name": "test-qualify-release",
+      "status": "passed",
+      "seconds": 0.757,
+      "log": "logs/test-qualify-release.log"
+    },
+    {
+      "name": "tests-normal-compile",
+      "status": "passed",
+      "seconds": 9.192,
+      "log": "logs/tests-normal-compile.log"
+    },
+    {
+      "name": "tests-normal-run",
+      "status": "passed",
+      "seconds": 11.725,
+      "log": "logs/tests-normal-run.log"
+    },
+    {
+      "name": "tests-optimized-compile",
+      "status": "passed",
+      "seconds": 11.962,
+      "log": "logs/tests-optimized-compile.log"
+    },
+    {
+      "name": "tests-optimized-run",
+      "status": "passed",
+      "seconds": 9.329,
+      "log": "logs/tests-optimized-run.log"
+    },
+    {
+      "name": "tests-checked-heap-compile",
+      "status": "passed",
+      "seconds": 15.538,
+      "log": "logs/tests-checked-heap-compile.log"
+    },
+    {
+      "name": "tests-checked-heap-run",
+      "status": "passed",
+      "seconds": 172.744,
+      "log": "logs/tests-checked-heap-run.log"
+    },
+    {
+      "name": "example-00_getting_started-compile",
+      "status": "passed",
+      "seconds": 1.085,
+      "log": "logs/example-00_getting_started-compile.log"
+    },
+    {
+      "name": "example-00_getting_started-run",
+      "status": "passed",
+      "seconds": 0.31,
+      "log": "logs/example-00_getting_started-run.log"
+    },
+    {
+      "name": "example-01_stats_basics-compile",
+      "status": "passed",
+      "seconds": 3.373,
+      "log": "logs/example-01_stats_basics-compile.log"
+    },
+    {
+      "name": "example-01_stats_basics-run",
+      "status": "passed",
+      "seconds": 0.381,
+      "log": "logs/example-01_stats_basics-run.log"
+    },
+    {
+      "name": "example-02_hypothesis_test-compile",
+      "status": "passed",
+      "seconds": 3.233,
+      "log": "logs/example-02_hypothesis_test-compile.log"
+    },
+    {
+      "name": "example-02_hypothesis_test-run",
+      "status": "passed",
+      "seconds": 0.248,
+      "log": "logs/example-02_hypothesis_test-run.log"
+    },
+    {
+      "name": "example-03_matrix_operations-compile",
+      "status": "passed",
+      "seconds": 1.52,
+      "log": "logs/example-03_matrix_operations-compile.log"
+    },
+    {
+      "name": "example-03_matrix_operations-run",
+      "status": "passed",
+      "seconds": 0.213,
+      "log": "logs/example-03_matrix_operations-run.log"
+    },
+    {
+      "name": "example-04_finance_npv_irr-compile",
+      "status": "passed",
+      "seconds": 1.864,
+      "log": "logs/example-04_finance_npv_irr-compile.log"
+    },
+    {
+      "name": "example-04_finance_npv_irr-run",
+      "status": "passed",
+      "seconds": 0.258,
+      "log": "logs/example-04_finance_npv_irr-run.log"
+    },
+    {
+      "name": "example-05_unit_conversion-compile",
+      "status": "passed",
+      "seconds": 1.252,
+      "log": "logs/example-05_unit_conversion-compile.log"
+    },
+    {
+      "name": "example-05_unit_conversion-run",
+      "status": "passed",
+      "seconds": 0.201,
+      "log": "logs/example-05_unit_conversion-run.log"
+    },
+    {
+      "name": "example-06_fluid_dynamics-compile",
+      "status": "passed",
+      "seconds": 0.89,
+      "log": "logs/example-06_fluid_dynamics-compile.log"
+    },
+    {
+      "name": "example-06_fluid_dynamics-run",
+      "status": "passed",
+      "seconds": 0.143,
+      "log": "logs/example-06_fluid_dynamics-run.log"
+    },
+    {
+      "name": "example-07_probability-compile",
+      "status": "passed",
+      "seconds": 0.821,
+      "log": "logs/example-07_probability-compile.log"
+    },
+    {
+      "name": "example-07_probability-run",
+      "status": "passed",
+      "seconds": 0.185,
+      "log": "logs/example-07_probability-run.log"
+    },
+    {
+      "name": "example-08_combinatorics-compile",
+      "status": "passed",
+      "seconds": 0.874,
+      "log": "logs/example-08_combinatorics-compile.log"
+    },
+    {
+      "name": "example-08_combinatorics-run",
+      "status": "passed",
+      "seconds": 0.138,
+      "log": "logs/example-08_combinatorics-run.log"
+    },
+    {
+      "name": "example-09_optimization-compile",
+      "status": "passed",
+      "seconds": 1.198,
+      "log": "logs/example-09_optimization-compile.log"
+    },
+    {
+      "name": "example-09_optimization-run",
+      "status": "passed",
+      "seconds": 0.242,
+      "log": "logs/example-09_optimization-run.log"
+    },
+    {
+      "name": "example-10_timeseries-compile",
+      "status": "passed",
+      "seconds": 0.889,
+      "log": "logs/example-10_timeseries-compile.log"
+    },
+    {
+      "name": "example-10_timeseries-run",
+      "status": "passed",
+      "seconds": 0.244,
+      "log": "logs/example-10_timeseries-run.log"
+    },
+    {
+      "name": "example-11_machinelearning-compile",
+      "status": "passed",
+      "seconds": 0.897,
+      "log": "logs/example-11_machinelearning-compile.log"
+    },
+    {
+      "name": "example-11_machinelearning-run",
+      "status": "passed",
+      "seconds": 0.317,
+      "log": "logs/example-11_machinelearning-run.log"
+    },
+    {
+      "name": "example-12_geometry-compile",
+      "status": "passed",
+      "seconds": 1.017,
+      "log": "logs/example-12_geometry-compile.log"
+    },
+    {
+      "name": "example-12_geometry-run",
+      "status": "passed",
+      "seconds": 0.448,
+      "log": "logs/example-12_geometry-run.log"
+    },
+    {
+      "name": "example-13_numerical_methods-compile",
+      "status": "passed",
+      "seconds": 0.612,
+      "log": "logs/example-13_numerical_methods-compile.log"
+    },
+    {
+      "name": "example-13_numerical_methods-run",
+      "status": "passed",
+      "seconds": 0.16,
+      "log": "logs/example-13_numerical_methods-run.log"
+    },
+    {
+      "name": "example-14_complex_vectors-compile",
+      "status": "passed",
+      "seconds": 1.287,
+      "log": "logs/example-14_complex_vectors-compile.log"
+    },
+    {
+      "name": "example-14_complex_vectors-run",
+      "status": "passed",
+      "seconds": 0.404,
+      "log": "logs/example-14_complex_vectors-run.log"
+    },
+    {
+      "name": "example-15_typed_dense_solve-compile",
+      "status": "passed",
+      "seconds": 3.553,
+      "log": "logs/example-15_typed_dense_solve-compile.log"
+    },
+    {
+      "name": "example-15_typed_dense_solve-run",
+      "status": "passed",
+      "seconds": 0.286,
+      "log": "logs/example-15_typed_dense_solve-run.log"
+    },
+    {
+      "name": "example-16_dense_solver_selection-compile",
+      "status": "passed",
+      "seconds": 2.229,
+      "log": "logs/example-16_dense_solver_selection-compile.log"
+    },
+    {
+      "name": "example-16_dense_solver_selection-run",
+      "status": "passed",
+      "seconds": 0.278,
+      "log": "logs/example-16_dense_solver_selection-run.log"
+    },
+    {
+      "name": "example-17_numerical_modelling-compile",
+      "status": "passed",
+      "seconds": 3.191,
+      "log": "logs/example-17_numerical_modelling-compile.log"
+    },
+    {
+      "name": "example-17_numerical_modelling-run",
+      "status": "passed",
+      "seconds": 0.155,
+      "log": "logs/example-17_numerical_modelling-run.log"
+    },
+    {
+      "name": "example-18_convex_optimization-compile",
+      "status": "passed",
+      "seconds": 2.509,
+      "log": "logs/example-18_convex_optimization-compile.log"
+    },
+    {
+      "name": "example-18_convex_optimization-run",
+      "status": "passed",
+      "seconds": 0.196,
+      "log": "logs/example-18_convex_optimization-run.log"
+    },
+    {
+      "name": "example-19_applied_data_pipeline-compile",
+      "status": "passed",
+      "seconds": 3.056,
+      "log": "logs/example-19_applied_data_pipeline-compile.log"
+    },
+    {
+      "name": "example-19_applied_data_pipeline-run",
+      "status": "passed",
+      "seconds": 0.271,
+      "log": "logs/example-19_applied_data_pipeline-run.log"
+    },
+    {
+      "name": "example-20_interchange_replay-compile",
+      "status": "passed",
+      "seconds": 1.869,
+      "log": "logs/example-20_interchange_replay-compile.log"
+    },
+    {
+      "name": "example-20_interchange_replay-run",
+      "status": "passed",
+      "seconds": 0.291,
+      "log": "logs/example-20_interchange_replay-run.log"
+    },
+    {
+      "name": "example-21_release_1_8_workflows-compile",
+      "status": "passed",
+      "seconds": 4.352,
+      "log": "logs/example-21_release_1_8_workflows-compile.log"
+    },
+    {
+      "name": "example-21_release_1_8_workflows-run",
+      "status": "passed",
+      "seconds": 0.216,
+      "log": "logs/example-21_release_1_8_workflows-run.log"
+    },
+    {
+      "name": "example-22_sparse_end_to_end-compile",
+      "status": "passed",
+      "seconds": 3.772,
+      "log": "logs/example-22_sparse_end_to_end-compile.log"
+    },
+    {
+      "name": "example-22_sparse_end_to_end-run",
+      "status": "passed",
+      "seconds": 0.18,
+      "log": "logs/example-22_sparse_end_to_end-run.log"
+    },
+    {
+      "name": "example-23_api_migration_preview-compile",
+      "status": "passed",
+      "seconds": 10.322,
+      "log": "logs/example-23_api_migration_preview-compile.log"
+    },
+    {
+      "name": "example-23_api_migration_preview-run",
+      "status": "passed",
+      "seconds": 0.337,
+      "log": "logs/example-23_api_migration_preview-run.log"
+    },
+    {
+      "name": "example-24_sensor_pipeline-compile",
+      "status": "passed",
+      "seconds": 6.708,
+      "log": "logs/example-24_sensor_pipeline-compile.log"
+    },
+    {
+      "name": "example-24_sensor_pipeline-run",
+      "status": "passed",
+      "seconds": 0.243,
+      "log": "logs/example-24_sensor_pipeline-run.log"
+    },
+    {
+      "name": "example-25_numerical_modelling_optimisation-compile",
+      "status": "passed",
+      "seconds": 7.33,
+      "log": "logs/example-25_numerical_modelling_optimisation-compile.log"
+    },
+    {
+      "name": "example-25_numerical_modelling_optimisation-run",
+      "status": "passed",
+      "seconds": 0.452,
+      "log": "logs/example-25_numerical_modelling_optimisation-run.log"
+    },
+    {
+      "name": "example-26_probability_finance-compile",
+      "status": "passed",
+      "seconds": 8.037,
+      "log": "logs/example-26_probability_finance-compile.log"
+    },
+    {
+      "name": "example-26_probability_finance-run",
+      "status": "passed",
+      "seconds": 0.224,
+      "log": "logs/example-26_probability_finance-run.log"
+    },
+    {
+      "name": "example-27_bessel_functions-compile",
+      "status": "passed",
+      "seconds": 0.819,
+      "log": "logs/example-27_bessel_functions-compile.log"
+    },
+    {
+      "name": "example-27_bessel_functions-run",
+      "status": "passed",
+      "seconds": 0.109,
+      "log": "logs/example-27_bessel_functions-run.log"
+    },
+    {
+      "name": "example-28_modified_bessel_functions-compile",
+      "status": "passed",
+      "seconds": 0.45,
+      "log": "logs/example-28_modified_bessel_functions-compile.log"
+    },
+    {
+      "name": "example-28_modified_bessel_functions-run",
+      "status": "passed",
+      "seconds": 0.114,
+      "log": "logs/example-28_modified_bessel_functions-run.log"
+    },
+    {
+      "name": "example-29_elliptic_integrals-compile",
+      "status": "passed",
+      "seconds": 0.521,
+      "log": "logs/example-29_elliptic_integrals-compile.log"
+    },
+    {
+      "name": "example-29_elliptic_integrals-run",
+      "status": "passed",
+      "seconds": 0.166,
+      "log": "logs/example-29_elliptic_integrals-run.log"
+    },
+    {
+      "name": "example-30_exponential_integrals-compile",
+      "status": "passed",
+      "seconds": 0.605,
+      "log": "logs/example-30_exponential_integrals-compile.log"
+    },
+    {
+      "name": "example-30_exponential_integrals-run",
+      "status": "passed",
+      "seconds": 0.142,
+      "log": "logs/example-30_exponential_integrals-run.log"
+    },
+    {
+      "name": "example-31_gauss_hypergeometric-compile",
+      "status": "passed",
+      "seconds": 0.534,
+      "log": "logs/example-31_gauss_hypergeometric-compile.log"
+    },
+    {
+      "name": "example-31_gauss_hypergeometric-run",
+      "status": "passed",
+      "seconds": 0.12,
+      "log": "logs/example-31_gauss_hypergeometric-run.log"
+    },
+    {
+      "name": "example-32_jacobi_elliptic_functions-compile",
+      "status": "passed",
+      "seconds": 0.822,
+      "log": "logs/example-32_jacobi_elliptic_functions-compile.log"
+    },
+    {
+      "name": "example-32_jacobi_elliptic_functions-run",
+      "status": "passed",
+      "seconds": 0.416,
+      "log": "logs/example-32_jacobi_elliptic_functions-run.log"
+    },
+    {
+      "name": "example-33_elliptic_third_kind-compile",
+      "status": "passed",
+      "seconds": 0.73,
+      "log": "logs/example-33_elliptic_third_kind-compile.log"
+    },
+    {
+      "name": "example-33_elliptic_third_kind-run",
+      "status": "passed",
+      "seconds": 0.679,
+      "log": "logs/example-33_elliptic_third_kind-run.log"
+    },
+    {
+      "name": "example-34_hessenberg_reduction-compile",
+      "status": "passed",
+      "seconds": 9.026,
+      "log": "logs/example-34_hessenberg_reduction-compile.log"
+    },
+    {
+      "name": "example-34_hessenberg_reduction-run",
+      "status": "passed",
+      "seconds": 0.934,
+      "log": "logs/example-34_hessenberg_reduction-run.log"
+    },
+    {
+      "name": "example-35_complex_hessenberg_reduction-compile",
+      "status": "passed",
+      "seconds": 4.256,
+      "log": "logs/example-35_complex_hessenberg_reduction-compile.log"
+    },
+    {
+      "name": "example-35_complex_hessenberg_reduction-run",
+      "status": "passed",
+      "seconds": 0.306,
+      "log": "logs/example-35_complex_hessenberg_reduction-run.log"
+    },
+    {
+      "name": "example-36_real_schur_factorization-compile",
+      "status": "passed",
+      "seconds": 3.646,
+      "log": "logs/example-36_real_schur_factorization-compile.log"
+    },
+    {
+      "name": "example-36_real_schur_factorization-run",
+      "status": "passed",
+      "seconds": 0.229,
+      "log": "logs/example-36_real_schur_factorization-run.log"
+    },
+    {
+      "name": "example-37_real_nonsymmetric_eigen-compile",
+      "status": "passed",
+      "seconds": 7.864,
+      "log": "logs/example-37_real_nonsymmetric_eigen-compile.log"
+    },
+    {
+      "name": "example-37_real_nonsymmetric_eigen-run",
+      "status": "passed",
+      "seconds": 0.133,
+      "log": "logs/example-37_real_nonsymmetric_eigen-run.log"
+    },
+    {
+      "name": "example-38_generalized_eigenproblem-compile",
+      "status": "passed",
+      "seconds": 4.214,
+      "log": "logs/example-38_generalized_eigenproblem-compile.log"
+    },
+    {
+      "name": "example-38_generalized_eigenproblem-run",
+      "status": "passed",
+      "seconds": 0.344,
+      "log": "logs/example-38_generalized_eigenproblem-run.log"
+    },
+    {
+      "name": "example-39_complex_schur_factorization-compile",
+      "status": "passed",
+      "seconds": 8.292,
+      "log": "logs/example-39_complex_schur_factorization-compile.log"
+    },
+    {
+      "name": "example-39_complex_schur_factorization-run",
+      "status": "passed",
+      "seconds": 1.249,
+      "log": "logs/example-39_complex_schur_factorization-run.log"
+    },
+    {
+      "name": "example-40_stiff_ode_sdirk-compile",
+      "status": "passed",
+      "seconds": 11.521,
+      "log": "logs/example-40_stiff_ode_sdirk-compile.log"
+    },
+    {
+      "name": "example-40_stiff_ode_sdirk-run",
+      "status": "passed",
+      "seconds": 1.73,
+      "log": "logs/example-40_stiff_ode_sdirk-run.log"
+    },
+    {
+      "name": "example-41_sparse_direct_ordering-compile",
+      "status": "passed",
+      "seconds": 7.274,
+      "log": "logs/example-41_sparse_direct_ordering-compile.log"
+    },
+    {
+      "name": "example-41_sparse_direct_ordering-run",
+      "status": "passed",
+      "seconds": 0.426,
+      "log": "logs/example-41_sparse_direct_ordering-run.log"
+    },
+    {
+      "name": "example-42_spectral_plan_reconstruction-compile",
+      "status": "passed",
+      "seconds": 2.535,
+      "log": "logs/example-42_spectral_plan_reconstruction-compile.log"
+    },
+    {
+      "name": "example-42_spectral_plan_reconstruction-run",
+      "status": "passed",
+      "seconds": 2.546,
+      "log": "logs/example-42_spectral_plan_reconstruction-run.log"
+    },
+    {
+      "name": "example-43_sos_iir_filter-compile",
+      "status": "passed",
+      "seconds": 3.381,
+      "log": "logs/example-43_sos_iir_filter-compile.log"
+    },
+    {
+      "name": "example-43_sos_iir_filter-run",
+      "status": "passed",
+      "seconds": 0.131,
+      "log": "logs/example-43_sos_iir_filter-run.log"
+    },
+    {
+      "name": "example-44_generalized_linear_models-compile",
+      "status": "passed",
+      "seconds": 2.575,
+      "log": "logs/example-44_generalized_linear_models-compile.log"
+    },
+    {
+      "name": "example-44_generalized_linear_models-run",
+      "status": "passed",
+      "seconds": 0.436,
+      "log": "logs/example-44_generalized_linear_models-run.log"
+    },
+    {
+      "name": "example-45_partial_least_squares-compile",
+      "status": "passed",
+      "seconds": 5.401,
+      "log": "logs/example-45_partial_least_squares-compile.log"
+    },
+    {
+      "name": "example-45_partial_least_squares-run",
+      "status": "passed",
+      "seconds": 0.18,
+      "log": "logs/example-45_partial_least_squares-run.log"
+    },
+    {
+      "name": "example-46_bounded_global_search-compile",
+      "status": "passed",
+      "seconds": 1.905,
+      "log": "logs/example-46_bounded_global_search-compile.log"
+    },
+    {
+      "name": "example-46_bounded_global_search-run",
+      "status": "passed",
+      "seconds": 1.676,
+      "log": "logs/example-46_bounded_global_search-run.log"
+    },
+    {
+      "name": "example-47_grouped_model_validation-compile",
+      "status": "passed",
+      "seconds": 4.283,
+      "log": "logs/example-47_grouped_model_validation-compile.log"
+    },
+    {
+      "name": "example-47_grouped_model_validation-run",
+      "status": "passed",
+      "seconds": 0.441,
+      "log": "logs/example-47_grouped_model_validation-run.log"
+    },
+    {
+      "name": "example-48_chronological_validation-compile",
+      "status": "passed",
+      "seconds": 3.377,
+      "log": "logs/example-48_chronological_validation-compile.log"
+    },
+    {
+      "name": "example-48_chronological_validation-run",
+      "status": "passed",
+      "seconds": 0.379,
+      "log": "logs/example-48_chronological_validation-run.log"
+    },
+    {
+      "name": "example-49_count_rates-compile",
+      "status": "passed",
+      "seconds": 2.303,
+      "log": "logs/example-49_count_rates-compile.log"
+    },
+    {
+      "name": "example-49_count_rates-run",
+      "status": "passed",
+      "seconds": 0.467,
+      "log": "logs/example-49_count_rates-run.log"
+    },
+    {
+      "name": "example-50_frequency_weighted_glm-compile",
+      "status": "passed",
+      "seconds": 1.897,
+      "log": "logs/example-50_frequency_weighted_glm-compile.log"
+    },
+    {
+      "name": "example-50_frequency_weighted_glm-run",
+      "status": "passed",
+      "seconds": 0.346,
+      "log": "logs/example-50_frequency_weighted_glm-run.log"
+    },
+    {
+      "name": "example-51_prediction_persistence-compile",
+      "status": "passed",
+      "seconds": 3.11,
+      "log": "logs/example-51_prediction_persistence-compile.log"
+    },
+    {
+      "name": "example-51_prediction_persistence-run",
+      "status": "passed",
+      "seconds": 0.315,
+      "log": "logs/example-51_prediction_persistence-run.log"
+    },
+    {
+      "name": "example-52_parallel_multiply-compile",
+      "status": "passed",
+      "seconds": 1.311,
+      "log": "logs/example-52_parallel_multiply-compile.log"
+    },
+    {
+      "name": "example-52_parallel_multiply-run",
+      "status": "passed",
+      "seconds": 2.025,
+      "log": "logs/example-52_parallel_multiply-run.log"
+    },
+    {
+      "name": "example-53_circular_membrane-compile",
+      "status": "passed",
+      "seconds": 0.961,
+      "log": "logs/example-53_circular_membrane-compile.log"
+    },
+    {
+      "name": "example-53_circular_membrane-run",
+      "status": "passed",
+      "seconds": 0.118,
+      "log": "logs/example-53_circular_membrane-run.log"
+    },
+    {
+      "name": "example-54_exact_sampling-compile",
+      "status": "passed",
+      "seconds": 1.282,
+      "log": "logs/example-54_exact_sampling-compile.log"
+    },
+    {
+      "name": "example-54_exact_sampling-run",
+      "status": "passed",
+      "seconds": 0.599,
+      "log": "logs/example-54_exact_sampling-run.log"
+    },
+    {
+      "name": "example-55_wavelet_dct_compression-compile",
+      "status": "passed",
+      "seconds": 1.384,
+      "log": "logs/example-55_wavelet_dct_compression-compile.log"
+    },
+    {
+      "name": "example-55_wavelet_dct_compression-run",
+      "status": "passed",
+      "seconds": 0.154,
+      "log": "logs/example-55_wavelet_dct_compression-run.log"
+    },
+    {
+      "name": "example-output-contracts",
+      "status": "passed",
+      "seconds": 7.874,
+      "log": "logs/example-output-contracts.log"
+    },
+    {
+      "name": "pls-reference-fixtures",
+      "status": "passed",
+      "seconds": 0.562,
+      "log": "logs/pls-reference-fixtures.log"
+    },
+    {
+      "name": "glm-reference-fixtures",
+      "status": "passed",
+      "seconds": 2.116,
+      "log": "logs/glm-reference-fixtures.log"
+    },
+    {
+      "name": "sos-iir-reference-fixtures",
+      "status": "passed",
+      "seconds": 2.222,
+      "log": "logs/sos-iir-reference-fixtures.log"
+    },
+    {
+      "name": "wavelet-dct-reference-fixtures",
+      "status": "passed",
+      "seconds": 26.977,
+      "log": "logs/wavelet-dct-reference-fixtures.log"
+    },
+    {
+      "name": "exact-arithmetic-reference-fixtures",
+      "status": "passed",
+      "seconds": 0.268,
+      "log": "logs/exact-arithmetic-reference-fixtures.log"
+    },
+    {
+      "name": "test_api_decision",
+      "status": "passed",
+      "seconds": 0.501,
+      "log": "logs/test_api_decision.log"
+    },
+    {
+      "name": "test_api_snapshot",
+      "status": "passed",
+      "seconds": 0.543,
+      "log": "logs/test_api_snapshot.log"
+    },
+    {
+      "name": "test_doc_examples",
+      "status": "passed",
+      "seconds": 0.499,
+      "log": "logs/test_doc_examples.log"
+    },
+    {
+      "name": "test_example_output",
+      "status": "passed",
+      "seconds": 0.377,
+      "log": "logs/test_example_output.log"
+    },
+    {
+      "name": "test_build_docs",
+      "status": "passed",
+      "seconds": 1.09,
+      "log": "logs/test_build_docs.log"
+    },
+    {
+      "name": "test_documentation_workflow",
+      "status": "passed",
+      "seconds": 0.214,
+      "log": "logs/test_documentation_workflow.log"
+    },
+    {
+      "name": "test_built_docs",
+      "status": "passed",
+      "seconds": 0.314,
+      "log": "logs/test_built_docs.log"
+    },
+    {
+      "name": "test_release_state",
+      "status": "passed",
+      "seconds": 0.274,
+      "log": "logs/test_release_state.log"
+    },
+    {
+      "name": "test_numerical_evidence",
+      "status": "passed",
+      "seconds": 0.481,
+      "log": "logs/test_numerical_evidence.log"
+    },
+    {
+      "name": "test_numerical_mutation",
+      "status": "passed",
+      "seconds": 0.775,
+      "log": "logs/test_numerical_mutation.log"
+    },
+    {
+      "name": "test_performance_evidence",
+      "status": "passed",
+      "seconds": 0.423,
+      "log": "logs/test_performance_evidence.log"
+    },
+    {
+      "name": "test_portability_evidence",
+      "status": "passed",
+      "seconds": 0.442,
+      "log": "logs/test_portability_evidence.log"
+    },
+    {
+      "name": "test_migration_rehearsal",
+      "status": "passed",
+      "seconds": 0.501,
+      "log": "logs/test_migration_rehearsal.log"
+    },
+    {
+      "name": "test_workflow_qualification",
+      "status": "passed",
+      "seconds": 0.391,
+      "log": "logs/test_workflow_qualification.log"
+    },
+    {
+      "name": "test_convergence",
+      "status": "passed",
+      "seconds": 0.443,
+      "log": "logs/test_convergence.log"
+    },
+    {
+      "name": "check_docs",
+      "status": "passed",
+      "seconds": 3.885,
+      "log": "logs/check_docs.log"
+    },
+    {
+      "name": "check_api_decision",
+      "status": "passed",
+      "seconds": 0.843,
+      "log": "logs/check_api_decision.log"
+    },
+    {
+      "name": "check_numerical_evidence",
+      "status": "passed",
+      "seconds": 0.317,
+      "log": "logs/check_numerical_evidence.log"
+    },
+    {
+      "name": "check_convergence",
+      "status": "passed",
+      "seconds": 0.233,
+      "log": "logs/check_convergence.log"
+    },
+    {
+      "name": "documentation-execution",
+      "status": "passed",
+      "seconds": 30.847,
+      "log": "logs/documentation-execution.log"
+    },
+    {
+      "name": "numerical-mutation",
+      "status": "passed",
+      "seconds": 465.788,
+      "log": "logs/numerical-mutation.log"
+    },
+    {
+      "name": "documentation-build",
+      "status": "passed",
+      "seconds": 27.641,
+      "log": "logs/documentation-build.log"
+    },
+    {
+      "name": "documentation-built-links",
+      "status": "passed",
+      "seconds": 34.23,
+      "log": "logs/documentation-built-links.log"
+    },
+    {
+      "name": "documentation-offline-archive-links",
+      "status": "passed",
+      "seconds": 41.269,
+      "log": "logs/documentation-offline-archive-links.log"
+    },
+    {
+      "name": "migration-rehearsal",
+      "status": "passed",
+      "seconds": 6.84,
+      "log": "logs/migration-rehearsal.log"
+    },
+    {
+      "name": "workflow-qualification",
+      "status": "passed",
+      "seconds": 6.701,
+      "log": "logs/workflow-qualification.log"
+    },
+    {
+      "name": "prediction-persistence-consumer",
+      "status": "passed",
+      "seconds": 4.379,
+      "log": "logs/prediction-persistence-consumer.log"
+    },
+    {
+      "name": "parallel-multiply-contract",
+      "status": "passed",
+      "seconds": 0.26,
+      "log": "logs/parallel-multiply-contract.log"
+    },
+    {
+      "name": "parallel-multiply-evidence",
+      "status": "passed",
+      "seconds": 16.75,
+      "log": "logs/parallel-multiply-evidence.log"
+    },
+    {
+      "name": "convergence",
+      "status": "passed",
+      "seconds": 0.231,
+      "log": "logs/convergence.log"
+    },
+    {
+      "name": "portability-evidence",
+      "status": "passed",
+      "seconds": 2.859,
+      "log": "logs/portability-evidence.log"
+    },
+    {
+      "name": "lazarus-package",
+      "status": "passed",
+      "seconds": 22.781,
+      "log": "logs/lazarus-package.log"
+    },
+    {
+      "name": "benchmark-compile",
+      "status": "passed",
+      "seconds": 7.824,
+      "log": "logs/benchmark-compile.log"
+    },
+    {
+      "name": "benchmark-run",
+      "status": "passed",
+      "seconds": 27.54,
+      "log": "logs/benchmark-run.log"
+    },
+    {
+      "name": "benchmark-validate",
+      "status": "passed",
+      "seconds": 0.906,
+      "log": "logs/benchmark-validate.log"
+    },
+    {
+      "name": "wavelet-dct-benchmark-compile",
+      "status": "passed",
+      "seconds": 1.596,
+      "log": "logs/wavelet-dct-benchmark-compile.log"
+    },
+    {
+      "name": "wavelet-dct-benchmark-run",
+      "status": "passed",
+      "seconds": 2.659,
+      "log": "logs/wavelet-dct-benchmark-run.log"
+    }
+  ]
+}

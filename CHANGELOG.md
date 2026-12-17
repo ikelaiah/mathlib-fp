@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [2.18.0] - 2026-12-18
+
+### Added
+
+- Added reusable real-double DCT-II and DCT-III plans for any positive
+  length, with orthonormal and unnormalized scaling.
+- Added periodic multilevel Haar, Db2, Db4 and Db8 analysis and synthesis
+  with selectable depth and explicit coefficient offsets.
+- Added [a compression example](examples/55_wavelet_dct_compression.pas)
+  comparing five transforms at the same coefficient count. Both new plans
+  support in-place calls with preallocated output and zero warm allocations.
+
 ## [2.17.0] - 2026-11-28
 
 ### Added
