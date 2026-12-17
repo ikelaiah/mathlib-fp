@@ -82,7 +82,11 @@ The 2.17.0 snapshot and reference remain frozen.
 
 ## Release
 
-- [ ] Pass full local qualification: normal, optimized, checked, heap-traced, and Win32.
-- [ ] Pass hosted Linux and Windows CI and clean-archive qualification.
+- [x] Pass full local qualification: normal, optimized, checked, heap-traced, and Win32.
+- [x] Pass hosted Linux and Windows CI and clean-archive qualification.
 - [ ] Publish and verify the checksummed release archives.
 - [ ] Move the roadmap's **Next release** marker.
+
+See the [candidate qualification record](../docs/releases/2.18.0/qualification.md)
+for the local evidence and hosted runs on `46cda60`. Publication remains
+separate from the candidate checks. Verify the final merged commit before tagging.
