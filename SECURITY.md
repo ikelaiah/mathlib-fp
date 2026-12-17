@@ -4,6 +4,7 @@
 
 | Version | Supported |
 | ------- | --------- |
+| 2.18.x | :white_check_mark: |
 | 2.17.x | :white_check_mark: |
 | 2.16.x | :white_check_mark: |
 | 2.14.x | :white_check_mark: |
@@ -87,3 +88,6 @@ the 2.16.0 publication.
 
 The 2.16.x line is supported through 2027-05-28, six months after
 the 2.17.0 publication.
+
+The 2.17.x line is supported through 2027-06-18, six months after
+the 2.18.0 publication.

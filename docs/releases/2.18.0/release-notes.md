@@ -1,8 +1,7 @@
-# mathlib-fp 2.18.0 release candidate
+# mathlib-fp 2.18.0 release notes
 
-The candidate adds two reusable transforms to `EngineeringLib.DSP` for
-one-dimensional real double signals. The published release remains
-[2.17.0](../2.17.0/release-notes.md).
+Version 2.18.0 adds two reusable transforms to `EngineeringLib.DSP` for
+one-dimensional real double signals.
 
 ## Choose a transform
 

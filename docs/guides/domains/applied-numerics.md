@@ -7,7 +7,7 @@ matrix containers. The original design decisions and the audited 1.7/1.8 gap
 closure are in the [applied-numerics design record](../../design/applied-numerics-1.8.md)
 and [release gap-closure record](../../design/release-1.8-gap-closure.md).
 
-The DCT and wavelet plans are a **2.18.0 release candidate**. Other APIs on this page
+The DCT and wavelet plans are stable as of 2.18.0. Other APIs on this page
 are stable unless marked otherwise. The capability
 inventory lists the broader roadmap families that remain unsupported.
 
@@ -58,8 +58,8 @@ Kalman filtering without private array conversions.
 | Finite block convolution | `TOverlapAddConvolver` | Returns each block plus a final `Flush` tail |
 | Continuous same-size blocks | `TOverlapSaveConvolver` | Returns one output per input sample and retains `tap count - 1` history |
 | Dyadic wavelet analysis | `HaarTransform` | Portable orthonormal Haar transform; length must be a power of two |
-| Cosine coefficients for a whole block | `TDCTPlan` (2.18.0 release candidate) | Any positive length, including odd and prime lengths |
-| Selectable depth and local detail bands | `TWaveletPlan` (2.18.0 release candidate) | Periodic Haar, Db2, Db4 or Db8 with at least one factor of two per level |
+| Cosine coefficients for a whole block | `TDCTPlan` (2.18.0) | Any positive length, including odd and prime lengths |
+| Selectable depth and local detail bands | `TWaveletPlan` (2.18.0) | Periodic Haar, Db2, Db4 or Db8 with at least one factor of two per level |
 
 Forward transforms use `exp(-2*pi*i*k*n/N)`. `fnBackward`, the default, leaves
 the forward transform unscaled and divides the inverse by `N`. `fnForward`
@@ -171,7 +171,7 @@ reentrant; concurrent mutation of the same state is not safe.
 
 ## Cosine and wavelet transforms
 
-The **2.18.0 release candidate** adds two fixed-length plans for one-dimensional
+Version 2.18.0 adds two fixed-length plans for one-dimensional
 real double arrays. Both live in `EngineeringLib.DSP`. The following
 example uses 96 samples, which allow five levels because 96 = 3 × 2⁵.
 
@@ -374,8 +374,8 @@ Arrays are zero-indexed.
 | Operation | Time | Additional working storage |
 | --- | --- | --- |
 | FFT | O(N log N) | O(N), or next power of two above `2N-1` for Bluestein |
-| DCT-II/III (2.18.0 release candidate) | O(N log N) | Nested length-N FFT payload plus 32N bytes |
-| Wavelets (2.18.0 release candidate) | O(MN) for M taps across all levels | 16N + 16M bytes |
+| DCT-II/III (2.18.0) | O(N log N) | Nested length-N FFT payload plus 32N bytes |
+| Wavelets (2.18.0) | O(MN) for M taps across all levels | 16N + 16M bytes |
 | Direct / FFT convolution | O(NM) / O(L log L) | output / padded spectra |
 | FFT batch | Sum of member FFT costs | independent output arrays |
 | Overlap-add/save block | direct O(block*taps), FFT O(L log L) | output plus O(taps) retained state |

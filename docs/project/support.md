@@ -1,8 +1,8 @@
 # Supported platform matrix
 
-The 2.18.0 release candidate adds cosine and periodic wavelet plans on
+Version 2.18.0 adds cosine and periodic wavelet plans on
 the existing targets. The [candidate qualification record](../releases/2.18.0/qualification.md)
-tracks local and hosted checks. The published stable release remains 2.17.0.
+tracks local and hosted checks.
 
 Version 2.17.0 adds bounded exact integers and rationals. See the
 [qualification record](../releases/2.17.0/qualification.md) for the test

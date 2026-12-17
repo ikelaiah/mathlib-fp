@@ -77,7 +77,7 @@ of 15 configurations per target on Win64 and Win32. Every measured warm
 batch allocated zero blocks. The [2.18 API snapshot](../docs/reference/api/public-api-2.18.0.json)
 and [reference](../docs/reference/api/reference-2.18.0.md) add 33 DSP
 declarations and retain all 3,352 existing declarations unchanged.
-Regenerate the candidate with `python tools/update_api_snapshot.py`.
+Regenerate the current snapshot with `python tools/update_api_snapshot.py`.
 The 2.17.0 snapshot and reference remain frozen.
 
 ## Release
@@ -85,7 +85,7 @@ The 2.17.0 snapshot and reference remain frozen.
 - [x] Pass full local qualification: normal, optimized, checked, heap-traced, and Win32.
 - [x] Pass hosted Linux and Windows CI and clean-archive qualification.
 - [ ] Publish and verify the checksummed release archives.
-- [ ] Move the roadmap's **Next release** marker.
+- [x] Move the roadmap's **Next release** marker.
 
 See the [candidate qualification record](../docs/releases/2.18.0/qualification.md)
 for the local evidence and hosted runs on `46cda60`. Publication remains

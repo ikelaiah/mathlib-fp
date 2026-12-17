@@ -2,7 +2,7 @@
 
 Release notes, qualification records, audits, manifests, and machine-readable evidence are grouped by release.
 
-## 2.18.0 — release candidate
+## 2.18.0 — current stable release
 
 - [Release notes](2.18.0/release-notes.md) and [review notes](2.18.0/pr-notes.md)
 - [Qualification](2.18.0/qualification.md) and [compression workflow](2.18.0/workflow-qualification.md)
@@ -10,7 +10,7 @@ Release notes, qualification records, audits, manifests, and machine-readable ev
 - [Numerical catalogue](2.18.0/numerical-evidence.json) and [provenance](2.18.0/numerical-evidence-provenance.md)
 - [Performance contract](2.18.0/performance-evidence.json) and [spectral measurements](../../benchmarks/wavelet-dct-2.18.md)
 
-## 2.17.0 — current stable release
+## 2.17.0 — exact integers and rationals
 
 - [Release notes](2.17.0/release-notes.md)
 - [Qualification and validation](2.17.0/qualification.md)

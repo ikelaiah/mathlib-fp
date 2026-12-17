@@ -21,7 +21,7 @@ workspace.
 | Fluid/pipe calculation | `TFluidDynamicsKit` | [Fluid methods](#engineeringlibfluiddynamics-tfluiddynamicskit) |
 | Heat/thermodynamic calculation | `TThermodynamicsKit` | [Thermodynamic methods](#engineeringlibthermodynamics-tthermodynamicskit) |
 | FFT convolution or filtering | `TDSPKit` | [DSP selection](applied-numerics.md#choose-a-transform-or-convolution) |
-| Compress a real signal (2.18.0 release candidate) | `TDCTPlan` or `TWaveletPlan` | [Choose a basis and depth](applied-numerics.md#cosine-and-wavelet-transforms) |
+| Compress a real signal (2.18.0) | `TDCTPlan` or `TWaveletPlan` | [Choose a basis and depth](applied-numerics.md#cosine-and-wavelet-transforms) |
 | Legacy power-of-two spectrum | `TSignalKit` | [Signal methods](#engineeringlibsignal-tsignalkit) |
 | Physical unit conversion | `TUnitConversionKit` | [Conversion contract](#engineeringlibunitconversion-tunitconversionkit) |
 
@@ -71,7 +71,7 @@ requires caller synchronization. The portable serial direct and FFT paths are
 the stable oracle. Equiripple and Chebyshev/elliptic/Bessel design, wavelet
 packets, and parallel/SIMD dispatch remain outside 1.8.
 
-## Signal compression in the 2.18.0 release candidate
+## Signal compression in 2.18.0
 
 Use `EngineeringLib.DSP` and the existing `TDoubleArray` type. A cosine
 coefficient describes a basis function spanning the whole block. A wavelet

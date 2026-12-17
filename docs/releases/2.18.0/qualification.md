@@ -1,7 +1,7 @@
-# 2.18.0 candidate qualification
+# 2.18.0 release qualification
 
 The [release checklist](../../../tasks/todo-2.18.md) separates local
-qualification, hosted clean-archive tests and publication. The candidate
+qualification, hosted clean-archive tests and publication. Version 2.18.0
 targets FPC 3.2.2 on Win64, Win32 and Linux x86-64.
 
 ## Candidate results
