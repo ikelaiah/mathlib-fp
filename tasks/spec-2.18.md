@@ -1,7 +1,7 @@
 # 2.18.0 wavelets and DCT
 
 **Status:** Public names, defaults, conventions and layout frozen 30 November 2026.
-Numerical budgets stay provisional until the Pascal results are reviewed. Changes
+Numerical budgets frozen 18 December 2026 after cross-platform testing. Changes
 to frozen items need an updated spec and review. Acceptance is tracked in the
 [checklist](todo-2.18.md).
 
@@ -207,21 +207,30 @@ Follow the [2.5 plan conventions](spec-2.5.md):
 
 ## Numerical budgets
 
-| Check | Proposed budget | Prototype maximum |
-| --- | --- | --- |
-| DCT-II/III against direct O(N²) oracle, relative L2 | `1e-12` | `6.1e-16` |
-| DCT round trip, relative L2 | `1e-12` | `6.6e-16` |
-| Wavelet round trip, relative L2 | `1e-13` | `3.9e-16` |
-| Wavelet energy, relative norm difference | `1e-13` | `2.2e-16` |
+| Check | Frozen limit | Win64 | Win32 | Linux x86-64 |
+| --- | --- | --- | --- | --- |
+| DCT-II/III against direct O(N²) oracle, relative L2 | `1e-12` | 2.051e-14 | 2.059e-14 | 2.044e-14 |
+| DCT round trip, relative L2 | `1e-12` | 1.596e-15 | 9.524e-16 | 1.553e-15 |
+| Wavelet round trip, relative L2 | `1e-13` | 2.184e-15 | 2.131e-15 | 2.184e-15 |
+| Wavelet energy, relative norm difference | `1e-13` | 1.589e-14 | 1.184e-15 | 1.169e-15 |
 
-Prototype rows cover seeded normal data at 12 DCT lengths to 1,024 and four
-families at 8 wavelet geometries to 1,024, including lengths shorter than the
-filter. Its DCT used direct sums for odd factors, so Bluestein error is not yet
-measured. Review budgets against Pascal results before the candidate. Never
-widen one without recorded cause.
+These are measured maxima from the [Pascal tests](../tests/TestSpectralPlans.pas)
+at `f1d36db` using FPC 3.2.2 on local Windows targets and
+[hosted Linux](https://github.com/ikelaiah/mathlib-fp/actions/runs/50143918577/job/154623317372).
+All 1,115 tests passed on each target. To reproduce, build from `tests` with
+`fpc -B -gl -FcUTF8 -Fu../src TestRunner.lpr` and run `TestRunner -a --format=plain`.
+Read the two lines beginning with `Spectral maxima`.
 
-Prototype filters, derived at 80 digits, met orthogonality to `6e-80` and
-vanishing moments to `3e-73`. Comparison with published tables is still open.
+The sweep uses the lengths and signals below with seed 218, both DCT
+normalizations and all four wavelet families. The direct comparison covers
+both DCT directions through N=1009, including Bluestein lengths. Round trips
+extend to N=65536. The unnormalized DCT pair is divided by 2N before comparison.
+Zero references require zero residual. The largest fraction of any limit was
+15.9% for Win64 wavelet energy, so all proposed budgets stand unchanged.
+Never widen one without recorded cause.
+
+All 30 derived low-pass taps match the [published tables](../tools/daubechies_reference.txt)
+at their printed precision and round to the same binary64 values.
 
 ## Acceptance
 

@@ -8,6 +8,8 @@ import unittest
 from pathlib import Path
 
 from run_numerical_mutation import (
+    DEFAULT_CATALOGUE,
+    ROOT,
     Mutation,
     load_mutation_catalogue,
     materialize_mutation,
@@ -31,6 +33,19 @@ class NumericalMutationTests(unittest.TestCase):
 
     def tearDown(self) -> None:
         self.temporary.cleanup()
+
+    def test_spectral_faults_are_loaded_once_and_still_target_the_source(self) -> None:
+        for base in (DEFAULT_CATALOGUE, ROOT / "tests/wavelet-dct-mutations.json"):
+            with self.subTest(base=base):
+                catalogue = load_mutation_catalogue(ROOT, base)
+                faults = [m for m in mutations_from_catalogue(catalogue)
+                          if m.family == "wavelet_dct"]
+                self.assertEqual(4, len(set(faults)))
+                self.assertEqual(4, len(faults))
+                for fault in faults:
+                    path = materialize_mutation(ROOT, self.root / "overlay", fault)
+                    self.assertNotEqual(path.read_text(encoding="utf-8"),
+                                        (ROOT / fault.source).read_text(encoding="utf-8-sig"))
 
     def test_materializes_only_the_selected_occurrence_in_a_temporary_tree(self) -> None:
         mutation = Mutation(

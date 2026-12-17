@@ -55,13 +55,16 @@ The optimized Win64 suite passed all 1,115 tests.
 
 ## Integration
 
-- [ ] Review budgets against Win64, Win32, and Linux results, then freeze them.
+- [x] Review budgets against Win64, Win32, and Linux results, then freeze them.
 - [x] Add mutation tests for scaling, sign, tap order, and boundary wrap.
 - [x] Add the compression example with an output contract.
 - [ ] Update the engineering and applied-numerics guides, capability inventory, and comparison page.
 - [ ] Record construction and warm-call timing and memory at named sizes.
 - [ ] Preserve the 2.17.0 API snapshot and generate the 2.18.0 snapshot and reference.
 - [ ] Align version metadata and write the release documents.
+
+The [measured maxima](spec-2.18.md#numerical-budgets) support all four
+original limits. Win64, Win32 and Linux each passed 1,115 tests.
 
 Run `python tools/run_numerical_mutation.py --family wavelet_dct` for the
 [four isolated faults](../tests/wavelet-dct-mutations.json). Each mutant
