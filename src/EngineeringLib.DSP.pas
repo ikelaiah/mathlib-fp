@@ -177,6 +177,31 @@ type
     function RetainedBytes: SizeInt;
   end;
 
+  TDCTKind = (dkII, dkIII);
+  TDCTNormalization = (dnOrthonormal, dnNone);
+
+  { Orthonormal II and III are inverses. With dnNone the pair scales by 2N.
+    ExecuteInto allows exact aliasing and rejects overlapping calls. }
+  TDCTPlan = class
+  private
+    FLength, FRetainedBytes: SizeInt;
+    FBusy: LongInt;
+    FFFT: TFFTPlan;
+    FWork, FPhase: TComplexArray;
+    procedure Forward(const Input: TDoubleArray; const Ortho: Boolean);
+    procedure Backward(const Input: TDoubleArray; const Ortho: Boolean);
+  public
+    constructor Create(const ATransformLength: SizeInt);
+    destructor Destroy; override;
+    function Execute(const Input: TDoubleArray; const Kind: TDCTKind;
+      const Normalization: TDCTNormalization = dnOrthonormal): TDoubleArray;
+    procedure ExecuteInto(const Input: TDoubleArray;
+      var Destination: TDoubleArray; const Kind: TDCTKind;
+      const Normalization: TDCTNormalization = dnOrthonormal);
+    function TransformLength: SizeInt;
+    function RetainedBytes: SizeInt;
+  end;
+
   { Fixed-geometry full-spectrum STFT analysis and weighted overlap-add
     synthesis for one finite real-double signal. }
   TSTFTPlan = class
@@ -1010,16 +1035,11 @@ begin
   end;
 end;
 
-constructor TFFTPlan.Create(const ATransformLength: SizeInt);
+function FFTStorage(const FLength: SizeInt; out FWorkLength: SizeInt;
+  out FIsBluestein: Boolean): SizeInt;
 var
-  I, Bit, Bits, ReverseIndex, Value, MinimumWork, TotalBytes,
-    ArrayBytes: SizeInt;
-  Angle, ChirpAngle: Double;
-  Chirp: TComplex;
+  MinimumWork, TotalBytes, ArrayBytes: SizeInt;
 begin
-  inherited Create;
-  FBusy := 0;
-  FLength := ATransformLength;
   if FLength < 1 then
     raise EDSPError.Create('TFFTPlan.Create: TransformLength must be positive.');
 
@@ -1062,6 +1082,18 @@ begin
       'TFFTPlan.Create retained storage');
   end;
 
+  Result := TotalBytes;
+end;
+
+constructor TFFTPlan.Create(const ATransformLength: SizeInt);
+var
+  I, Bit, Bits, ReverseIndex, Value, TotalBytes: SizeInt;
+  Angle, ChirpAngle: Double;
+  Chirp: TComplex;
+begin
+  inherited Create;
+  FLength := ATransformLength;
+  TotalBytes := FFTStorage(FLength, FWorkLength, FIsBluestein);
   SetLength(FWorkspace, FWorkLength);
   SetLength(FBitReverse, FWorkLength);
   SetLength(FTwiddles, FWorkLength div 2);
@@ -1275,6 +1307,138 @@ end;
 function TFFTPlan.RetainedBytes: SizeInt;
 begin
   Result := FRetainedBytes;
+end;
+
+constructor TDCTPlan.Create(const ATransformLength: SizeInt);
+var
+  K, WorkLength, Bytes: SizeInt;
+  Bluestein: Boolean;
+  Angle: Double;
+begin
+  inherited Create;
+  FLength := ATransformLength;
+  if FLength < 1 then
+    raise EDSPError.Create('TDCTPlan.Create: TransformLength must be positive.');
+  Bytes := CheckedArrayBytes(FLength, 2 * SizeOf(TComplex), 'TDCTPlan.Create');
+  FRetainedBytes := CheckedByteSum(Bytes,
+    FFTStorage(FLength, WorkLength, Bluestein), 'TDCTPlan.Create');
+  FFFT := TFFTPlan.Create(FLength);
+  SetLength(FWork, FLength);
+  SetLength(FPhase, FLength);
+  for K := 0 to FLength - 1 do
+  begin
+    Angle := DSP_PI * Double(K) / (2.0 * Double(FLength));
+    FPhase[K] := TComplex.Create(Cos(Angle), Sin(Angle));
+  end;
+end;
+
+destructor TDCTPlan.Destroy;
+begin
+  FFFT.Free;
+  inherited Destroy;
+end;
+
+function TDCTPlan.TransformLength: SizeInt;
+begin
+  Result := FLength;
+end;
+
+function TDCTPlan.RetainedBytes: SizeInt;
+begin
+  Result := FRetainedBytes;
+end;
+
+function DCTIndex(const I, N: SizeInt): SizeInt; inline;
+begin
+  { Even samples in order followed by odd samples in reverse. }
+  if Odd(I) then Result := N - 1 - I div 2 else Result := I div 2;
+end;
+
+procedure TDCTPlan.Forward(const Input: TDoubleArray; const Ortho: Boolean);
+var
+  K: SizeInt;
+  Scale: Double;
+begin
+  for K := 0 to FLength - 1 do
+    FWork[DCTIndex(K, FLength)] := TComplex.Create(Input[K], 0.0);
+  FFFT.ExecuteInto(FWork, FWork, False, fnNone);
+  if Ortho then
+  begin
+    FWork[0].Re := FWork[0].Re / Sqrt(Double(FLength));
+    Scale := Sqrt(2.0 / Double(FLength));
+  end
+  else
+  begin
+    FWork[0].Re := 2.0 * FWork[0].Re;
+    Scale := 2.0;
+  end;
+  for K := 1 to FLength - 1 do
+    FWork[K].Re := Scale * (FWork[K].Re * FPhase[K].Re +
+      FWork[K].Im * FPhase[K].Im);
+end;
+
+procedure TDCTPlan.Backward(const Input: TDoubleArray; const Ortho: Boolean);
+var
+  K: SizeInt;
+  Scale: Double;
+begin
+  FWork[0] := TComplex.Create(Input[0], 0.0);
+  Scale := 1.0;
+  if Ortho then
+  begin
+    FWork[0].Re := Input[0] / Sqrt(Double(FLength));
+    Scale := 1.0 / Sqrt(2.0 * Double(FLength));
+  end;
+  { The reflected coefficient supplies the negative imaginary component
+    of the phase-rotated spectrum. The inverse FFT is unscaled. }
+  for K := 1 to FLength - 1 do
+    FWork[K] := TComplex.Create(Input[K] * Scale,
+      -Input[FLength - K] * Scale) * FPhase[K];
+  FFFT.ExecuteInto(FWork, FWork, True, fnNone);
+end;
+
+function TDCTPlan.Execute(const Input: TDoubleArray; const Kind: TDCTKind;
+  const Normalization: TDCTNormalization): TDoubleArray;
+begin
+  Result := nil;
+  SetLength(Result, FLength);
+  ExecuteInto(Input, Result, Kind, Normalization);
+end;
+
+procedure TDCTPlan.ExecuteInto(const Input: TDoubleArray;
+  var Destination: TDoubleArray; const Kind: TDCTKind;
+  const Normalization: TDCTNormalization);
+var
+  I: SizeInt;
+begin
+  AcquireBusyFlag(FBusy, 'TDCTPlan.ExecuteInto');
+  try
+    if (Length(Input) <> FLength) or (Length(Destination) <> FLength) then
+      raise EDSPError.CreateFmt('TDCTPlan.ExecuteInto: both lengths must be %d.',
+        [FLength]);
+    if not (Normalization in [dnOrthonormal, dnNone]) then
+      raise EDSPError.Create('TDCTPlan.ExecuteInto: unknown normalization.');
+    RequireFinite(Input, 'TDCTPlan.ExecuteInto');
+    try
+      case Kind of
+        dkII: Forward(Input, Normalization = dnOrthonormal);
+        dkIII: Backward(Input, Normalization = dnOrthonormal);
+      else
+        raise EDSPError.Create('TDCTPlan.ExecuteInto: unknown kind.');
+      end;
+      for I := 0 to FLength - 1 do
+        if not IsFiniteDouble(FWork[I].Re) then
+          raise EDSPError.Create('TDCTPlan.ExecuteInto: numerical overflow.');
+    except
+      on E: EMathError do
+        raise EDSPError.Create('TDCTPlan.ExecuteInto: floating-point failure.');
+    end;
+    for I := 0 to FLength - 1 do
+      if Kind = dkII then Destination[I] := FWork[I].Re
+      else Destination[I] := FWork[DCTIndex(I, FLength)].Re;
+  finally
+    ReleaseBusyFlag(FBusy);
+  end;
 end;
 
 constructor TSTFTPlan.Create(const ASampleCount, AFrameLength,

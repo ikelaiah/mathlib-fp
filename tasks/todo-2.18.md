@@ -25,9 +25,17 @@ the Pascal tests.
 
 ## DCT
 
-- [ ] Implement `TDCTPlan` on `TFFTPlan`.
-- [ ] Pass the direct oracle, fixtures, round trip, and energy checks, including Bluestein lengths.
-- [ ] Verify errors, aliasing, busy guard, storage ceiling, and zero warm allocations.
+- [x] Implement `TDCTPlan` on `TFFTPlan`.
+- [x] Pass the direct oracle, fixtures, round trip, and energy checks, including Bluestein lengths.
+- [x] Verify errors, aliasing, busy guard, storage ceiling, and zero warm allocations.
+
+[Spectral tests](../tests/TestSpectralPlans.pas) passed on FPC 3.2.2 with
+checks enabled on Win64 and Win32. Both directions and normalizations met
+the provisional `1e-12` relative L2 budget against the direct sums and
+fixtures through N=1009. In-place round trips and orthonormal energy
+checks passed through N=65536. Warm calls allocated nothing at N=64 and
+N=97. The Win64 heap-traced spectral suite reported zero unfreed blocks.
+The optimized Win64 suite passed all 1,110 tests.
 
 ## Wavelets
 

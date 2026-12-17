@@ -13,6 +13,11 @@ uses
 type
   TSpectralPlanTest = class(TTestCase)
   published
+    procedure TestDCTFixtures;
+    procedure TestDCTOracleAndRoundTrips;
+    procedure TestDCTValidationAndReuse;
+    procedure TestDCTWarmAllocations;
+    procedure TestDCTBusyGuard;
     procedure TestFFTIndependentFixtureAndNormalizations;
     procedure TestSTFTIndependentFixtureAndEditedReconstruction;
     procedure TestFFTPreparedDestinationValidationAndReuse;
@@ -27,6 +32,7 @@ type
 implementation
 
 {$I SpectralPlanFixtures.inc}
+{$I WaveletDCTFixtures.inc}
 
 var
   SavedMemoryManager: TMemoryManager;
@@ -803,6 +809,332 @@ begin
       on EDSPError do Failed := True;
     end;
     AssertTrue('invalid sample geometry is rejected', Failed);
+  end;
+end;
+
+procedure CheckDCTVector(const Context: string; const Expected, Actual: array of Double);
+var
+  I: SizeInt;
+  Error, Energy: Double;
+begin
+  TAssert.AssertEquals(Context, Length(Expected), Length(Actual));
+  Error := 0;
+  Energy := 0;
+  for I := 0 to High(Expected) do
+  begin
+    Error := Error + Sqr(Actual[I] - Expected[I]);
+    Energy := Energy + Sqr(Expected[I]);
+  end;
+  TAssert.AssertTrue(Context, Error <= 1E-24 * Energy);
+end;
+
+procedure TSpectralPlanTest.TestDCTFixtures;
+  procedure Check(const Samples, IIOrtho, IIIOrtho, IINone, IIINone: array of Double);
+  var
+    Plan: TDCTPlan;
+    X: TDoubleArray;
+    LabelText: string;
+  begin
+    SetLength(X, Length(Samples));
+    Move(Samples[0], X[0], Length(X) * SizeOf(Double));
+    LabelText := ' N=' + IntToStr(Length(X));
+    Plan := TDCTPlan.Create(Length(X));
+    try
+      CheckDCTVector('II ortho' + LabelText, IIOrtho, Plan.Execute(X, dkII));
+      CheckDCTVector('III ortho' + LabelText, IIIOrtho, Plan.Execute(X, dkIII));
+      CheckDCTVector('II none' + LabelText, IINone, Plan.Execute(X, dkII, dnNone));
+      CheckDCTVector('III none' + LabelText, IIINone, Plan.Execute(X, dkIII, dnNone));
+    finally
+      Plan.Free;
+    end;
+  end;
+begin
+  Check(DCTFixture1Input, DCTFixture1IIOrtho, DCTFixture1IIIOrtho,
+    DCTFixture1IINone, DCTFixture1IIINone);
+  Check(DCTFixture2Input, DCTFixture2IIOrtho, DCTFixture2IIIOrtho,
+    DCTFixture2IINone, DCTFixture2IIINone);
+  Check(DCTFixture3Input, DCTFixture3IIOrtho, DCTFixture3IIIOrtho,
+    DCTFixture3IINone, DCTFixture3IIINone);
+  Check(DCTFixture7Input, DCTFixture7IIOrtho, DCTFixture7IIIOrtho,
+    DCTFixture7IINone, DCTFixture7IIINone);
+  Check(DCTFixture8Input, DCTFixture8IIOrtho, DCTFixture8IIIOrtho,
+    DCTFixture8IINone, DCTFixture8IIINone);
+  Check(DCTFixture31Input, DCTFixture31IIOrtho, DCTFixture31IIIOrtho,
+    DCTFixture31IINone, DCTFixture31IIINone);
+  Check(DCTFixture64Input, DCTFixture64IIOrtho, DCTFixture64IIIOrtho,
+    DCTFixture64IINone, DCTFixture64IIINone);
+  Check(DCTFixture97Input, DCTFixture97IIOrtho, DCTFixture97IIIOrtho,
+    DCTFixture97IINone, DCTFixture97IIINone);
+  Check(DCTFixture1009Input, DCTFixture1009IIOrtho, DCTFixture1009IIIOrtho,
+    DCTFixture1009IINone, DCTFixture1009IIINone);
+end;
+
+function DirectDCT(const X, Cosines: TDoubleArray; Kind: TDCTKind;
+  Norm: TDCTNormalization): TDoubleArray;
+var
+  N, K, J, Index: SizeInt;
+  DC, AC, Weight: Double;
+begin
+  N := Length(X);
+  Result := nil;
+  SetLength(Result, N);
+  if Norm = dnOrthonormal then
+  begin
+    DC := 1.0 / Sqrt(Double(N));
+    AC := Sqrt(2.0 / Double(N));
+  end
+  else
+  begin
+    if Kind = dkII then DC := 2.0 else DC := 1.0;
+    AC := 2.0;
+  end;
+  for K := 0 to N - 1 do
+  begin
+    if K = 0 then Weight := DC else Weight := AC;
+    for J := 0 to N - 1 do
+    begin
+      Index := (K * (2 * J + 1)) mod (4 * N);
+      if Kind = dkII then
+        Result[K] := Result[K] + Weight * X[J] * Cosines[Index]
+      else
+        Result[J] := Result[J] + Weight * X[K] * Cosines[Index];
+    end;
+  end;
+end;
+
+procedure TSpectralPlanTest.TestDCTOracleAndRoundTrips;
+const
+  Sizes: array[0..9] of SizeInt = (1, 2, 3, 7, 8, 31, 64, 97, 1009, 65536);
+var
+  N, I, Pattern: Integer;
+  OldSeed: Cardinal;
+  Plan: TDCTPlan;
+  FFT: TFFTPlan;
+  X, Y, Cosines: TDoubleArray;
+  Norm: TDCTNormalization;
+  Kind: TDCTKind;
+  EX, EY: Double;
+  Context: string;
+begin
+  OldSeed := RandSeed;
+  try
+    RandSeed := 218;
+    for N in Sizes do
+    begin
+      SetLength(X, N);
+      if N <= 1009 then
+      begin
+        SetLength(Cosines, 4 * N);
+        for I := 0 to High(Cosines) do
+          Cosines[I] := Cos(Pi * I / (2 * N));
+      end;
+      Plan := TDCTPlan.Create(N);
+      try
+        AssertEquals('length', N, Plan.TransformLength);
+        FFT := TFFTPlan.Create(N);
+        try
+          AssertTrue('storage ceiling', Plan.RetainedBytes <= FFT.RetainedBytes + 32*N);
+        finally
+          FFT.Free;
+        end;
+        for Pattern := 0 to 4 do
+        begin
+          Context := Format(' N=%d pattern=%d', [N, Pattern]);
+          for I := 0 to N - 1 do
+            case Pattern of
+              0: X[I] := 0;
+              1: X[I] := Ord(I = N - 1) * 1E-6;
+              2: X[I] := -3.0;
+              3: X[I] := Sqr((I + 1) / N);
+              4: X[I] := (2 * Random - 1) * 1E6;
+            end;
+          for Norm := Low(TDCTNormalization) to High(TDCTNormalization) do
+          begin
+            if N <= 1009 then
+              for Kind := Low(TDCTKind) to High(TDCTKind) do
+                CheckDCTVector('direct' + Context, DirectDCT(X, Cosines, Kind, Norm),
+                  Plan.Execute(X, Kind, Norm));
+            Y := Copy(X);
+            Plan.ExecuteInto(Y, Y, dkII, Norm);
+            if Norm = dnOrthonormal then
+            begin
+              EX := 0;
+              EY := 0;
+              for I := 0 to N - 1 do
+              begin
+                EX := EX + Sqr(X[I]);
+                EY := EY + Sqr(Y[I]);
+              end;
+              AssertTrue('energy' + Context, Abs(EX - EY) <= 1E-12 * EX);
+            end;
+            Plan.ExecuteInto(Y, Y, dkIII, Norm);
+            if Norm = dnNone then
+              for I := 0 to N - 1 do
+                Y[I] := Y[I] / (2 * N);
+            CheckDCTVector('round trip' + Context, X, Y);
+          end;
+        end;
+      finally
+        Plan.Free;
+      end;
+    end;
+  finally
+    RandSeed := OldSeed;
+  end;
+end;
+
+procedure TSpectralPlanTest.TestDCTValidationAndReuse;
+var
+  Plan: TDCTPlan;
+  X, Y: TDoubleArray;
+  BadKind: TDCTKind;
+  BadNorm: TDCTNormalization;
+
+  procedure RejectLength(N: SizeInt);
+  begin
+    try
+      TDCTPlan.Create(N).Free;
+      Fail('accepted invalid length');
+    except
+      on EDSPError do ;
+    end;
+  end;
+
+  procedure Reject(Kind: TDCTKind; Norm: TDCTNormalization);
+  var
+    Saved: TDoubleArray;
+    I: Integer;
+  begin
+    Saved := Copy(Y);
+    try
+      Plan.ExecuteInto(X, Y, Kind, Norm);
+      Fail('accepted invalid call');
+    except
+      on EDSPError do ;
+    end;
+    AssertEquals('destination length', Length(Saved), Length(Y));
+    for I := 0 to High(Y) do
+      AssertEquals('destination unchanged', Saved[I], Y[I], 0.0);
+  end;
+
+begin
+  RejectLength(0);
+  RejectLength(-1);
+  RejectLength(High(SizeInt));
+  Plan := TDCTPlan.Create(2);
+  try
+    X := TDoubleArray.Create(1);
+    Y := TDoubleArray.Create(7, 8);
+    Reject(dkII, dnNone);
+    X := TDoubleArray.Create(1, 2);
+    SetLength(Y, 1);
+    Reject(dkIII, dnOrthonormal);
+    SetLength(Y, 2);
+    FillChar(BadKind, SizeOf(BadKind), 3);
+    FillChar(BadNorm, SizeOf(BadNorm), 3);
+    Reject(BadKind, dnNone);
+    Reject(dkII, BadNorm);
+    X[1] := NaN;
+    Reject(dkII, dnNone);
+    X[1] := Infinity;
+    Reject(dkIII, dnNone);
+    X[1] := MaxDouble;
+    X[0] := MaxDouble;
+    Reject(dkIII, dnNone);
+    X[0] := 0;
+    Reject(dkII, dnNone);
+    X[1] := 3;
+    Plan.ExecuteInto(X, Y, dkII, dnNone);
+    AssertEquals('reused DC', 6.0, Y[0], 1E-14);
+  finally
+    Plan.Free;
+  end;
+end;
+
+procedure TSpectralPlanTest.TestDCTWarmAllocations;
+var
+  N: Integer;
+  Plan: TDCTPlan;
+  X: TDoubleArray;
+begin
+  for N in [64, 97] do
+  begin
+    SetLength(X, N);
+    X[0] := 1;
+    Plan := TDCTPlan.Create(N);
+    try
+      Plan.ExecuteInto(X, X, dkII);
+      StartAllocationCounting;
+      try
+        Plan.ExecuteInto(X, X, dkIII);
+        Plan.ExecuteInto(X, X, dkII, dnNone);
+        Plan.ExecuteInto(X, X, dkIII, dnNone);
+        Plan.ExecuteInto(X, X, dkII);
+      finally
+        StopAllocationCounting;
+      end;
+      AssertEquals('warm DCT allocations', QWord(0), CountedAllocationCalls);
+    finally
+      Plan.Free;
+    end;
+  end;
+end;
+
+type
+  TDCTOverlapProbe = class(TThread)
+    Plan: TDCTPlan;
+    Data: TDoubleArray;
+    Rejected: Boolean;
+    procedure Execute; override;
+  end;
+
+procedure TDCTOverlapProbe.Execute;
+begin
+  try
+    Plan.ExecuteInto(Data, Data, dkIII);
+  except
+    on E: EDSPError do Rejected := Pos('already executing', E.Message) > 0;
+  end;
+end;
+
+procedure TSpectralPlanTest.TestDCTBusyGuard;
+const
+  N = 131072;
+var
+  Plan: TDCTPlan;
+  Worker: TDCTOverlapProbe;
+  X: TDoubleArray;
+  Attempt: Integer;
+  Rejected: Boolean;
+begin
+  SetLength(X, N);
+  Plan := TDCTPlan.Create(N);
+  try
+    Rejected := False;
+    for Attempt := 1 to 4 do
+    begin
+      Worker := TDCTOverlapProbe.Create(True);
+      try
+        Worker.Plan := Plan;
+        SetLength(Worker.Data, N);
+        Worker.Start;
+        try
+          Plan.ExecuteInto(X, X, dkII);
+        except
+          on E: EDSPError do Rejected := Pos('already executing', E.Message) > 0;
+        end;
+        Worker.WaitFor;
+        AssertTrue('worker exception', Worker.FatalException = nil);
+        Rejected := Rejected xor Worker.Rejected;
+        if Rejected then Break;
+      finally
+        Worker.Free;
+      end;
+    end;
+    AssertTrue('overlapping DCT rejected', Rejected);
+    Plan.ExecuteInto(X, X, dkII);
+  finally
+    Plan.Free;
   end;
 end;
 
