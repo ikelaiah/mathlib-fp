@@ -4,13 +4,38 @@ The [release checklist](../../../tasks/todo-2.18.md) separates local
 qualification, hosted clean-archive tests and publication. Version 2.18.0
 targets FPC 3.2.2 on Win64, Win32 and Linux x86-64.
 
+## Published release
+
+[v2.18.0](https://github.com/ikelaiah/mathlib-fp/releases/tag/v2.18.0)
+was published on 18 December 2026 (Sydney). The annotated tag points to
+[9be5b83](https://github.com/ikelaiah/mathlib-fp/commit/9be5b838d8ea78d00c53ef36cf6967c2ff5e02fb),
+the merge of [PR #89](https://github.com/ikelaiah/mathlib-fp/pull/89).
+[Main CI](https://github.com/ikelaiah/mathlib-fp/actions/runs/50166071804)
+passed on Linux and Windows before tagging. The tag triggered
+[clean-archive qualification](https://github.com/ikelaiah/mathlib-fp/actions/runs/50167532647)
+and [documentation publication](https://github.com/ikelaiah/mathlib-fp/actions/runs/50167532617).
+
+Each downloaded archive matched its published SHA-256 file.
+
+| Release asset | Verified SHA-256 |
+| --- | --- |
+| mathlib-fp-2.18.0.tar.gz | `c89372490f4f10e6374b9bbba08773dfbeb7b5349e38dba983c1af70c2e13978` |
+| mathlib-fp-2.18.0.zip | `2423c990a22989870f078c53b62610dd1ddc21b32e0c15c19d9ea39c0015cd1d` |
+| mathlib-fp-docs-2.18.0.zip | `5b10df3fd3701d21910e4447b1254bda31b445eb8dd0516dac0cc992a09acc62` |
+
+Both source assets and GitHub's automatic source ZIP matched all 712 files
+in the tagged tree. The README quick start and Lazarus consumer example
+passed on Win64 using the extracted automatic ZIP. The offline documentation
+passed ZIP integrity checks and included all 31 version landing pages,
+the tagged release manifest and the DSP source.
+
 ## Candidate results
 
 Candidate [46cda60](https://github.com/ikelaiah/mathlib-fp/commit/46cda60206e39743b9d1ea997262636ccdcbf210)
 passed [Linux and Windows CI](https://github.com/ikelaiah/mathlib-fp/actions/runs/50158164013)
 and [both clean-archive jobs](https://github.com/ikelaiah/mathlib-fp/actions/runs/50158215670)
 on 18 December 2026 (Sydney). The source archives were built for qualification.
-They are separate from the eventual tagged downloads.
+The published downloads use the final merge commit.
 
 | Target | Result | Conditions |
 | --- | ---: | --- |

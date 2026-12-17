@@ -31,7 +31,7 @@ the Pascal tests.
 
 [Spectral tests](../tests/TestSpectralPlans.pas) passed on FPC 3.2.2 with
 checks enabled on Win64 and Win32. Both directions and normalizations met
-the provisional `1e-12` relative L2 budget against the direct sums and
+the `1e-12` relative L2 budget against the direct sums and
 fixtures through N=1009. In-place round trips and orthonormal energy
 checks passed through N=65536. Warm calls allocated nothing at N=64 and
 N=97. The Win64 heap-traced spectral suite reported zero unfreed blocks.
@@ -46,7 +46,7 @@ The optimized Win64 suite passed all 1,110 tests.
 
 All 19 [spectral tests](../tests/TestSpectralPlans.pas) passed on checked
 Win64 and Win32 with FPC 3.2.2. Analysis and synthesis matched 44 fixture
-cases, including Db8 at N=2. Round trips and energy met the provisional
+cases, including Db8 at N=2. Round trips and energy met the
 `1e-13` budgets through N=65536. Full-depth Haar matched the unchanged
 2.17.0 `HaarTransform` in both directions at N=2, 4, 8, 1024 and 65536.
 Warm calls allocated nothing across the tested families and depths.
@@ -84,9 +84,12 @@ The 2.17.0 snapshot and reference remain frozen.
 
 - [x] Pass full local qualification: normal, optimized, checked, heap-traced, and Win32.
 - [x] Pass hosted Linux and Windows CI and clean-archive qualification.
-- [ ] Publish and verify the checksummed release archives.
+- [x] Publish and verify the checksummed release archives.
 - [x] Move the roadmap's **Next release** marker.
 
-See the [candidate qualification record](../docs/releases/2.18.0/qualification.md)
-for the local evidence and hosted runs on `46cda60`. Publication remains
-separate from the candidate checks. Verify the final merged commit before tagging.
+[PR #89](https://github.com/ikelaiah/mathlib-fp/pull/89) merged as `9be5b83`.
+[Main CI](https://github.com/ikelaiah/mathlib-fp/actions/runs/50166071804)
+passed on Linux and Windows before tagging [v2.18.0](https://github.com/ikelaiah/mathlib-fp/releases/tag/v2.18.0).
+The [qualification record](../docs/releases/2.18.0/qualification.md) includes
+the verified source and documentation checksums. The [roadmap](../docs/project/roadmap.md)
+now lists 2.19.0 as the next release.
