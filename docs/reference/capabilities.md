@@ -55,14 +55,19 @@ Target qualifications and platform-specific limitations are defined by the
 | Advanced sparse direct architectures | Unsupported | — | No multifrontal/supernodal, distributed, out-of-core, or GPU path |
 | Advanced iterative variants | Unsupported | — | No block/flexible Krylov, algebraic multigrid, or parallel/SIMD sparse dispatch |
 | Nonsymmetric, generalized, Hessenberg, and Schur spectral algebra | Stable | Double real and complex | Dense matrices; nonsymmetric eigenpairs use real input; no polynomial, shift-invert, or interior-target path |
-| Advanced DSP design and wavelets | Unsupported | — | Haar is stable; equiripple, advanced IIR families, broader wavelets, and packets remain conditional |
+| [DCT and wavelet plans](../guides/domains/applied-numerics.md#cosine-and-wavelet-transforms) | Preview (2.18.0) | Double real | DCT-II/III for positive lengths. Periodic Haar, Db2, Db4 and Db8 require divisibility by 2 at each level |
+| Additional DSP designs and wavelets | Unsupported | — | Equiripple, Chebyshev II, elliptic and Bessel IIR design, wavelet packets and biorthogonal filters |
 | Conditional statistics and data science | Unsupported | — | Survival/factor analysis, robust covariance, multinomial and additional count families, boosting, and broader forecasting were not activated |
 | GLM/PLS prediction persistence | Stable | Double real | Explicit indexed columns and input conventions; prediction parameters only |
 | General model/decomposition persistence | Unsupported | — | Selected adapters are stable; decomposition, forest, graph, and multivariate-state persistence remain open |
 | Opt-in parallel dense multiplication | Stable | Single/double real/complex | Caller-chosen 1–64 workers, bitwise equal to the serial blocked kernel; multiplication only |
 | Automatic parallel/SIMD dispatch | Unsupported | — | No thread pool, global parallel setting, or vector-intrinsic API |
 
-This is the 2.17.0 capability inventory. It adds exact integer
+The 2.18 preview is available in the development source. See the
+[preview API reference](api/reference-2.18.0.md) and
+[compression example](../../examples/55_wavelet_dct_compression.pas).
+
+The published 2.17.0 capability inventory adds exact integer
 and rational arithmetic and retains opt-in parallel dense multiplication
 for all four scalar kinds with bitwise agreement with the serial blocked
 kernel. Qualification status is recorded in the

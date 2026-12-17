@@ -58,9 +58,9 @@ The optimized Win64 suite passed all 1,115 tests.
 - [x] Review budgets against Win64, Win32, and Linux results, then freeze them.
 - [x] Add mutation tests for scaling, sign, tap order, and boundary wrap.
 - [x] Add the compression example with an output contract.
-- [ ] Update the engineering and applied-numerics guides, capability inventory, and comparison page.
-- [ ] Record construction and warm-call timing and memory at named sizes.
-- [ ] Preserve the 2.17.0 API snapshot and generate the 2.18.0 snapshot and reference.
+- [x] Update the engineering and applied-numerics guides, capability inventory, and comparison page.
+- [x] Record construction and warm-call timing and memory at named sizes.
+- [x] Preserve the 2.17.0 API snapshot and generate the 2.18.0 snapshot and reference.
 - [ ] Align version metadata and write the release documents.
 
 The [measured maxima](spec-2.18.md#numerical-budgets) support all four
@@ -71,6 +71,16 @@ Run `python tools/run_numerical_mutation.py --family wavelet_dct` for the
 compiled and failed the corresponding DCT or wavelet fixture test on Win64.
 [Example 55](../examples/55_wavelet_dct_compression.pas) reproduced all ten
 errors to six decimals in the [output contract](../examples/output-contracts.json).
+
+The [benchmark report](../benchmarks/wavelet-dct-2.18.md) records three runs
+of 15 configurations per target on Win64 and Win32. Every measured warm
+batch allocated zero blocks. The [2.18 API snapshot](../docs/reference/api/public-api-2.18.0.json)
+and [reference](../docs/reference/api/reference-2.18.0.md) add 33 DSP
+declarations and retain all 3,352 existing declarations unchanged.
+While VERSION is 2.17.0, regenerate with
+`python tools/update_api_snapshot.py --next-minor`.
+At release preparation, promote the preview inventory entry, switch the
+API baseline and remove the temporary DSP interface hash from the docs check.
 
 ## Release
 

@@ -7,7 +7,9 @@ import unittest
 import tempfile
 from pathlib import Path
 
-from update_api_snapshot import extract_declarations, write_reference
+from update_api_snapshot import (
+    CURRENT_RELEASE, extract_declarations, next_minor_release, snapshot_paths, write_reference,
+)
 
 
 FIXTURE = """
@@ -37,6 +39,18 @@ end.
 
 
 class SnapshotExtractorTests(unittest.TestCase):
+    def test_preview_is_separate_from_current_and_historical_snapshots(self) -> None:
+        upcoming = next_minor_release(CURRENT_RELEASE)
+        preview = snapshot_paths(upcoming, preview=True)
+        self.assertEqual(f"public-api-{upcoming}.json", preview[0].name)
+        self.assertEqual(f"reference-{upcoming}.md", preview[1].name)
+        self.assertTrue(set(preview).isdisjoint(snapshot_paths(CURRENT_RELEASE)))
+        with self.assertRaises(ValueError):
+            snapshot_paths(upcoming)
+        for release in ("1.9.0", CURRENT_RELEASE):
+            with self.assertRaises(ValueError):
+                snapshot_paths(release, preview=True)
+
     def test_reference_links_sources_from_the_nested_api_directory(self) -> None:
         snapshot = {
             "units": [{

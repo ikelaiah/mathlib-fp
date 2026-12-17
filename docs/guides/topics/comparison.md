@@ -3,7 +3,7 @@
 Reviewed 3 October 2026. This is a representative shortlist of Pascal math
 libraries and Pascal-facing numerical packages, not a benchmark or a claim of
 complete compatibility across every compiler and platform. The mathlib-fp
-entry and its limitations were refreshed for v2.15.0 on 4 November 2026; the
+entry covers 2.17.0 and the 2.18 preview as of 18 December 2026. The
 other entries keep their October review. The GitHub-hosted
 projects are listed first; established projects distributed through other
 upstream channels follow. Check each upstream project for its current release,
@@ -19,7 +19,7 @@ compiler support, and license when evaluating it for a project.
 | [FastMath](https://github.com/neslib/FastMath) | Simplified BSD; Delphi | Single-precision scalar operations, 2D/3D/4D vectors, small matrices, and quaternions | Designed for graphics and SIMD workloads. Its `Fast*` routines make speed-oriented approximations available as a distinct choice. |
 | [CAI Neural API](https://github.com/joaopauloschuler/neural-api) | LGPL-2.1 with a custom linking exception; current master targets Free Pascal/Lazarus, and Delphi users are directed to tag v2.0.0 | Neural-network training and inference, with AVX/AVX2/AVX512 CPU paths and optional OpenCL | A dedicated machine-learning API with CPU and GPU acceleration paths; the project provides a Delphi-compatible release tag alongside its current FPC branch. |
 | [MPArith](https://github.com/JulStrat/MPArith) | Free Pascal and Delphi source; terms are in [`copying_we.txt`](https://github.com/JulStrat/MPArith/blob/master/copying_we.txt) | Arbitrary-precision integer, rational, real, and complex arithmetic | A multiprecision collection with test programs, demos, and calculator examples alongside its numeric units. |
-| [mathlib-fp 2.15.0](https://github.com/ikelaiah/mathlib-fp) | MIT; native Free Pascal source (FPC 3.2.2+) | 13 focused domains spanning dense/sparse algebra, special functions, probability, statistics and GLMs, engineering/DSP, numerics and stiff ODEs, optimisation, time series, machine learning with validated model selection, finance, geometry, and interchange | A broad, FPC-first toolkit with no mandatory third-party numerical runtime, versioned web/offline docs, runnable learning examples, a capability inventory, and release qualification. Dense multiplication has an opt-in multithreaded path that reproduces serial results bitwise. It uses FPC's `objfpc` dialect and does not claim Delphi compatibility. |
+| [mathlib-fp 2.17.0](https://github.com/ikelaiah/mathlib-fp) | MIT, native Free Pascal source (FPC 3.2.2+) | 13 domains including exact arithmetic, dense and sparse algebra, special functions, engineering, statistics, numerical methods and machine learning | Portable Pascal with no mandatory third-party numerical runtime. DSP includes reusable FFT and STFT plans and full-depth Haar. The [2.18 preview](../domains/applied-numerics.md#cosine-and-wavelet-transforms) adds orthonormal DCT-II/III and periodic multilevel Haar, Db2, Db4 and Db8. |
 
 ## Specialized GitHub projects
 
@@ -64,8 +64,8 @@ array semantics, and Delphi support.
 ## Current limitations of mathlib-fp
 
 These are the boundaries of the current source. The
-[capability inventory](../../reference/capabilities.md) summarizes the
-2.17.0 and the supported release families.
+[capability inventory](../../reference/capabilities.md) distinguishes the
+published 2.17.0 release from the 2.18 preview.
 
 - **Compiler focus:** mathlib-fp targets Free Pascal 3.2.2+ in `objfpc` mode;
   Delphi compatibility is not claimed.
@@ -81,9 +81,13 @@ These are the boundaries of the current source. The
   documented floating-point types. The SVD returns full compact factors,
   partial eigensolvers target largest magnitude, and optimisation uses
   dense models.
+- The 2.18 wavelet and cosine plans accept one-dimensional double arrays.
+  Wavelets use periodic extension only. For symmetric extension, wavelet
+  packets, biorthogonal filters or multidimensional DCT, check those exact
+  requirements when evaluating another package.
 - **Specialist workflows:** the stable catalogue does not include survival or
-  factor analysis, robust covariance, advanced equiripple/IIR design, broader
-  wavelet families, or general decomposition and model-graph persistence.
+  factor analysis, robust covariance, advanced equiripple/IIR design,
+  or general decomposition and model-graph persistence.
   Other listed projects cover some of these areas as part of their own focus.
 
 ## Engineering differentiators
@@ -122,4 +126,4 @@ library is declared superior on the basis of raw function counts.
 - GitHub projects — upstream repositories for [mrMath](https://github.com/mikerabat/mrmath), [numerik](https://github.com/ariaghora/numerik), [pas-core-math](https://github.com/joaopauloschuler/pas-core-math), [FastMath](https://github.com/neslib/FastMath), [CAI Neural API](https://github.com/joaopauloschuler/neural-api), [MPArith](https://github.com/JulStrat/MPArith), [TIntX](https://github.com/Xor-el/IntXLib4Pascal), [BigDecimalMath](https://github.com/benibela/bigdecimalmath), and [DelphiBigNumbers](https://github.com/rvelthuis/DelphiBigNumbers).
 - Other upstream sources — [JEDI Math](https://sourceforge.net/projects/jedimath/), [OptiVec](https://www.optivec.com/), [AMath/DAMath](https://www.wolfgang-ehrhardt.de/misc_en.html#amath), [MtxVec Core Edition](https://www.dewresearch.com/products/mtxvec/core/), and [ALGLIB Free Edition](https://www.alglib.net/download.php).
 - DFF Library — [community listing](https://github.com/juliomar/awesome-delphi#math) and [upstream collection](https://www.delphiforfun.org/Programs/Library/Default.htm).
-- mathlib-fp — [repository](https://github.com/ikelaiah/mathlib-fp), [2.15.0 qualification](../../releases/2.15.0/qualification.md), and the in-repository [capability inventory](../../reference/capabilities.md).
+- mathlib-fp — [repository](https://github.com/ikelaiah/mathlib-fp), [2.17.0 qualification](../../releases/2.17.0/qualification.md), and the in-repository [capability inventory](../../reference/capabilities.md).
