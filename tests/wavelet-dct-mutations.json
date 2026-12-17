@@ -1,0 +1,38 @@
+{
+  "families": [
+    {
+      "family": "wavelet_dct",
+      "risk": "high",
+      "fault_injections": [
+        {
+          "source": "src/EngineeringLib.DSP.pas",
+          "needle": "FWork[0].Re := FWork[0].Re / Sqrt(Double(FLength));",
+          "replacement": "FWork[0].Re := FWork[0].Re * Sqrt(2.0 / Double(FLength));",
+          "occurrence": 1,
+          "test": "tests/TestSpectralPlans.pas"
+        },
+        {
+          "source": "src/EngineeringLib.DSP.pas",
+          "needle": "if Odd(J) then FHigh[J] := -FHigh[J];",
+          "replacement": "if not Odd(J) then FHigh[J] := -FHigh[J];",
+          "occurrence": 1,
+          "test": "tests/TestSpectralPlans.pas"
+        },
+        {
+          "source": "src/EngineeringLib.DSP.pas",
+          "needle": "FLow[J] := Taps[J];",
+          "replacement": "FLow[J] := Taps[High(Taps) - J];",
+          "occurrence": 1,
+          "test": "tests/TestSpectralPlans.pas"
+        },
+        {
+          "source": "src/EngineeringLib.DSP.pas",
+          "needle": "if Index = Active then Index := 0;",
+          "replacement": "if Index = Active then Break;",
+          "occurrence": 1,
+          "test": "tests/TestSpectralPlans.pas"
+        }
+      ]
+    }
+  ]
+}

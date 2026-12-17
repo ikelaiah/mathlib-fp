@@ -67,6 +67,7 @@ closest to your project. For a shorter task-first route, use the
 | `52_parallel_multiply.pas` | AlgebraLib | Multiply a large dense product with caller-chosen workers and confirm bitwise agreement with the serial kernel |
 | `53_circular_membrane.pas` | MathBase and NumericsLib | Find the first positive J2 zero and verify the fixed-rim condition for a circular membrane |
 | `54_exact_sampling.pas` | MathBase and CombinatoricsLib | Count combinations beyond Int64 and compute a reduced exact sampling probability |
+| `55_wavelet_dct_compression.pas` | EngineeringLib | Compare reconstruction errors after keeping 64 of 1,024 Haar, Daubechies or DCT coefficients |
 
 ## Build and run
 

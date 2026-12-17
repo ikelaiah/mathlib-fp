@@ -38,6 +38,7 @@ jobs:
             cat test-output.txt
             exit 1
           fi
+          grep 'Spectral maxima' test-output.txt
           tail -n 20 test-output.txt
 
       - name: Build and run examples

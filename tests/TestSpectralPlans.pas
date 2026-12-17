@@ -817,8 +817,8 @@ begin
   end;
 end;
 
-procedure CheckRelativeVector(const Context: string; const Expected, Actual: array of Double;
-  const Tolerance: Double);
+function CheckRelativeVector(const Context: string; const Expected, Actual: array of Double;
+  const Tolerance: Double): Double;
 var
   I: SizeInt;
   Error, Energy: Double;
@@ -832,6 +832,7 @@ begin
     Energy := Energy + Sqr(Expected[I]);
   end;
   TAssert.AssertTrue(Context, Error <= Sqr(Tolerance) * Energy);
+  if Energy = 0 then Result := 0 else Result := Sqrt(Error / Energy);
 end;
 
 procedure CheckDCTVector(const Context: string; const Expected, Actual: array of Double);
@@ -925,8 +926,11 @@ var
   Norm: TDCTNormalization;
   Kind: TDCTKind;
   EX, EY: Double;
+  MaxDirect, MaxRoundTrip: Double;
   Context: string;
 begin
+  MaxDirect := 0;
+  MaxRoundTrip := 0;
   OldSeed := RandSeed;
   try
     RandSeed := 218;
@@ -963,8 +967,8 @@ begin
           begin
             if N <= 1009 then
               for Kind := Low(TDCTKind) to High(TDCTKind) do
-                CheckDCTVector('direct' + Context, DirectDCT(X, Cosines, Kind, Norm),
-                  Plan.Execute(X, Kind, Norm));
+                MaxDirect := Max(MaxDirect, CheckRelativeVector('direct' + Context,
+                  DirectDCT(X, Cosines, Kind, Norm), Plan.Execute(X, Kind, Norm), 1E-12));
             Y := Copy(X);
             Plan.ExecuteInto(Y, Y, dkII, Norm);
             if Norm = dnOrthonormal then
@@ -982,13 +986,15 @@ begin
             if Norm = dnNone then
               for I := 0 to N - 1 do
                 Y[I] := Y[I] / (2 * N);
-            CheckDCTVector('round trip' + Context, X, Y);
+            MaxRoundTrip := Max(MaxRoundTrip,
+              CheckRelativeVector('round trip' + Context, X, Y, 1E-12));
           end;
         end;
       finally
         Plan.Free;
       end;
     end;
+    WriteLn('Spectral maxima DCT direct=', MaxDirect, ' roundtrip=', MaxRoundTrip);
   finally
     RandSeed := OldSeed;
   end;
@@ -1314,8 +1320,11 @@ var
   I, J, N, Depth, Pattern: Integer;
   OldSeed: Cardinal;
   EX, EY: Extended;
+  MaxRoundTrip, MaxEnergy: Double;
   Context: string;
 begin
+  MaxRoundTrip := 0;
+  MaxEnergy := 0;
   OldSeed := RandSeed;
   try
     RandSeed := 218;
@@ -1362,6 +1371,8 @@ begin
                 EY := EY + Sqr(Y[J]);
               end;
               AssertTrue('energy' + Context, Abs(Sqrt(EX) - Sqrt(EY)) <= 1E-13 * Sqrt(EX));
+              if EX > 0 then
+                MaxEnergy := Max(MaxEnergy, Double(Abs(Sqrt(EX) - Sqrt(EY)) / Sqrt(EX)));
               if (Family = wfHaar) and (Plan.ApproximationCount = 1) then
               begin
                 CheckWaveletVector('Haar forward' + Context, TDSPKit.HaarTransform(X, False), Y);
@@ -1369,7 +1380,8 @@ begin
                   Plan.Synthesize(X));
               end;
               Plan.SynthesizeInto(Y, Y);
-              CheckWaveletVector('round trip' + Context, X, Y);
+              MaxRoundTrip := Max(MaxRoundTrip,
+                CheckRelativeVector('round trip' + Context, X, Y, 1E-13));
             end;
             StartAllocationCounting;
             try
@@ -1384,6 +1396,7 @@ begin
           end;
         end;
     end;
+    WriteLn('Spectral maxima wavelet roundtrip=', MaxRoundTrip, ' energy=', MaxEnergy);
   finally
     RandSeed := OldSeed;
   end;

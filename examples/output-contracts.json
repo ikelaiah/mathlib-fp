@@ -340,6 +340,16 @@
         "exact probability = 2110031698716658293304/13322197258529868226331"
       ],
       "final_line": "exact sampling: success"
+    },
+    {
+      "path": "examples/55_wavelet_dct_compression.pas",
+      "contains": [
+        "Relative L2 reconstruction error after keeping 64 of 1024 coefficients",
+        "Signal | Haar (full) | Db2 (6) | Db4 (6) | Db8 (6) | DCT-II (orthonormal)",
+        "Doppler | 0.169359 | 0.079496 | 0.045040 | 0.038844 | 0.186188",
+        "HeaviSine | 0.048720 | 0.006784 | 0.001905 | 0.004492 | 0.029829"
+      ],
+      "final_line": "wavelet and DCT compression: success"
     }
   ]
 }
