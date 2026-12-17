@@ -10,9 +10,18 @@ Contracts and budgets: [specification](spec-2.18.md).
 
 ## Reference evidence
 
-- [ ] Add a standard-library generator for filter, wavelet, and DCT fixtures.
-- [ ] Compare derived filters with published Daubechies tables and record the source.
-- [ ] Reproduce the evidence table from the generator.
+- [x] Add a standard-library generator for filter, wavelet, and DCT fixtures.
+- [x] Compare derived filters with published Daubechies tables and record the source.
+- [x] Reproduce the evidence table from the generator.
+
+Run `python tools/generate_wavelet_dct_fixtures.py --check` to verify the
+[Pascal fixtures](../tests/WaveletDCTFixtures.inc) and both compression rows.
+Omit `--check` to regenerate. All 30 low-pass taps match the
+[Hatano tables](../tools/daubechies_reference.txt) at 61 significant digits
+truncated toward zero and round to the same binary64 values.
+The input arrays also serve as coefficients for the independent inverse
+fixtures. The 65,536-sample round trips and input-class sweeps belong in
+the Pascal tests.
 
 ## DCT
 
