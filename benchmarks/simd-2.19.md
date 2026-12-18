@@ -1,8 +1,10 @@
 # Double SIMD feasibility results
 
 The [Phase 1 criteria](../tasks/spec-2.19.md) apply to a single thread
-multiplying prepared contiguous Double matrices. The [two prototypes](SimdDoublePrototype.pas)
-live entirely in the benchmark directory. Neither changes the library.
+multiplying prepared contiguous Double matrices. The [prototype harness](SimdDoublePrototype.pas)
+now shares the [SSE2 routine](../src/AlgebraLib.DenseSSE2.inc) with the
+opt-in library path. Reproduce Phase 1 without defining `MFP_DENSE_SSE2`
+so the blocked baseline stays in Pascal.
 
 ## Method
 
@@ -121,9 +123,8 @@ cleared both thresholds. No measured shape triggered the 5% slowdown rule.
 These are within-host comparisons. The machines have different processors.
 The scalar comparison isolates the additional benefit of the SSE2
 implementation after removing per-element interface access. Results apply
-to the tested shapes and hardware. Production dispatch remains unchanged.
-CPU checks, fallback, all scalar kinds, serial/parallel parity and release
-qualification remain integration work.
+to the tested shapes and hardware. See the [support matrix](../docs/project/support.md)
+for Phase 2 dispatch and fallback rules.
 
 ## Reproduction
 

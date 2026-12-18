@@ -1,6 +1,6 @@
 # 2.19.0 SIMD dense multiplication feasibility
 
-Approved for Phase 1. The [roadmap](../docs/project/roadmap.md) makes this
+Approved for Double integration after Phase 1. The [roadmap](../docs/project/roadmap.md) makes this
 release conditional. The existing [parallel contract](spec-2.15.md) applies
 even to builds that opt into SIMD. No public API change is proposed.
 
@@ -63,9 +63,10 @@ views, empty and aliased matrices, invalid shapes, nonfinite inputs and
 arithmetic exceptions. Preserve validation before writes, temporary storage
 for overlap, floating-point state and bitwise serial/parallel parity.
 
-Keep experimental code out of `src/` until activation. Any later integration
-must be compile-time opt-in with runtime CPU checks before entering the
-kernel. Require OS support for vector state if using AVX. Fall back safely
+The [opt-in build](../docs/project/support.md) uses `-dMFP_DENSE_SSE2`
+and checks the CPU before entering the shared two-column kernel. Keep
+nondefault block sizes on the original path to honor caller-selected
+tiling. Require OS support for vector state if using AVX. Fall back safely
 for unsupported CPUs, disabled builds, non-x86-64, unsupported scalar kinds
 and noncontiguous layouts. Never assume aligned view pointers. Leave
 `MultiplyInto` independent as the oracle. No external BLAS, auto-tuning,
@@ -75,8 +76,11 @@ new dependencies, ARM assembly or changes to threading policy.
 
 Run the [baseline commands](../benchmarks/simd-baseline-2.19.md) and these
 PowerShell commands from the repository root. Repeat the dense tests for
-each build configuration once a prototype qualifies. Extend FPCUnit coverage
-in `tests/` to prove the selected path actually runs and to force fallback.
+each build configuration with a separate unit output directory. Add
+`-dMFP_DENSE_SSE2` for integration tests. In instrumented builds,
+`-dMFP_TEST_SIMD` enables a thread-local test probe in `tests/`.
+Add `-dMFP_TEST_NO_SSE2` to that configuration to simulate a negative CPU
+check. Neither test define is needed by applications.
 
 ```powershell
 New-Item -ItemType Directory -Force build-temp/simd219/tests | Out-Null
@@ -102,4 +106,13 @@ and a deferral decision.
 - [x] Measure compensation cost at fixed loads and compare [Win64 timings](../benchmarks/simd-2.19.md).
 - [x] Repeat parity checks and three-process timing comparisons on [Linux x86-64](https://github.com/ikelaiah/mathlib-fp/actions/runs/50273749350/job/155062349362).
 - [x] [Review the evidence](../benchmarks/simd-2.19.md#phase-1-decision) and accept contiguous Double SSE2 for opt-in integration on Windows and Linux x86-64.
-- [ ] If activated, verify dispatch, fallback, compatibility and release qualification.
+- [x] Integrate the opt-in Double kernel with runtime detection and a compensated scalar tail.
+- [x] Compare serial, automatic and parallel results with the portable oracle, including custom blocks, aliases, offset views and strided fallback.
+- [x] Verify Win64 dispatch, simulated missing SSE2 and Win32 fallback with the option defined.
+- [ ] Complete release qualification, including packaging and final support evidence.
+
+The local FPC 3.2.2 compatibility run passed all 1,116 tests in each of
+six configurations. Win64 covered optimized default, optimized opt-in
+with and without the probe, simulated missing SSE2 and checked opt-in
+with heap tracing (zero unfreed blocks). Win32 covered opt-in with the
+probe and verified the Pascal fallback. The public API snapshot is unchanged.

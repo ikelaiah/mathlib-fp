@@ -17,6 +17,7 @@ type
   TParallelMultiplyTest = class(TTestCase)
   published
     procedure TestRealBitwiseAgreement;
+    procedure TestDoubleDispatch;
     procedure TestComplexBitwiseAgreement;
     procedure TestEffectiveWorkers;
     procedure TestValidationPrecedesWrites;
@@ -27,6 +28,10 @@ type
   end;
 
 implementation
+
+{$ifdef MFP_TEST_SIMD}
+uses DenseSimdProbe;
+{$endif}
 
 type
   TShape = record
@@ -172,7 +177,7 @@ procedure TParallelMultiplyTest.TestRealBitwiseAgreement;
 var
   S, W: Integer;
   Shape: TShape;
-  AD, BD, SerialD, ParallelD: IDenseDoubleMatrix;
+  AD, BD, SerialD, ParallelD, Oracle: IDenseDoubleMatrix;
   AS_, BS, SerialS, ParallelS: IDenseSingleMatrix;
 begin
   for S := Low(Shapes) to High(Shapes) do
@@ -180,6 +185,8 @@ begin
     Shape := Shapes[S];
     AD := DoubleMatrix(Shape.Rows, Shape.Inner, S);
     BD := DoubleMatrix(Shape.Inner, Shape.Cols, S + 0.5);
+    Oracle := TDenseDoubleMatrix.Zeros(Shape.Rows, Shape.Cols);
+    MultiplyInto(AD, BD, Oracle);
     AS_ := SingleMatrix(Shape.Rows, Shape.Inner, S);
     BS := SingleMatrix(Shape.Inner, Shape.Cols, S + 0.5);
     for W := Low(WorkerCounts) to High(WorkerCounts) do
@@ -187,6 +194,8 @@ begin
       SerialD := TDenseDoubleMatrix.Zeros(Shape.Rows, Shape.Cols);
       ParallelD := TDenseDoubleMatrix.Zeros(Shape.Rows, Shape.Cols);
       MultiplyBlockedInto(AD, BD, SerialD, BlockSizes[W]);
+      AssertTrue('portable ' + CaseName(Shape, WorkerCounts[W],
+        BlockSizes[W]), SameBits(Oracle, SerialD));
       MultiplyParallelInto(AD, BD, ParallelD, WorkerCounts[W],
         BlockSizes[W]);
       AssertTrue('double ' + CaseName(Shape, WorkerCounts[W],
@@ -209,6 +218,104 @@ begin
   MultiplyBlockedInto(AD, BD, SerialD);
   MultiplyParallelInto(AD, BD, ParallelD, 5);
   AssertTrue('default block size', SameBits(SerialD, ParallelD));
+end;
+
+procedure TParallelMultiplyTest.TestDoubleDispatch;
+var
+  A, B, C, Ref: IDenseDoubleMatrix;
+  I, Width: SizeInt;
+  Mode, Saved: TFPURoundingMode;
+
+  procedure CheckPath(const Name: string; Eligible: Boolean);
+  begin
+    AssertTrue(Name + ' bits', SameBits(Ref, C));
+    {$ifdef MFP_TEST_SIMD}
+    {$if defined(MFP_DENSE_SSE2) and defined(CPUX86_64) and (defined(WIN64) or defined(LINUX)) and not defined(MFP_TEST_NO_SSE2)}
+    AssertTrue(Name + ' dispatch', DenseTestUsedSSE2 = Eligible);
+    {$else}
+    AssertFalse(Name + ' fallback', DenseTestUsedSSE2);
+    {$endif}
+    {$endif}
+  end;
+
+begin
+  { All three pointers are offset by an odd number of Doubles. Test
+    opposite magnitude decisions, cancellation and a signed-zero tail. }
+  A := TDenseDoubleMatrix.Zeros(2, 33).RowView(1);
+  B := TDenseDoubleMatrix.Zeros(34, 3).View(1, 0, 33, 3);
+  C := TDenseDoubleMatrix.Zeros(2, 3).RowView(1);
+  Ref := TDenseDoubleMatrix.Zeros(1, 3);
+  for I := 0 to 32 do A[0, I] := 1;
+  B[0, 0] := 1E100; B[1, 0] := 1; B[32, 0] := -1E100;
+  B[0, 1] := 1E-100; B[1, 1] := -1E100; B[32, 1] := 1E100;
+  B[0, 2] := -0.0;
+  Saved := GetRoundMode;
+  try
+    for Mode := Low(Mode) to High(Mode) do
+    begin
+      SetRoundMode(Mode);
+      MultiplyInto(A, B, Ref);
+      MultiplyBlockedInto(A, B, C);
+      CheckPath('unaligned pair', True);
+      AssertTrue('rounding preserved', GetRoundMode = Mode);
+    end;
+  finally
+    SetRoundMode(Saved);
+  end;
+
+  { Exercise both lanes and tails up to the first block boundary, with
+    positive and negative zero in the same pair. }
+  A := DoubleMatrix(2, 1, 1.0);
+  for Width := 1 to 33 do
+  begin
+    B := DoubleMatrix(1, Width, 0.75);
+    B[0, 0] := -0.0;
+    if Width > 1 then B[0, 1] := 0.0;
+    C := TDenseDoubleMatrix.Zeros(2, Width);
+    Ref := TDenseDoubleMatrix.Zeros(2, Width);
+    MultiplyInto(A, B, Ref);
+    MultiplyBlockedInto(A, B, C);
+    CheckPath('single-term width ' + IntToStr(Width), Width >= 2);
+  end;
+
+  A := DoubleMatrix(65, 65, 0.25);
+  B := DoubleMatrix(65, 65, 0.75);
+  C := TDenseDoubleMatrix.Zeros(65, 65);
+  Ref := TDenseDoubleMatrix.Zeros(65, 65);
+  MultiplyInto(A, B, Ref);
+  MultiplyAutoInto(A, B, C);
+  CheckPath('automatic blocked', True);
+  MultiplyBlockedInto(A, B, C, 7);
+  CheckPath('custom block', False);
+  MultiplyParallelInto(A, B, C, 2);
+  CheckPath('parallel', True);
+  C := A;
+  MultiplyBlockedInto(A, B, C);
+  CheckPath('alias temporary', True);
+
+  A := DoubleMatrix(3, 4, 0.25);
+  B := DoubleMatrix(4, 4, 0.75);
+  Ref := TDenseDoubleMatrix.Zeros(3, 4);
+  MultiplyInto(A, B, Ref);
+  C := TDenseDoubleMatrix.Zeros(3, 6).View(0, 1, 3, 4);
+  MultiplyBlockedInto(A, B, C);
+  CheckPath('strided output', False);
+  A := DoubleMatrix(3, 5, 0.25).View(0, 0, 3, 4);
+  C := TDenseDoubleMatrix.Zeros(3, 4);
+  MultiplyInto(A, B, Ref);
+  MultiplyBlockedInto(A, B, C);
+  CheckPath('strided left', False);
+  A := DoubleMatrix(3, 4, 0.25);
+  B := DoubleMatrix(4, 5, 0.75).View(0, 0, 4, 4);
+  MultiplyInto(A, B, Ref);
+  MultiplyBlockedInto(A, B, C);
+  CheckPath('strided right', False);
+
+  A := TDenseDoubleMatrix.Zeros(3, 0);
+  B := TDenseDoubleMatrix.Zeros(0, 4);
+  MultiplyInto(A, B, Ref);
+  MultiplyBlockedInto(A, B, C);
+  CheckPath('empty reduction', False);
 end;
 
 procedure TParallelMultiplyTest.TestComplexBitwiseAgreement;

@@ -240,6 +240,14 @@ function Norm2(const A: IDenseComplexMatrix): Double; overload;
 
 implementation
 
+{$ifdef MFP_TEST_SIMD}
+uses DenseSimdProbe;
+{$endif}
+
+{$if defined(MFP_DENSE_SSE2) and defined(CPUX86_64) and (defined(WIN64) or defined(LINUX))}
+{$define DENSE_SSE2_ENABLED}
+{$endif}
+
 procedure RequireAssigned(const AssignedValue: Boolean; const Operation: string);
 begin
   if not AssignedValue then
@@ -1275,12 +1283,89 @@ begin
   end;
 end;
 
+{$ifdef DENSE_SSE2_ENABLED}
+{$i AlgebraLib.DenseSSE2.inc}
+
+var
+  DenseHasSSE2: Boolean;
+
+{ CPUID is available on x86-64. Both supported ABIs preserve XMM state.
+  Save the nonvolatile RBX in a volatile register on both ABIs. }
+{$push}
+{$asmmode intel}
+function CPUFeaturesEDX: LongWord; assembler; nostackframe;
+asm
+  mov r8, rbx
+  mov eax, 1
+  cpuid
+  mov rbx, r8
+  mov eax, edx
+end;
+{$pop}
+
+procedure SSE2RowsDouble(Left, Right, Dest: PDouble;
+  const RowStart, RowEnd, Inner, Cols: SizeInt);
+var
+  Pair: TPair;
+  I, J, K: SizeInt;
+  Sum, Correction: Double;
+begin
+  Pair.Count := Inner;
+  Pair.StrideBytes := Cols * SizeOf(Double);
+  for I := RowStart to RowEnd - 1 do
+  begin
+    Pair.Left := @Left[I * Inner];
+    J := 0;
+    while J + 1 < Cols do
+    begin
+      Pair.Right := @Right[J];
+      Pair.Dest := @Dest[I * Cols + J];
+      VectorPair(Pair);
+      {$ifdef MFP_TEST_SIMD}
+      DenseTestUsedSSE2 := True;
+      {$endif}
+      Inc(J, 2);
+    end;
+    if J < Cols then
+    begin
+      Sum := 0;
+      Correction := 0;
+      for K := 0 to Inner - 1 do
+        AddCompensated(Pair.Left[K] * Right[K * Cols + J], Sum, Correction);
+      Dest[I * Cols + J] := Sum + Correction;
+    end;
+  end;
+end;
+{$endif}
+
 procedure BlockedRowsDouble(const A, B, Work: IDenseDoubleMatrix;
   const RowStart, RowEnd, BlockSize: SizeInt);
 var
   IBlock, JBlock, KBlock, IEnd, JEnd, KEnd, I, J, K: SizeInt;
   Sum, Correction: Double;
+{$ifdef DENSE_SSE2_ENABLED}
+  Left, Right, Dest: PDouble;
+{$endif}
 begin
+  {$ifdef MFP_TEST_SIMD}
+  DenseTestUsedSSE2 := False;
+  {$endif}
+  {$ifdef DENSE_SSE2_ENABLED}
+  { Validation and overlap handling precede partitioning. Preserve explicit
+    nondefault tiling. Empty reductions must still write zeros in Pascal. }
+  if DenseHasSSE2 and (BlockSize = DENSE_MULTIPLY_BLOCK_SIZE) and
+     (RowStart < RowEnd) and (A.Cols > 0) and (B.Cols >= 2) then
+  begin
+    Left := A.DataPointer;
+    Right := B.DataPointer;
+    Dest := Work.DataPointer;
+    if (Left <> nil) and (Right <> nil) and (Dest <> nil) then
+    begin
+      SSE2RowsDouble(Left, Right, Dest, RowStart, RowEnd, A.Cols, B.Cols);
+      Exit;
+    end;
+  end;
+  {$endif}
   IBlock := RowStart;
   while IBlock < RowEnd do
   begin
@@ -2383,5 +2468,13 @@ begin
   else
     Result := Single(ScaleValue * Sqrt(SumSquares));
 end;
+
+{$ifdef DENSE_SSE2_ENABLED}
+initialization
+  DenseHasSSE2 := (CPUFeaturesEDX and (LongWord(1) shl 26)) <> 0;
+  {$if defined(MFP_TEST_SIMD) and defined(MFP_TEST_NO_SSE2)}
+  DenseHasSSE2 := False;
+  {$endif}
+{$endif}
 
 end.

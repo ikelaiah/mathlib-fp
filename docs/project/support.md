@@ -1,5 +1,30 @@
 # Supported platform matrix
 
+## Unreleased 2.19 option for Double multiplication
+
+Rebuild the library and application with `-B -dMFP_DENSE_SSE2` to opt in.
+Use separate unit output directories for each configuration. The default
+build uses the existing Pascal kernels.
+
+| Build | Double multiplication |
+| --- | --- |
+| Windows or Linux x86-64, option enabled | Check CPUID leaf 1 EDX bit 26 at initialization. Use SSE2 for eligible products when present. |
+| Win32 and other targets, or CPU check fails | Retain the Pascal implementation even with the option defined. |
+
+The fast path applies to `MultiplyBlockedInto`, `MultiplyParallelInto` and
+the blocked branch of `MultiplyAutoInto` with the default block size (32).
+It requires nonempty contiguous operands, a contiguous work destination
+and at least two output columns. Aliased destinations still use a temporary.
+Strided work, custom block sizes and other scalar kinds retain the original
+code. `MultiplyInto` remains the portable reference.
+
+Each lane accumulates in increasing inner-index order with the same
+compensation as Pascal. Odd final columns use scalar compensation.
+No FMA or horizontal reduction is used. The numerical contract is bitwise
+equality for finite results under the same floating-point settings.
+
+## Released versions
+
 Version 2.18.0 adds cosine and periodic wavelet plans on
 the existing targets. The [candidate qualification record](../releases/2.18.0/qualification.md)
 tracks local and hosted checks.

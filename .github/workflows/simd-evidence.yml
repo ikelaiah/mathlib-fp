@@ -7,6 +7,7 @@ on:
       - '.github/workflows/simd-evidence.yml'
       - 'benchmarks/SimdDouble*'
       - 'benchmarks/summarize_simd.py'
+      - 'src/AlgebraLib.DenseSSE2.inc'
 
 permissions:
   contents: read
