@@ -516,6 +516,28 @@ def benchmark_gate(
     )
 
 
+def simd_gates(qualification: Qualification, compiler: str, benchmark: bool) -> None:
+    """Verify the opt-in build from the archive, even on fallback targets."""
+    compile_and_run_tests(qualification, compiler, "dense-sse2", ["-O3", "-dMFP_DENSE_SSE2"])
+    cpu = qualification.run("simd-cpu", [compiler, "-iTP"]).strip()
+    system = qualification.run("simd-os", [compiler, "-iTO"]).strip().lower()
+    if cpu != "x86_64" or system not in ("win64", "linux"):
+        return
+    qualification.run(
+        "simd-mutations",
+        [sys.executable, str(ROOT / "tools/check_simd_mutations.py"),
+         "--compiler", compiler, "--work-dir", str(qualification.work / "simd-mutations")],
+        timeout=900,
+    )
+    if benchmark:
+        qualification.run(
+            "simd-integrated",
+            [sys.executable, str(ROOT / "benchmarks/run_integrated_simd.py"),
+             "--compiler", compiler, "--work-dir", str(qualification.work / "simd-integrated")],
+            timeout=1800,
+        )
+
+
 def portability_gate(
     qualification: Qualification, compiler: str,
 ) -> None:
@@ -679,6 +701,8 @@ def main() -> int:
                  str(qualification.work / "parallel-multiply-results.json")],
                 timeout=1800,
             )
+        if tuple(int(part) for part in args.release.split('.')) >= (2, 19, 0):
+            simd_gates(qualification, args.compiler, not args.skip_benchmark)
         convergence_gate(qualification)
         portability_gate(qualification, args.compiler)
         if not args.skip_package:
