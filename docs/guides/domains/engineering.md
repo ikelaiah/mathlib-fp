@@ -18,6 +18,7 @@ workspace.
 
 | Task | Start with | Contract or failure guidance |
 | --- | --- | --- |
+| Apply a dense calibration matrix to a batch of sensor readings | `AlgebraLib.DenseKernels.MultiplyAutoInto` | [Double precision and optional SSE2](portable-performance.md#opt-in-sse2-double-multiplication) |
 | Fluid/pipe calculation | `TFluidDynamicsKit` | [Fluid methods](#engineeringlibfluiddynamics-tfluiddynamicskit) |
 | Heat/thermodynamic calculation | `TThermodynamicsKit` | [Thermodynamic methods](#engineeringlibthermodynamics-tthermodynamicskit) |
 | FFT convolution or filtering | `TDSPKit` | [DSP selection](applied-numerics.md#choose-a-transform-or-convolution) |
@@ -32,6 +33,14 @@ streaming DSP or [example 21](../../../examples/21_release_1_8_workflows.pas) fo
 block convolution and filters. Array results allocate by default; stateful
 filters retain bounded state. Complex spectra and reusable state are explicit
 steps beyond the same double-real signal arrays.
+
+For a linear calibration before signal processing, store one reading per
+row and one input channel per column. Multiply by a matrix with one row
+per input channel and one column per calibrated output. For example,
+1,024 readings of 16 channels and eight outputs need a 1,024 × 8
+destination. This shape reaches the automatic blocked threshold exactly.
+Reuse the destination for each batch. Check the first batch against
+`MultiplyInto` before comparing timings with the SSE2 build.
 
 ## Units
 

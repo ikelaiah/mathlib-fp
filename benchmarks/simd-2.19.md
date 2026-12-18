@@ -126,7 +126,92 @@ implementation after removing per-element interface access. Results apply
 to the tested shapes and hardware. See the [support matrix](../docs/project/support.md)
 for Phase 2 dispatch and fallback rules.
 
-## Reproduction
+## Integrated library results
+
+The [integrated runner](SimdDoubleIntegrated.lpr) calls the public
+`MultiplyBlockedInto`, `MultiplyAutoInto` and `MultiplyParallelInto` entry
+points. It requests four workers. The worker policy selects two for 64³
+and four for the other shapes. All five shapes exceed the automatic
+threshold. The comparison includes validation, dispatch, finite scans,
+output writes and any thread startup. Input generation, allocation,
+destination poisoning and reference comparisons occur outside timing.
+Each measured output and warm-up must match `MultiplyInto` bit for bit.
+
+The [driver](run_integrated_simd.py) compares separate FPC 3.2.2 `-B -O3`
+builds with and without `-dMFP_DENSE_SSE2`. No dispatch probe is enabled.
+Each build runs in three fresh processes. Run 2 reverses build order.
+Within each process the four call types rotate through one warm-up and
+seven samples per shape. Each platform contributed 210 rows. Each row has
+`API,build,run,shape,sample,workers` followed by the blocked, automatic,
+parallel and matched scalar times in milliseconds.
+
+Each arrow shows **default → opt-in** for the same entry point. Times are
+medians of three process medians. The last column compares the matched
+scalar control with the integrated blocked call inside the opt-in process.
+Ranges use the individual run ratios before rounding.
+
+### Windows x86-64 integrated calls
+
+Windows 11 Home build 26300, Intel Core i7-11800H.
+[Raw Windows data](simd-integrated-win64-2.19.csv).
+
+| M × K × N | Blocked ms | Automatic ms | Parallel ms | Scalar / opt-in blocked |
+| --- | ---: | ---: | ---: | ---: |
+| 64 × 64 × 64 | 6.181 → 0.615 | 6.166 → 0.596 | 3.986 → 1.004 | 1.46–1.69× |
+| 127 × 129 × 65 | 25.061 → 2.603 | 24.847 → 2.514 | 9.519 → 2.434 | 1.46–1.68× |
+| 256 × 256 × 256 | 526.991 → 35.815 | 529.721 → 34.669 | 149.714 → 13.275 | 1.79–1.94× |
+| 512 × 128 × 256 | 534.189 → 40.603 | 500.942 → 36.340 | 156.947 → 17.200 | 1.78–1.90× |
+| 128 × 512 × 256 | 523.605 → 51.147 | 511.821 → 47.961 | 159.931 → 20.445 | 1.56–1.86× |
+
+### Linux x86-64 integrated calls
+
+Ubuntu 26.04.1 LTS, kernel 7.0.0-1024-azure, AMD EPYC 9V45.
+[Raw Linux data](simd-integrated-linux-2.19.csv) from the
+[Linux job on b7a0efb](https://github.com/ikelaiah/mathlib-fp/actions/runs/50279688406/job/155082528078).
+
+| M × K × N | Blocked ms | Automatic ms | Parallel ms | Scalar / opt-in blocked |
+| --- | ---: | ---: | ---: | ---: |
+| 64 × 64 × 64 | 3.438 → 0.437 | 3.404 → 0.425 | 1.836 → 0.265 | 1.51–1.56× |
+| 127 × 129 × 65 | 13.472 → 1.631 | 13.405 → 1.619 | 6.086 → 0.839 | 1.54–1.55× |
+| 256 × 256 × 256 | 203.964 → 18.282 | 202.756 → 13.958 | 88.875 → 7.640 | 1.69–2.62× |
+| 512 × 128 × 256 | 202.041 → 19.369 | 203.660 → 19.561 | 87.983 → 7.217 | 1.74–2.59× |
+| 128 × 512 × 256 | 203.032 → 21.065 | 201.472 → 15.046 | 87.648 → 8.862 | 1.54–2.57× |
+
+### Interpretation and release checks
+
+Across the three primary shapes, blocked speedups over default were
+9.80–16.48× on Windows and 9.09–15.54× on Linux. Gains over matched scalar
+were 1.56–1.94× and 1.54–2.62× respectively. Both targets met the 1.20×
+and 1.10× criteria in every run. No measured shape triggered the 5%
+slowdown review. The larger default ratios include direct pointer access.
+Absolute times varied across processes. For example, the default Windows
+256³ median ranged from 390 to 615 ms. The Linux runner used a different
+CPU from Phase 1. Use these results for within-host comparisons only.
+
+Parallel startup can cost more than it saves. On Windows the opt-in 64³
+parallel call took 1.004 ms versus 0.615 ms for serial blocked. For 256³
+on the same host, parallel took 13.275 ms versus 35.815 ms serial.
+
+Run the following from the repository root to repeat the experiment or
+validate archived results.
+
+```text
+python benchmarks/run_integrated_simd.py --compiler fpc
+python benchmarks/run_integrated_simd.py --input benchmarks/simd-integrated-win64-2.19.csv
+python benchmarks/run_integrated_simd.py --input benchmarks/simd-integrated-linux-2.19.csv
+python tools/check_simd_mutations.py --compiler fpc
+```
+
+The [fault-injection checks](../tools/check_simd_mutations.py) first
+require the enabled and simulated fallback controls to pass. They then
+omit compensation, reverse the magnitude decision, omit the broadcast,
+skip the tail, disable dispatch, bypass the CPU guard and ignore custom
+block size, one fault per isolated build. Both platforms detected all
+seven through `TestDoubleDispatch`. A compile error, crash or missing
+test cannot count as detection. Release qualification retains the timing
+log and CSV for review. Incorrect output or malformed samples fail the run.
+
+## Phase 1 reproduction
 
 Run in PowerShell from the repository root with FPC 3.2.2.
 

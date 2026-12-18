@@ -109,6 +109,10 @@ and a deferral decision.
 - [x] Integrate the opt-in Double kernel with runtime detection and a compensated scalar tail.
 - [x] Compare serial, automatic and parallel results with the portable oracle, including custom blocks, aliases, offset views and strided fallback.
 - [x] Verify Win64 dispatch, simulated missing SSE2 and Win32 fallback with the option defined.
+- [x] Compare [integrated API timings](../benchmarks/simd-2.19.md#integrated-library-results) on Windows and Linux x86-64 with bitwise validation.
+- [x] Detect seven isolated arithmetic and dispatch faults on each target, with enabled and fallback controls.
+- [x] Document the build option, numerical behavior, layout restrictions and parallel trade-offs in the [engineering guide](../docs/guides/domains/portable-performance.md#opt-in-sse2-double-multiplication).
+- [x] Prepare 2.19 release gates for the opt-in suite, mutation detection, evidence validation and integrated measurements.
 - [ ] Complete release qualification, including packaging and final support evidence.
 
 The local FPC 3.2.2 compatibility run passed all 1,116 tests in each of

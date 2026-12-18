@@ -9,6 +9,8 @@ on:
       - 'benchmarks/summarize_simd.py'
       - 'benchmarks/run_integrated_simd.py'
       - 'tools/check_simd_mutations.py'
+      - 'tools/test_integrated_simd.py'
+      - 'benchmarks/simd-integrated-*.csv'
       - 'tests/TestParallelMultiply.pas'
       - 'tests/DenseSimdProbe.pas'
       - 'src/AlgebraLib.DenseKernels.pas'
@@ -52,6 +54,8 @@ jobs:
           done | tee "$out/linux.txt"
           python3 benchmarks/summarize_simd.py "$out/linux.txt"
       - name: Check integrated dispatch and arithmetic mutations
-        run: python3 tools/check_simd_mutations.py
+        run: |
+          python3 tools/test_integrated_simd.py
+          python3 tools/check_simd_mutations.py
       - name: Compare default and opt-in public calls
         run: python3 benchmarks/run_integrated_simd.py

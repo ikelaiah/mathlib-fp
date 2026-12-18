@@ -56,6 +56,40 @@ validation failure.
 The blocked implementation is serial, and `MultiplyAutoInto` never starts
 threads. Every supported target retains the complete portable implementation.
 
+## Opt-in SSE2 Double multiplication
+
+For a repeated real Double product, allocate the destination once, keep
+inputs contiguous and use `MultiplyAutoInto`. To try SSE2, rebuild the
+application and its units with `-B -dMFP_DENSE_SSE2`. Give that build
+its own `-FU` directory so previously compiled Pascal units cannot mask
+the option. A Lazarus consumer must also rebuild the package with that
+define. Omit the define and rebuild to restore the default.
+
+The [platform check](../../project/support.md) runs once at initialization.
+It changes how eligible blocked calls execute. It leaves the dimension
+threshold, worker count and validation rules intact. For example, a
+64 × 64 × 64 product crosses the automatic threshold, but a 32 × 32 × 32
+product stays on the portable path. Calling `MultiplyBlockedInto` directly
+chooses blocked execution independently of the threshold.
+
+Two adjacent output columns occupy separate lanes. Each lane processes
+the inner dimension in order, compares absolute magnitudes to select
+the compensation formula and adds its correction at the end. There is
+no horizontal sum or fused multiply-add. Loads and stores allow unaligned
+offsets. An odd last column uses the scalar compensation routine.
+
+The kernel needs a nonempty contiguous product, at least two columns
+and the default block size. Strided operands, a strided work destination
+or custom tiling retain Pascal execution. Aliases still use a temporary.
+If a view is unexpectedly slow, check `IsContiguous` and include any
+copy cost when comparing a materialized matrix with that view.
+
+Use `MultiplyInto` as a reference under the same floating-point settings.
+The [integrated benchmark](../../../benchmarks/simd-2.19.md#integrated-library-results)
+checks every finite output bit and measures validation and dispatch inside
+the call. Compare serial times first. Thread startup can outweigh the
+savings for small matrices.
+
 ## Opt-in parallel multiplication
 
 Version 2.15.0 adds `MultiplyParallelInto(A, B, Destination, WorkerCount,

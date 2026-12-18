@@ -25,6 +25,13 @@ Use this checklist for every mathlib-fp release.
   timing movements without treating machine-specific timings as hard limits.
 - [ ] Confirm the Lazarus package and complete test suite compile and pass for
   both Win64 and Win32.
+- [ ] From 2.19.0, check the extracted archive includes
+  `src/AlgebraLib.DenseSSE2.inc`. Verify the separate `dense-sse2` suite
+  and Win32 fallback. On Windows and Linux x86-64, require both clean
+  controls and all seven faults in `simd-mutations`. Review the ratios in
+  `logs/simd-integrated.log` and retain `simd-integrated/samples.csv`.
+  A timing review needs investigation before promotion. A bit mismatch,
+  missing sample or surviving mutation fails qualification.
 - [ ] Register `packages/lazarus/mathlib_fp.lpk` as a package link in a clean
   Lazarus profile and compile a small consumer project. This is a runtime-only
   package and is not installed into the IDE.

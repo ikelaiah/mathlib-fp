@@ -518,6 +518,10 @@ def benchmark_gate(
 
 def simd_gates(qualification: Qualification, compiler: str, benchmark: bool) -> None:
     """Verify the opt-in build from the archive, even on fallback targets."""
+    qualification.run(
+        "simd-evidence-contract",
+        [sys.executable, str(ROOT / "tools/test_integrated_simd.py")],
+    )
     compile_and_run_tests(qualification, compiler, "dense-sse2", ["-O3", "-dMFP_DENSE_SSE2"])
     cpu = qualification.run("simd-cpu", [compiler, "-iTP"]).strip()
     system = qualification.run("simd-os", [compiler, "-iTO"]).strip().lower()
