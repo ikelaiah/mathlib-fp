@@ -159,6 +159,18 @@ class PortabilityEvidenceTests(unittest.TestCase):
         self.assertTrue(any("link directive" in item for item in findings))
         self.assertTrue(any("include directive" in item for item in findings))
 
+    def test_source_audit_inspects_only_the_bundled_kernel_in_its_owner(self) -> None:
+        directive = "{$i AlgebraLib.DenseSSE2.inc}"
+        owner = "src/AlgebraLib.DenseKernels.pas"
+        source = {owner: directive}
+        self.assertFalse(audit_source_texts(source, dense_sse2="asm end;"))
+        self.assertTrue(audit_source_texts(source))
+        self.assertTrue(audit_source_texts({"src/Other.pas": directive}, dense_sse2=""))
+        self.assertTrue(audit_source_texts({owner: directive * 2}, dense_sse2=""))
+        for text in ("{$i other.inc}", "{$linklib blas}", "uses Dynlibs;"):
+            with self.subTest(kernel=text):
+                self.assertTrue(audit_source_texts(source, dense_sse2=text))
+
     def test_source_audit_accepts_standard_portable_units(self) -> None:
         findings = audit_source_texts(
             {

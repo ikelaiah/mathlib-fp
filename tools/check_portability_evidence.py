@@ -263,7 +263,9 @@ def validate_evidence(
     }
 
 
-def audit_source_texts(source_texts: Mapping[str, str]) -> list[str]:
+def audit_source_texts(
+    source_texts: Mapping[str, str], *, dense_sse2: str | None = None,
+) -> list[str]:
     """Return hard dependency/calling-convention findings in stable sources."""
     findings: list[str] = []
     disallowed_units = (
@@ -276,6 +278,10 @@ def audit_source_texts(source_texts: Mapping[str, str]) -> list[str]:
     )
     uses_pattern = re.compile(r"\buses\b(?P<body>.*?);", re.IGNORECASE | re.DOTALL)
     for name, text in sorted(source_texts.items()):
+        # Audit the shared, checked-in kernel as part of its owning unit.
+        # Expand exactly once so nested or additional includes still fail.
+        if name == "src/AlgebraLib.DenseKernels.pas" and dense_sse2 is not None:
+            text = text.replace("{$i AlgebraLib.DenseSSE2.inc}", dense_sse2, 1)
         if re.search(
             r"(?:\{\$|\(\*\$)\s*(?:linklib|link|l|dynamiclib)\b",
             text,
@@ -359,7 +365,12 @@ def audit_repository() -> dict[str, object]:
         )
         for path in sorted((ROOT / "src").glob("*.pas"))
     }
-    findings = audit_source_texts(source_texts)
+    kernel = ROOT / "src/AlgebraLib.DenseSSE2.inc"
+    findings = audit_source_texts(
+        source_texts,
+        dense_sse2=kernel.read_text(encoding="utf-8-sig")
+        if kernel.is_file() and not kernel.is_symlink() else None,
+    )
     package_path = ROOT / "packages" / "lazarus" / "mathlib_fp.lpk"
     package = ET.parse(package_path).getroot()
     package_dependencies = [
