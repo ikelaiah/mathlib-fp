@@ -1,6 +1,6 @@
 # 2.19.0 SIMD dense multiplication feasibility
 
-Draft for review. The [roadmap](../docs/project/roadmap.md) makes this
+Approved for Phase 1. The [roadmap](../docs/project/roadmap.md) makes this
 release conditional. The existing [parallel contract](spec-2.15.md) applies
 even to builds that opt into SIMD. No public API change is proposed.
 
@@ -12,7 +12,7 @@ on x86-64 with FPC 3.2.2. Start with SSE2, two adjacent output columns per
 vector. Evaluate AVX2 separately only if wider vectors warrant the cost.
 Keep all four scalar kinds available with the existing Pascal implementation.
 
-## Measurements and proposed decision rule
+## Measurements and decision rule
 
 The [baseline](../benchmarks/simd-baseline-2.19.md) identifies the workload.
 Profile the inner loop separately from setup, validation and copying. Compare
@@ -34,7 +34,7 @@ Use 64×64×64 and 127×129×65 as small and tail controls. Compare hot and
 larger working sets and vary arithmetic versus loads to establish whether
 computation limits throughput. Timing the current API alone cannot show this.
 
-Proposed activation threshold per target, before seeing SIMD timings:
+Activation threshold per target, agreed before seeing SIMD timings:
 on the square and at least one common rectangular case in every process,
 require median end-to-end speedups of at least 1.20× over blocked Pascal
 and 1.10× over the matched scalar control. Investigate any slowdown above
@@ -96,8 +96,10 @@ and a deferral decision.
 ## Activation checklist
 
 - [x] Record the Win64 serial baseline, compiler listing observations and existing test results.
-- [ ] Review the proposed workload, thresholds and numerical contract.
-- [ ] Establish whether arithmetic limits single-thread throughput.
-- [ ] Verify the matched scalar and SIMD prototypes against both references.
-- [ ] Compare repeated paired timings and document the decision per target.
+- [x] Review the proposed workload, thresholds and numerical contract.
+- [x] Implement matched scalar and SSE2 Double prototypes under `benchmarks/`.
+- [x] Verify bitwise parity against both references on Win64.
+- [x] Measure compensation cost at fixed loads and compare [Win64 timings](../benchmarks/simd-2.19.md).
+- [ ] Repeat parity checks and three-process timing comparisons on Linux x86-64.
+- [ ] Review the evidence and decide on activation per target.
 - [ ] If activated, verify dispatch, fallback, compatibility and release qualification.

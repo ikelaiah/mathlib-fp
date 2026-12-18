@@ -1,5 +1,8 @@
 # Representative benchmarks
 
+The [2.19 SIMD feasibility study](simd-2.19.md) compares compensated
+Double multiplication with matched scalar and SSE2 benchmark kernels.
+
 For 2.18.0, [DCT and wavelet measurements](wavelet-dct-2.18.md)
 cover plan setup, warm forward and inverse calls, allocation counts,
 retained bytes and reconstruction error on Win64 and Win32.
