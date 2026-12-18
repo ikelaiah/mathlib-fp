@@ -1,0 +1,47 @@
+name: SIMD feasibility
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/simd-evidence.yml'
+      - 'benchmarks/SimdDouble*'
+      - 'benchmarks/summarize_simd.py'
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Record Linux environment
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fp-compiler fp-units-fcl
+          test "$(fpc -iV)" = 3.2.2
+          test "$(fpc -iTP)" = x86_64
+          uname -srmo
+          grep PRETTY_NAME /etc/os-release
+          lscpu
+      - name: Check parity with runtime checks and heap tracing
+        run: |
+          out=build-temp/simd219/checked
+          mkdir -p "$out"
+          fpc -B -O2 -gl -gh -Cr -Co -Ci -Sa -FcUTF8 -Fusrc -Fubenchmarks \
+            -FU"$out" -FE"$out" benchmarks/SimdDoubleEvidence.lpr
+          "$out/SimdDoubleEvidence"
+      - name: Verify optimized outputs and report paired timings
+        shell: bash
+        run: |
+          out=build-temp/simd219
+          fpc -B -O3 -FcUTF8 -Fusrc -Fubenchmarks \
+            -FU"$out" -FE"$out" benchmarks/SimdDoubleEvidence.lpr
+          for run in 1 2 3; do
+            "$out/SimdDoubleEvidence" "$run"
+          done | tee "$out/linux.txt"
+          python3 benchmarks/summarize_simd.py "$out/linux.txt"
