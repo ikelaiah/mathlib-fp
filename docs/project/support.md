@@ -64,15 +64,14 @@ and the frozen 1.10.0 baseline adds no target-matrix change.
 
 ## Support tiers and current evidence
 
-The 2.18.0 release candidate passed full local qualification and both hosted
-primary clean-archive profiles.
-[Hosted archive qualification](https://github.com/ikelaiah/mathlib-fp/actions/runs/50158215670)
+The 2.19.0 release candidate passed full local qualification and both hosted
+[primary clean-archive profiles](https://github.com/ikelaiah/mathlib-fp/actions/runs/50283856562).
 
 | Tier | Compiler | OS / CPU | Pointer width | `Single` / `Double` / `Extended` storage | Last retained successful evidence | Exact profile |
 | --- | --- | --- | --- | --- | --- | --- |
-| Primary | FPC 3.2.2 | Windows x86-64 | 64-bit | 4 / 8 / 8 bytes | 2.18.0 candidate clean-archive qualification, 2026-12-18 | P-Windows |
-| Primary | FPC 3.2.2 | Linux x86-64 | 64-bit | 4 / 8 / 10 bytes | 2.18.0 candidate clean-archive qualification, 2026-12-18 | P-Linux |
-| Secondary | FPC 3.2.2 | Windows i386 | 32-bit | 4 / 8 / 10 bytes | [2.18.0 candidate suite and package](https://github.com/ikelaiah/mathlib-fp/actions/runs/50158164013), 2026-12-18 | S-Win32 |
+| Primary | FPC 3.2.2 | Windows x86-64 | 64-bit | 4 / 8 / 8 bytes | 2.19.0 candidate clean-archive qualification, 2026-12-18 | P-Windows |
+| Primary | FPC 3.2.2 | Linux x86-64 | 64-bit | 4 / 8 / 10 bytes | 2.19.0 candidate clean-archive qualification, 2026-12-18 | P-Linux |
+| Secondary | FPC 3.2.2 | Windows i386 | 32-bit | 4 / 8 / 10 bytes | [2.19.0 candidate suite and package](https://github.com/ikelaiah/mathlib-fp/actions/runs/50283831857), 2026-12-18 | S-Win32 |
 
 Evidence dates and refs apply to the listed configurations.
 
