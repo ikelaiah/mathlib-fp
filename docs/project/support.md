@@ -1,6 +1,8 @@
 # Supported platform matrix
 
-## Unreleased 2.19 option for Double multiplication
+## 2.19.0 release candidate for Double multiplication
+
+See the [candidate qualification record](../releases/2.19.0/qualification.md).
 
 Rebuild the library and application with `-B -dMFP_DENSE_SSE2` to opt in.
 Use separate unit output directories for each configuration. The default

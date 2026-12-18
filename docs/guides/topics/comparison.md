@@ -3,7 +3,7 @@
 Reviewed 3 October 2026. This is a representative shortlist of Pascal math
 libraries and Pascal-facing numerical packages, not a benchmark or a claim of
 complete compatibility across every compiler and platform. The mathlib-fp
-entry covers 2.18.0 as of 18 December 2026. The
+entry covers the 2.19.0 candidate as of 18 December 2026. The
 other entries keep their October review. The GitHub-hosted
 projects are listed first; established projects distributed through other
 upstream channels follow. Check each upstream project for its current release,
@@ -19,7 +19,7 @@ compiler support, and license when evaluating it for a project.
 | [FastMath](https://github.com/neslib/FastMath) | Simplified BSD; Delphi | Single-precision scalar operations, 2D/3D/4D vectors, small matrices, and quaternions | Designed for graphics and SIMD workloads. Its `Fast*` routines make speed-oriented approximations available as a distinct choice. |
 | [CAI Neural API](https://github.com/joaopauloschuler/neural-api) | LGPL-2.1 with a custom linking exception; current master targets Free Pascal/Lazarus, and Delphi users are directed to tag v2.0.0 | Neural-network training and inference, with AVX/AVX2/AVX512 CPU paths and optional OpenCL | A dedicated machine-learning API with CPU and GPU acceleration paths; the project provides a Delphi-compatible release tag alongside its current FPC branch. |
 | [MPArith](https://github.com/JulStrat/MPArith) | Free Pascal and Delphi source; terms are in [`copying_we.txt`](https://github.com/JulStrat/MPArith/blob/master/copying_we.txt) | Arbitrary-precision integer, rational, real, and complex arithmetic | A multiprecision collection with test programs, demos, and calculator examples alongside its numeric units. |
-| [mathlib-fp 2.18.0](https://github.com/ikelaiah/mathlib-fp) | MIT, native Free Pascal source (FPC 3.2.2+) | 13 domains including exact arithmetic, dense and sparse algebra, special functions, engineering, statistics, numerical methods and machine learning | Portable Pascal with no mandatory third-party numerical runtime. DSP includes reusable FFT and STFT plans and full-depth Haar. [Version 2.18.0](../domains/applied-numerics.md#cosine-and-wavelet-transforms) adds orthonormal DCT-II/III and periodic multilevel Haar, Db2, Db4 and Db8. |
+| [mathlib-fp 2.19.0 candidate](https://github.com/ikelaiah/mathlib-fp) | MIT, native Free Pascal source (FPC 3.2.2+) | 13 domains including exact arithmetic, dense and sparse algebra, special functions, engineering, statistics, numerical methods and machine learning | Portable Pascal with no mandatory third-party numerical runtime. [Optional SSE2](../domains/portable-performance.md#opt-in-sse2-double-multiplication) accelerates eligible Double products. DSP includes reusable FFT and STFT plans and full-depth Haar. [Version 2.18.0](../domains/applied-numerics.md#cosine-and-wavelet-transforms) adds orthonormal DCT-II/III and periodic multilevel Haar, Db2, Db4 and Db8. |
 
 ## Specialized GitHub projects
 
@@ -65,15 +65,14 @@ array semantics, and Delphi support.
 
 These are the boundaries of the current source. The
 [capability inventory](../../reference/capabilities.md) describes the
-2.18.0 release.
+2.19.0 release candidate.
 
 - **Compiler focus:** mathlib-fp targets Free Pascal 3.2.2+ in `objfpc` mode;
   Delphi compatibility is not claimed.
-- **Execution backends:** the stable paths are portable Pascal. Dense matrix
-  multiplication can use caller-chosen worker threads; other algorithms,
-  including factorizations and FFTs, are serial. There is no SIMD path, thread
-  pool, automatic parallel dispatch, or GPU, distributed, or out-of-core
-  backend.
+- Dense matrix multiplication supports explicit workers. Contiguous Double
+  products can also use SSE2 on Windows and Linux x86-64 when enabled at
+  build time. Factorizations and FFTs remain serial. The library provides
+  no thread pool, automatic worker dispatch, GPU or distributed backend.
 - **Precision and algorithms:** typed dense kernels cover single and double
   real and complex values, while many higher-level workflows are double-only.
   Version 2.17.0 adds exact integers and rationals with a 131,072-bit
@@ -126,4 +125,4 @@ library is declared superior on the basis of raw function counts.
 - GitHub projects — upstream repositories for [mrMath](https://github.com/mikerabat/mrmath), [numerik](https://github.com/ariaghora/numerik), [pas-core-math](https://github.com/joaopauloschuler/pas-core-math), [FastMath](https://github.com/neslib/FastMath), [CAI Neural API](https://github.com/joaopauloschuler/neural-api), [MPArith](https://github.com/JulStrat/MPArith), [TIntX](https://github.com/Xor-el/IntXLib4Pascal), [BigDecimalMath](https://github.com/benibela/bigdecimalmath), and [DelphiBigNumbers](https://github.com/rvelthuis/DelphiBigNumbers).
 - Other upstream sources — [JEDI Math](https://sourceforge.net/projects/jedimath/), [OptiVec](https://www.optivec.com/), [AMath/DAMath](https://www.wolfgang-ehrhardt.de/misc_en.html#amath), [MtxVec Core Edition](https://www.dewresearch.com/products/mtxvec/core/), and [ALGLIB Free Edition](https://www.alglib.net/download.php).
 - DFF Library — [community listing](https://github.com/juliomar/awesome-delphi#math) and [upstream collection](https://www.delphiforfun.org/Programs/Library/Default.htm).
-- mathlib-fp — [repository](https://github.com/ikelaiah/mathlib-fp), [2.18.0 qualification](../../releases/2.18.0/qualification.md), and the in-repository [capability inventory](../../reference/capabilities.md).
+- mathlib-fp — [repository](https://github.com/ikelaiah/mathlib-fp), [2.19.0 candidate qualification](../../releases/2.19.0/qualification.md), and the in-repository [capability inventory](../../reference/capabilities.md).

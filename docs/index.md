@@ -12,8 +12,8 @@ Use the [task index](guides/tasks.md), browse [domain guides](guides/domains/ind
 
 ## I need exact behaviour
 
-Version 2.18.0 adds [cosine and wavelet transforms](guides/domains/applied-numerics.md#cosine-and-wavelet-transforms).
-Consult the [2.18.0 API reference](reference/api/reference-2.18.0.md),
+The 2.19.0 release candidate adds [optional SSE2 Double products](guides/domains/portable-performance.md#opt-in-sse2-double-multiplication).
+Consult the [2.19.0 API reference](reference/api/reference-2.19.0.md),
 [capability inventory](reference/capabilities.md),
 [support matrix](project/support.md), and
 [API conventions](reference/api/conventions-2.0.md).

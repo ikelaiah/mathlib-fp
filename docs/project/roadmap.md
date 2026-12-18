@@ -206,7 +206,7 @@ vector arithmetic is new public API and belongs to 1.4.0.
 | 2.16.0 | Special Functions III | Digamma/polygamma, zeta, Lambert W, integer-order Bessel, and Airy functions with measured budgets |
 | 2.17.0 | Exact big integers and rationals | Exact integer and fraction arithmetic without fixed-width overflow |
 | 2.18.0 | Wavelets and DCT | Multi-level Daubechies transforms and DCT-II/III on reusable spectral plans |
-| 2.19.0 | SIMD dense multiplication (conditional) | Faster x86-64 dense products where measured, with the portable path as oracle |
+| 2.19.0 | Opt-in SSE2 Double multiplication | Faster x86-64 dense products where measured, with the portable path as oracle |
 | 2.20.0 | Truncated PCA | Extract leading components with measured resource savings |
 | 3.0.0 (unassigned major gate) | Compatibility review | A deliberate API migration only where previously announced breaking changes are still needed |
 
@@ -1241,7 +1241,7 @@ reproduction. The [resource measurements](../releases/2.17.0/exact-arithmetic-li
 record the selected 131,072-bit magnitude cap and native Windows measurements.
 The [release checklist](../../tasks/todo-2.17.md) tracks qualification.
 
-## Previous release: 2.18.0 — Wavelets and DCT
+## Previous published stable release: 2.18.0 — Wavelets and DCT
 
 Version 2.18.0 adds multi-level discrete wavelet transforms with reconstruction within a
 documented floating-point tolerance for a small, fixed set of orthogonal
@@ -1261,23 +1261,18 @@ remain outside this release.
 
 See the [release notes](../releases/2.18.0/release-notes.md) and [qualification record](../releases/2.18.0/qualification.md).
 
-## Next release: 2.19.0 — SIMD dense multiplication (conditional)
+## Release candidate target: 2.19.0 — Opt-in SSE2 Double multiplication
 
-Add an optional x86-64 SSE2/AVX2 micro-kernel for typed dense multiplication,
-enabled at compile time and written in this source tree. The portable Pascal
-kernel remains the default on other targets and the correctness oracle
-everywhere.
+The [activation study](../../benchmarks/simd-2.19.md) met both speed
+thresholds on Windows and Linux x86-64. The candidate accelerates
+contiguous Double products with default tiling. It preserves increasing
+inner-index order, compensated summation and the portable oracle.
+CPU checks and layout checks select the Pascal fallback. Other scalar
+kinds and default builds keep their existing implementation.
 
-- Activation gate: profiling identifies a compute-bound single-thread workload
-  and a prototype shows a reproducible gain over the blocked Pascal kernel on
-  supported FPC targets. Defer or replace this slot if the gain is absent.
-- Gate: cross-path tests compare SIMD and portable results for every supported
-  scalar kind with documented tolerances, including any fused multiply-add
-  rounding difference; runtime CPU checks prevent unsupported instructions.
-- Gate: non-x86-64 builds and builds without the option compile and pass
-  unchanged; the support matrix states which targets qualify.
-
-No ARM-specific kernels, auto-tuning, or vendor BLAS dependency in this release.
+See the [candidate notes](../releases/2.19.0/release-notes.md) and
+[qualification record](../releases/2.19.0/qualification.md).
+AVX2, FMA, ARM assembly, auto-tuning and external BLAS remain outside scope.
 
 ## Planned 2.20.0 — Truncated PCA
 
@@ -1416,8 +1411,8 @@ qualification.
 ### Performance acceleration track
 
 Parallel and SIMD work remains evidence-driven. Opt-in threaded dense
-multiplication shipped in 2.15.0; a conditional x86-64 SIMD kernel remains
-planned for 2.19.0 and is deferred if measurements do not justify it. All acceleration work follows these rules:
+multiplication shipped in 2.15.0. The 2.19.0 candidate adds opt-in SSE2
+for Double products. All acceleration work follows these rules:
 
 - the complete portable Pascal implementation remains the reference and oracle;
 - optimise only benchmarked bottlenecks;

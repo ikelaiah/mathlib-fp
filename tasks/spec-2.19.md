@@ -113,7 +113,9 @@ and a deferral decision.
 - [x] Detect seven isolated arithmetic and dispatch faults on each target, with enabled and fallback controls.
 - [x] Document the build option, numerical behavior, layout restrictions and parallel trade-offs in the [engineering guide](../docs/guides/domains/portable-performance.md#opt-in-sse2-double-multiplication).
 - [x] Prepare 2.19 release gates for the opt-in suite, mutation detection, evidence validation and integrated measurements.
-- [ ] Complete release qualification, including packaging and final support evidence.
+- [x] Align candidate metadata and release documents and regenerate the 2.19.0 API snapshot without changing 2.18.0.
+- [ ] Complete local and hosted candidate qualification, including packaging and support evidence.
+- [ ] Promote, merge, verify main, tag and publish, verify downloads and update the roadmap.
 
 The local FPC 3.2.2 compatibility run passed all 1,116 tests in each of
 six configurations. Win64 covered optimized default, optimized opt-in

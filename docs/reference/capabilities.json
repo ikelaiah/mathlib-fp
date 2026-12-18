@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "release": "2.18.0",
+  "release": "2.19.0",
   "support_matrix": "docs/project/support.md",
   "portability_evidence": "docs/releases/1.9.6/portability-evidence.json",
   "migration_rehearsal": "docs/releases/1.9.7/migration-rehearsal.json",
@@ -197,7 +197,7 @@
       "tests": "tests/TestDenseMatrices.pas",
       "limitations": [
         "portable scalar oracle plus deterministic serial blocked traversal",
-        "no automatic parallel or SIMD dispatch",
+        "no automatic parallel dispatch. MFP_DENSE_SSE2 enables eligible contiguous Double products with default tiling on Windows and Linux x86-64",
         "finite inputs required"
       ]
     },
@@ -1045,7 +1045,7 @@
       "maturity": "unsupported",
       "scalars": [],
       "limitations": [
-        "1.9 provides portable dense and sparse serial oracles; stable thread-pool and SIMD sparse dispatch remain open"
+        "No general automatic worker or SIMD backend. Explicit dense workers and opt-in Double SSE2 are covered by the dense families."
       ]
     },
     {
