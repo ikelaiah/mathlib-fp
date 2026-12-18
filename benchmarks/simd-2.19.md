@@ -76,8 +76,54 @@ multiplication tests passed.
 
 ## Linux x86-64
 
-Pending measurement. Keep production dispatch unchanged until the results
-for each target have been reviewed.
+The [Linux job](https://github.com/ikelaiah/mathlib-fp/actions/runs/50273749350/job/155062349362)
+for [draft PR #90](https://github.com/ikelaiah/mathlib-fp/pull/90) tested
+`d0c35a4` on Ubuntu 26.04.1 LTS, kernel 7.0.0-1021-aws, Intel Xeon
+6975P-C, FPC 3.2.2, `-O3`, CLOCK_MONOTONIC. The checked self-test passed
+with zero unfreed blocks. All three optimized processes passed the same
+self-tests and bitwise comparisons. The [105 paired rows](simd-linux-2.19.csv)
+use the same aggregation and units as the Windows measurements.
+
+| M × K × N | Blocked | Scalar | SSE2 | Blocked / SSE2 | Scalar / SSE2 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 64 × 64 × 64 | 3.254 | 0.412 | 0.298 | 10.92–11.03× | 1.38–1.39× |
+| 127 × 129 × 65 | 13.020 | 1.585 | 1.140 | 11.39–11.48× | 1.39–1.40× |
+| 256 × 256 × 256 | 201.038 | 24.588 | 15.184 | 13.23–13.43× | 1.62–1.63× |
+| 512 × 128 × 256 | 202.699 | 23.639 | 14.077 | 14.37–14.42× | 1.68× |
+| 128 × 512 × 256 | 200.455 | 25.696 | 16.109 | 12.41–12.46× | 1.59–1.60× |
+
+| M × K × N | Scalar kernel | SSE2 kernel | Diagnostic |
+| --- | ---: | ---: | ---: |
+| 64 × 64 × 64 | 0.308 | 0.193 | 0.073 |
+| 127 × 129 × 65 | 1.284 | 0.828 | 0.299 |
+| 256 × 256 × 256 | 23.145 | 13.515 | 6.549 |
+| 512 × 128 × 256 | 22.600 | 12.796 | 6.742 |
+| 128 × 512 × 256 | 23.377 | 13.598 | 6.405 |
+
+Removing compensation with the same pair loads reduced the SSE2 kernel
+time by a factor of 1.89–2.13 on the primary shapes and 2.60–2.74 on
+the 64³ control. As on Windows, the large effect of changing arithmetic
+at fixed loads supports targeting compensated computation.
+
+## Phase 1 decision
+
+**Proceed to opt-in integration for contiguous Double products on Windows
+and Linux x86-64.** Each target independently exceeded the required 1.20×
+over blocked Pascal and 1.10× over matched scalar Pascal on the square
+and both rectangles in all three processes. The two smaller controls also
+cleared both thresholds. No measured shape triggered the 5% slowdown rule.
+
+| Target | Primary speedup over blocked | Primary speedup over scalar | Bitwise parity |
+| --- | ---: | ---: | --- |
+| Windows x86-64 | 9.84–14.91× | 1.68–2.15× | Passed |
+| Linux x86-64 | 12.41–14.42× | 1.59–1.68× | Passed |
+
+These are within-host comparisons. The machines have different processors.
+The scalar comparison isolates the additional benefit of the SSE2
+implementation after removing per-element interface access. Results apply
+to the tested shapes and hardware. Production dispatch remains unchanged.
+CPU checks, fallback, all scalar kinds, serial/parallel parity and release
+qualification remain integration work.
 
 ## Reproduction
 

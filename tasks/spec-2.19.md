@@ -100,6 +100,6 @@ and a deferral decision.
 - [x] Implement matched scalar and SSE2 Double prototypes under `benchmarks/`.
 - [x] Verify bitwise parity against both references on Win64.
 - [x] Measure compensation cost at fixed loads and compare [Win64 timings](../benchmarks/simd-2.19.md).
-- [ ] Repeat parity checks and three-process timing comparisons on Linux x86-64.
-- [ ] Review the evidence and decide on activation per target.
+- [x] Repeat parity checks and three-process timing comparisons on [Linux x86-64](https://github.com/ikelaiah/mathlib-fp/actions/runs/50273749350/job/155062349362).
+- [x] [Review the evidence](../benchmarks/simd-2.19.md#phase-1-decision) and accept contiguous Double SSE2 for opt-in integration on Windows and Linux x86-64.
 - [ ] If activated, verify dispatch, fallback, compatibility and release qualification.
