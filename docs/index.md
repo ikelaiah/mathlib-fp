@@ -12,7 +12,7 @@ Use the [task index](guides/tasks.md), browse [domain guides](guides/domains/ind
 
 ## I need exact behaviour
 
-The 2.19.0 release candidate adds [optional SSE2 Double products](guides/domains/portable-performance.md#opt-in-sse2-double-multiplication).
+Version 2.19.0 adds [optional SSE2 Double products](guides/domains/portable-performance.md#opt-in-sse2-double-multiplication).
 Consult the [2.19.0 API reference](reference/api/reference-2.19.0.md),
 [capability inventory](reference/capabilities.md),
 [support matrix](project/support.md), and

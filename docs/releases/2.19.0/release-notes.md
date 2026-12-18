@@ -1,13 +1,13 @@
-# mathlib-fp 2.19.0 release candidate
+# mathlib-fp 2.19.0 release notes
 
-This candidate adds optional SSE2 acceleration for real Double matrix
+Version 2.19.0 adds optional SSE2 acceleration for real Double matrix
 products on Windows and Linux x86-64. Existing applications can keep
-their current build. The [published stable version](../2.18.0/release-notes.md)
-is 2.18.0.
+their current build.
 
-## Trying the candidate
+## Enabling SSE2
 
-Check out `codex/2.19-simd-dense`. Rebuild your application and units
+Download [v2.19.0](https://github.com/ikelaiah/mathlib-fp/releases/tag/v2.19.0)
+or check out the tag. Rebuild your application and units
 with `-B -dMFP_DENSE_SSE2` and a separate unit output directory. For
 Lazarus, rebuild the package with the same define. To return to portable
 Pascal, omit the define and rebuild. No external library is required.

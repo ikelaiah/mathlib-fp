@@ -63,7 +63,7 @@ Target qualifications and platform-specific limitations are defined by the
 | Opt-in parallel dense multiplication | Stable | Single/double real/complex | Caller-chosen 1–64 workers, bitwise equal to the serial blocked kernel; multiplication only |
 | General automatic parallel/SIMD dispatch | Unsupported | — | No thread pool, global parallel setting, or vector-intrinsic API |
 
-The 2.19.0 candidate adds an opt-in kernel for existing dense calls and keeps the
+Version 2.19.0 adds an opt-in kernel for existing dense calls and keeps the
 [API](api/reference-2.19.0.md) unchanged. For the 2.18.0 transforms see the
 [compression example](../../examples/55_wavelet_dct_compression.pas).
 

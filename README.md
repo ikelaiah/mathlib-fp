@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://www.freepascal.org/"><img alt="Free Pascal 3.2.2+" src="https://img.shields.io/badge/Free%20Pascal-3.2.2+-blue.svg"></a>
   <a href="https://www.lazarus-ide.org/"><img alt="Lazarus 4.8+" src="https://img.shields.io/badge/Lazarus-4.8+-blue.svg"></a>
-  <img alt="Version 2.19.0 release candidate" src="https://img.shields.io/badge/version-2.19.0--rc-blue.svg">
+  <img alt="Version 2.19.0" src="https://img.shields.io/badge/version-2.19.0-brightgreen.svg">
   <a href="https://github.com/ikelaiah/mathlib-fp/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/ikelaiah/mathlib-fp/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE.md"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-yellow.svg"></a>
   <a href="https://ikelaiah.github.io/fp-toolkit/"><img alt="Part of FP Toolkit" src="https://img.shields.io/badge/part%20of-FP%20Toolkit-1D3EC2.svg"></a>
@@ -27,10 +27,9 @@
   release-qualified automated suite.
 
 > [!NOTE]
-> **This checkout is the 2.19.0 release candidate.** Rebuild with
-> `-B -dMFP_DENSE_SSE2` to try compensated Double multiplication on Windows
-> and Linux x86-64. See the [candidate release notes](docs/releases/2.19.0/release-notes.md).
-> The candidate branch is `codex/2.19-simd-dense`. Stable downloads use `v2.18.0`.
+> **2.19.0 is the current stable release.** Rebuild with
+> `-B -dMFP_DENSE_SSE2` to enable SSE2 for compensated Double multiplication on Windows
+> and Linux x86-64. See the [release notes](docs/releases/2.19.0/release-notes.md).
 
 ## 🚀 Quick start
 
@@ -41,7 +40,7 @@ domain.
 Get the source directly with git:
 
 ```bash
-git clone --depth 1 --branch v2.18.0 \
+git clone --depth 1 --branch v2.19.0 \
   https://github.com/ikelaiah/mathlib-fp.git
 ```
 
@@ -49,28 +48,28 @@ or as a source archive with `wget`:
 
 ```bash
 wget \
-  https://github.com/ikelaiah/mathlib-fp/archive/refs/tags/v2.18.0.tar.gz
+  https://github.com/ikelaiah/mathlib-fp/archive/refs/tags/v2.19.0.tar.gz
 ```
 
 or with `curl`:
 
 ```bash
 curl -L -o mathlib-fp.tar.gz \
-  https://github.com/ikelaiah/mathlib-fp/archive/refs/tags/v2.18.0.tar.gz
+  https://github.com/ikelaiah/mathlib-fp/archive/refs/tags/v2.19.0.tar.gz
 ```
 
 > No package manager or install step is required for direct source use; add
 > `src/` to the Free Pascal unit path, for example `fpc -Fusrc ...`.
 
 Direct source use is canonical. The
-[2.18.0 release page](https://github.com/ikelaiah/mathlib-fp/releases/tag/v2.18.0)
+[2.19.0 release page](https://github.com/ikelaiah/mathlib-fp/releases/tag/v2.19.0)
 is the source of published stable `.zip`, `.tar.gz`, offline documentation,
 and checksum artifacts.
 
-The release provides a [checksummed source tarball](https://github.com/ikelaiah/mathlib-fp/releases/download/v2.18.0/mathlib-fp-2.18.0.tar.gz)
-with its [SHA-256 sidecar](https://github.com/ikelaiah/mathlib-fp/releases/download/v2.18.0/mathlib-fp-2.18.0.tar.gz.sha256),
-and a [source ZIP](https://github.com/ikelaiah/mathlib-fp/releases/download/v2.18.0/mathlib-fp-2.18.0.zip)
-with its [SHA-256 sidecar](https://github.com/ikelaiah/mathlib-fp/releases/download/v2.18.0/mathlib-fp-2.18.0.zip.sha256).
+The release provides a [checksummed source tarball](https://github.com/ikelaiah/mathlib-fp/releases/download/v2.19.0/mathlib-fp-2.19.0.tar.gz)
+with its [SHA-256 sidecar](https://github.com/ikelaiah/mathlib-fp/releases/download/v2.19.0/mathlib-fp-2.19.0.tar.gz.sha256),
+and a [source ZIP](https://github.com/ikelaiah/mathlib-fp/releases/download/v2.19.0/mathlib-fp-2.19.0.zip)
+with its [SHA-256 sidecar](https://github.com/ikelaiah/mathlib-fp/releases/download/v2.19.0/mathlib-fp-2.19.0.zip.sha256).
 These checksum-bearing archives have repository files at their root; extract
 into a new directory, then add `src/` to the compiler unit path.
 

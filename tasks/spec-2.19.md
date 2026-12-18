@@ -115,7 +115,8 @@ and a deferral decision.
 - [x] Prepare 2.19 release gates for the opt-in suite, mutation detection, evidence validation and integrated measurements.
 - [x] Align candidate metadata and release documents and regenerate the 2.19.0 API snapshot without changing 2.18.0.
 - [x] Complete [candidate qualification](../docs/releases/2.19.0/qualification.md) on Win64, Linux x86-64 and the Win32 secondary profile, including packaging and support evidence.
-- [ ] Promote, merge, verify main, tag and publish, verify downloads and update the roadmap.
+- [x] Promote stable metadata, update the support window and move the roadmap to 2.20.0.
+- [ ] Merge PR #90, verify main, tag and publish 2.19.0, then verify downloads.
 
 The local FPC 3.2.2 compatibility run passed all 1,116 tests in each of
 six configurations. Win64 covered optimized default, optimized opt-in

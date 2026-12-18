@@ -1,4 +1,4 @@
-# 2.19.0 candidate qualification
+# 2.19.0 release qualification
 
 Candidate [db77de2](https://github.com/ikelaiah/mathlib-fp/commit/db77de215e0ad1265827674a3c943b6195dcd53f)
 passed [ordinary CI](https://github.com/ikelaiah/mathlib-fp/actions/runs/50283831857),
