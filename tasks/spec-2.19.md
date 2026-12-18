@@ -1,8 +1,9 @@
 # 2.19.0 SIMD dense multiplication feasibility
 
-Approved for Double integration after Phase 1. The [roadmap](../docs/project/roadmap.md) makes this
-release conditional. The existing [parallel contract](spec-2.15.md) applies
-even to builds that opt into SIMD. No public API change is proposed.
+[Released in 2.19.0](../docs/releases/2.19.0/qualification.md#published-release)
+after the Double prototype passed the activation criteria. The existing
+[parallel contract](spec-2.15.md) applies to builds that opt into SIMD.
+The public API is unchanged.
 
 ## Question
 
@@ -116,7 +117,8 @@ and a deferral decision.
 - [x] Align candidate metadata and release documents and regenerate the 2.19.0 API snapshot without changing 2.18.0.
 - [x] Complete [candidate qualification](../docs/releases/2.19.0/qualification.md) on Win64, Linux x86-64 and the Win32 secondary profile, including packaging and support evidence.
 - [x] Promote stable metadata, update the support window and move the roadmap to 2.20.0.
-- [ ] Merge PR #90, verify main, tag and publish 2.19.0, then verify downloads.
+- [x] Merge [PR #90](https://github.com/ikelaiah/mathlib-fp/pull/90), verify main, tag and publish 2.19.0.
+- [x] Verify the [three checksums and extracted consumers](../docs/releases/2.19.0/qualification.md#published-release) and confirm the live documentation version.
 
 The local FPC 3.2.2 compatibility run passed all 1,116 tests in each of
 six configurations. Win64 covered optimized default, optimized opt-in

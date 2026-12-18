@@ -34,7 +34,7 @@ slices before work starts. The four checkboxes are milestones, not one task.
 | 2.16.0 Special Functions III | [x] | [x] | [x] | [x] |
 | 2.17.0 Exact integers and rationals | [x] | [x] | [x] | [ ] |
 | 2.18.0 Wavelets and DCT | [x] | [x] | [x] | [x] |
-| [2.19.0 SIMD dense multiplication (conditional)](spec-2.19.md) | [x] | [x] | [x] | [ ] |
+| [2.19.0 Opt-in SSE2 Double multiplication](spec-2.19.md) | [x] | [x] | [x] | [x] |
 | 2.20.0 Truncated PCA | [ ] | [ ] | [ ] | [ ] |
 
 ## Horizon checkpoints
@@ -43,8 +43,9 @@ slices before work starts. The four checkboxes are milestones, not one task.
 - [x] After 2.14: verify a separate model consumer; reassess state-space need.
 - [ ] After 2.16: review special-function budgets. Use early truncated-PCA
   feasibility and real sparse workload measurements to reassess priorities.
-- [ ] At the 2.19 checkpoint: review the SIMD activation evidence and require
-  measured PCA feasibility before activating or retaining the 2.20 scope.
+- [x] Review the [2.19 SIMD activation evidence](../benchmarks/simd-2.19.md#integrated-library-results) for Windows and Linux x86-64.
+- [ ] Measure truncated PCA accuracy and resource savings against full PCA
+  before activating the 2.20 scope.
 - [ ] After 2.20: rerun integrated workflows and review actual compatibility debt.
 
 No major version is triggered by checking the final box. Any incompatible

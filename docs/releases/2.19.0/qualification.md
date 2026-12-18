@@ -1,5 +1,43 @@
 # 2.19.0 release qualification
 
+## Published release
+
+[PR #90](https://github.com/ikelaiah/mathlib-fp/pull/90) merged as
+[c66663a](https://github.com/ikelaiah/mathlib-fp/commit/c66663a2773c40c9a6bf5d7d14e267fd05d1db1a).
+[Linux and Windows CI on main](https://github.com/ikelaiah/mathlib-fp/actions/runs/50396682321)
+passed before tagging that commit. The annotated tag
+[v2.19.0](https://github.com/ikelaiah/mathlib-fp/releases/tag/v2.19.0)
+was published on 19 December 2026 (Sydney).
+
+[Qualification of the tag](https://github.com/ikelaiah/mathlib-fp/actions/runs/50398279752)
+passed all [169 Linux gates](https://github.com/ikelaiah/mathlib-fp/actions/runs/50398279752/job/155494084303)
+from a tarball with new outbound connections blocked and all
+[170 Windows gates](https://github.com/ikelaiah/mathlib-fp/actions/runs/50398279752/job/155494084306)
+from a ZIP with Lazarus installed.
+
+Each downloaded archive matched its published SHA-256 file. All six
+assets, including the checksum files, matched GitHub's recorded digests.
+
+| Release asset | Verified SHA-256 |
+| --- | --- |
+| mathlib-fp-2.19.0.tar.gz | `b394c39edb8f93181a64f923c28b22ff78415529a295fa5036d9d2b5a8912c1a` |
+| mathlib-fp-2.19.0.zip | `dd8396f08176e49414a527722dbb78119fdb8988e9309b8ca61954a7428ca0c7` |
+| mathlib-fp-docs-2.19.0.zip | `58c53124a2b23b76ed846e1b27c29d8d967abf60de7d3da87ce390a5aedf69b9` |
+
+Both source assets and GitHub's automatic source ZIP matched all 742 files
+in the tagged tree after line-ending normalization. The README quick start
+passed on Win64 from the automatic ZIP. Both the opt-in SSE2 build and
+a consumer built through a fresh Lazarus package link ran example 52
+and reported bitwise agreement between serial and parallel products.
+
+The [documentation workflow](https://github.com/ikelaiah/mathlib-fp/actions/runs/50398279715)
+deployed [2.19.0](https://ikelaiah.github.io/mathlib-fp/2.19.0/) as current.
+The offline ZIP passed integrity checks. All 32 version landing pages and
+release identifiers were present. The manifest, example 52, dense kernel
+unit and SSE2 include matched the tagged files.
+
+## Candidate results
+
 Candidate [db77de2](https://github.com/ikelaiah/mathlib-fp/commit/db77de215e0ad1265827674a3c943b6195dcd53f)
 passed [ordinary CI](https://github.com/ikelaiah/mathlib-fp/actions/runs/50283831857),
 [SIMD checks](https://github.com/ikelaiah/mathlib-fp/actions/runs/50283831787)
