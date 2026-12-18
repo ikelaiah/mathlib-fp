@@ -41,6 +41,18 @@ jobs:
           grep 'Spectral maxima' test-output.txt
           tail -n 20 test-output.txt
 
+      - name: Verify SSE2 dispatch and simulated CPU fallback
+        run: |
+          for mode in enabled fallback; do
+            out="build-temp/simd-$mode"
+            mkdir -p "$out"
+            flags=(-dMFP_DENSE_SSE2 -dMFP_TEST_SIMD)
+            if [ "$mode" = fallback ]; then flags+=(-dMFP_TEST_NO_SSE2); fi
+            fpc -B -O3 -FcUTF8 -Fusrc -Futests -FU"$out" -FE"$out" \
+              "${flags[@]}" tests/TestRunner.lpr
+            "$out/TestRunner" --suite=TParallelMultiplyTest --format=plain
+          done
+
       - name: Build and run examples
         run: |
           sh ./build-examples.sh
@@ -186,6 +198,20 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & ./TestRunner.exe '-a' '--format=plain'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify Win64 SSE2 dispatch and Win32 portable fallback
+        shell: pwsh
+        run: |
+          foreach ($target in 'WIN64', 'WIN32') {
+            $compiler = (Get-Item "Env:FPC_$target").Value
+            $out = "build-temp/simd-$target"
+            New-Item -ItemType Directory -Force $out | Out-Null
+            & $compiler '-B' '-O3' '-FcUTF8' '-Fusrc' '-Futests' "-FU$out" "-FE$out" `
+              '-dMFP_DENSE_SSE2' '-dMFP_TEST_SIMD' 'tests/TestRunner.lpr'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & "./$out/TestRunner.exe" '--suite=TParallelMultiplyTest' '--format=plain'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
 
       - name: Build and run examples
         shell: pwsh

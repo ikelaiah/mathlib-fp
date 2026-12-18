@@ -57,7 +57,7 @@ rank deficiency is part of the problem.
 Sparse, iterative, and matrix-free paths are stable in 2.2.0, as are partial
 eigensystems and the Hessenberg, Schur, real nonsymmetric, and generalized
 spectral APIs described below. LDLT, update/downdate, public workspace,
-parallel/SIMD, GPU, and external BLAS/LAPACK paths remain unsupported. The
+parallel/SIMD factorizations, GPU, and external BLAS/LAPACK paths remain unsupported. The
 compatibility `IMatrix` methods do not change the typed API contracts.
 
 ## Common contracts

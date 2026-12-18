@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [2.19.0] - 2026-12-19
+
+### Added
+
+- Enable optional SSE2 for contiguous Double products on Windows and Linux
+  x86-64 with `-dMFP_DENSE_SSE2`. The blocked, automatic and parallel paths
+  share compensated two-column arithmetic with a scalar tail.
+- Added runtime CPU detection, [fallback rules](docs/project/support.md),
+  bitwise checks, isolated mutation tests and [integrated timings](benchmarks/simd-2.19.md).
+  Existing calls and default builds need no changes.
+
 ## [2.18.0] - 2026-12-18
 
 ### Added

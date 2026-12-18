@@ -17,6 +17,10 @@ The caller chooses the worker count, and results are bitwise identical to
 `MultiplyBlockedInto`. Ordinary multiply calls never start threads. See
 [parallel multiplication](portable-performance.md#opt-in-parallel-multiplication).
 
+For 2.19, [opt-in SSE2](portable-performance.md#opt-in-sse2-double-multiplication)
+can accelerate contiguous Double products on Windows and Linux x86-64.
+It preserves the default API, compensation order and serial/parallel parity.
+
 ## 60-second solve
 
 ```pascal

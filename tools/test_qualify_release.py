@@ -12,12 +12,32 @@ from unittest.mock import MagicMock, patch
 
 from qualify_release import (
     output_tail,
+    simd_gates,
     validate_source_qualification,
     verify_clean_source_archive,
     verify_heaptrc_output,
     verify_network_isolated,
     verify_offline_documentation_archive,
 )
+
+
+class SimdGateTests(unittest.TestCase):
+    def test_release_profiles_and_optional_timings(self) -> None:
+        for cpu, system, timings, expected in (
+            ("x86_64", "win64", True, ["simd-mutations", "simd-integrated"]),
+            ("x86_64", "linux", False, ["simd-mutations"]),
+            ("i386", "win32", True, []),
+            ("aarch64", "linux", True, []),
+        ):
+            with self.subTest(cpu=cpu, system=system, timings=timings):
+                gate = MagicMock(work=Path("build-temp"))
+                gate.run.side_effect = ["", cpu, system, *expected]
+                with patch("qualify_release.compile_and_run_tests") as build:
+                    simd_gates(gate, "fpc", timings)
+                build.assert_called_once_with(
+                    gate, "fpc", "dense-sse2", ["-O3", "-dMFP_DENSE_SSE2"])
+                self.assertEqual([c.args[0] for c in gate.run.call_args_list],
+                                 ["simd-evidence-contract", "simd-cpu", "simd-os", *expected])
 
 
 class HeaptrcValidationTests(unittest.TestCase):
