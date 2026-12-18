@@ -66,6 +66,13 @@ Require two of three primary shapes and all accuracy and failure checks
 before recommending integration. This local screen makes no platform-wide
 performance claim.
 
+Supplementary controls added after the first primary run use the
+32 × 4 (k=2) and 1024 × 8 (k=4) formulas in
+`benchmarks/PerformanceBenchmarks.pas`. These show the cost when b reaches
+p. Record them separately with the same sampling and accuracy checks.
+They cannot count toward activation. Also reject nonfinite training data
+and budgets above 32.
+
 ## Numerical gates and fixture manifest
 
 Compare both fits with independent NumPy full-spectrum SVD of the same

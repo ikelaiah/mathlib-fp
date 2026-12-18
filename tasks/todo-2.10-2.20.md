@@ -44,8 +44,8 @@ slices before work starts. The four checkboxes are milestones, not one task.
 - [ ] After 2.16: review special-function budgets. Use early truncated-PCA
   feasibility and real sparse workload measurements to reassess priorities.
 - [x] Review the [2.19 SIMD activation evidence](../benchmarks/simd-2.19.md#integrated-library-results) for Windows and Linux x86-64.
-- [ ] Measure truncated PCA accuracy and resource savings against full PCA
-  before activating the 2.20 scope.
+- [x] Measure [truncated PCA accuracy and resource savings](../benchmarks/truncated-pca-2.20.md)
+  against full PCA. The Win64 prototype passed the local feasibility gate.
 - [ ] After 2.20: rerun integrated workflows and review actual compatibility debt.
 
 No major version is triggered by checking the final box. Any incompatible

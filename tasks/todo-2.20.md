@@ -3,10 +3,10 @@
 ## Feasibility
 
 - [x] Check the dense PCA baseline and commit the [contract and gates](spec-2.20.md) before measuring.
-- [ ] Implement an isolated bounded partial fit and reusable held-out projection.
-- [ ] Validate residuals, spaces, variance, reconstruction, failure paths and replay in a checked build.
-- [ ] Compare optimized end-to-end fits on all three primary shapes and retain raw results.
-- [ ] Record the activation decision, limits and unchanged production tree.
+- [x] Implement an [isolated bounded partial fit and held-out projection](../benchmarks/TruncatedPCAPrototype.pas).
+- [x] Validate residuals, spaces, variance, reconstruction, failure paths and replay in a checked build.
+- [x] Compare optimized end-to-end fits on all three primary shapes and retain [raw results](../benchmarks/truncated-pca-win64-2.20.json).
+- [x] Record the [Win64 feasibility decision and limits](../benchmarks/truncated-pca-2.20.md). Production code is unchanged.
 
 ## After feasibility review
 
