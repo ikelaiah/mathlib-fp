@@ -30,6 +30,7 @@ uses
   , TestGLM, TestGLMOffsets, TestGLMFrequency, TestPredictionPersistence
   , TestPLS
   , TestValidation
+  , TestTruncatedPCA
   , TestEngineeringLib
   , TestEngineeringLib_FluidDynamics
   , TestEngineeringLib_Signal

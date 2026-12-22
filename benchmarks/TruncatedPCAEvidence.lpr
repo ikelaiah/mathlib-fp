@@ -41,17 +41,20 @@ procedure Measure;
 var
   Data, Held, Transformed: IDenseDoubleMatrix;
   Model: TPCAResult;
+  Fit: TTruncatedPCAResult;
   Info: TDiagnostics;
   Stream: TFileStream;
   N, P, K, Budget: SizeInt;
   Start, Elapsed, Frequency: Int64;
   Before, After: TFPCHeapStatus;
-  Partial: Boolean;
+  Partial, UseLibrary: Boolean;
   SavedSeed: LongWord;
 begin
   if ParamCount <> 7 then raise Exception.Create('method input output n p k budget');
   Partial := ParamStr(1) = 'partial';
-  if not Partial and (ParamStr(1) <> 'full') then raise Exception.Create('method');
+  UseLibrary := ParamStr(1) = 'library';
+  if not Partial and not UseLibrary and (ParamStr(1) <> 'full') then
+    raise Exception.Create('method');
   N := StrToInt(ParamStr(4));
   P := StrToInt(ParamStr(5));
   K := StrToInt(ParamStr(6));
@@ -77,7 +80,9 @@ begin
   Before := GetFPCHeapStatus;
   Start := Tick;
   try
-    if Partial then
+    if UseLibrary then
+      Fit := TAnalysisKit.FitTruncatedPCA(Data, K, Budget)
+    else if Partial then
       Model := PartialFit(Data, K, Budget, Info)
     else
       Model := TAnalysisKit.PCA(Data, K);
@@ -86,7 +91,21 @@ begin
   finally
     if RandSeed <> SavedSeed then raise Exception.Create('global RNG changed');
   end;
-  Transformed := Project(Model, Held);
+  if UseLibrary then
+  begin
+    Transformed := TAnalysisKit.TransformTruncatedPCA(Fit.Model, Held);
+    Model.Mean := Fit.Model.Mean;
+    Model.Components := Fit.Model.Components;
+    Model.Scores := Fit.Scores;
+    Model.SingularValues := Fit.SingularValues;
+    Model.ExplainedVariance := Fit.ExplainedVariance;
+    Model.ExplainedRatio := Fit.ExplainedRatio;
+    Info.Steps := Fit.Iterations;
+    Info.Residual := Fit.RelativeResidual;
+    Info.Reconstruction := Fit.RelativeReconstructionError;
+  end
+  else
+    Transformed := Project(Model, Held);
   Stream := TFileStream.Create(ParamStr(3), fmCreate);
   try
     Stream.WriteBuffer(Info.Residual, SizeOf(Double));
@@ -110,5 +129,9 @@ begin
     Measure;
   except
     on E: EFitFailure do WriteLn(E.Message);
+    on E: ETruncatedPCARankError do WriteLn('rank');
+    on E: ETruncatedPCAConvergenceError do
+      if Pos('exhausted', E.Message) > 0 then WriteLn('exhausted') else raise;
+    on E: EAnalysisError do WriteLn('invalid');
   end;
 end.

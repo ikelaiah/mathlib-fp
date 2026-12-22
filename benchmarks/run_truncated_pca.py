@@ -203,7 +203,7 @@ def run(exe, path, method, n, p, k, budget):
     return sample, diagnostics, model
 
 
-def experiment(exe, case, index, checked, replay=None):
+def experiment(exe, case, index, checked, replay=None, library=False):
     name, n, p, k = case
     path = exe.parent / (name + ".bin")
     if replay is None:
@@ -228,16 +228,24 @@ def experiment(exe, case, index, checked, replay=None):
         "budget": budget,
         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
     }
+    candidate = "library" if library else "partial"
     if name in FAILURES:
-        status = run(exe, path, "partial", n, p, k, budget)[0]
-        require(status == FAILURES[name], f"{name}: {status}")
+        expected = FAILURES[name]
+        if library:
+            if name in ("zero", "short_rank"):
+                expected = "rank"
+            elif name != "exhausted":
+                expected = "invalid"
+        status = run(exe, path, candidate, n, p, k, budget)[0]
+        require(status == expected, f"{name}: {status}")
         return dict(result, status=status)
     ref = reference(x)
     measured = case in PRIMARY + CONTROLS and not checked
     methods = ("full", "partial")
     for repeat in range(6 if measured else 2):
         for method in methods if repeat % 2 == 0 else reversed(methods):
-            sample, diag, model = run(exe, path, method, n, p, k, budget)
+            method_arg = candidate if method == "partial" else method
+            sample, diag, model = run(exe, path, method_arg, n, p, k, budget)
             if name == "slow" and method == "partial" and sample == "exhausted":
                 require(result.get(method, "exhausted") == "exhausted", "unstable status")
                 result[method] = "exhausted"
@@ -285,6 +293,9 @@ def main():
     mode.add_argument("--checked", action="store_true")
     mode.add_argument("--output", type=Path)
     parser.add_argument(
+        "--library", action="store_true", help="Exercise the public fit and transform"
+    )
+    parser.add_argument(
         "--replay-inputs",
         type=Path,
         help="Path to the extracted Actions JSON with inputs in the adjacent optimized/ directory",
@@ -304,7 +315,7 @@ def main():
     results = []
     for index, case in enumerate(cases):
         print(case[0], end=" ", flush=True)
-        row = experiment(exe, case, index, args.checked, replay)
+        row = experiment(exe, case, index, args.checked, replay, args.library)
         results.append(row)
         print(
             row.get("status", "PASS"),
@@ -325,6 +336,8 @@ def main():
             "cases": results,
             "shapes_passed": passed,
         }
+        if args.library:
+            report["implementation"] = "TAnalysisKit.FitTruncatedPCA"
         args.output.write_text(
             json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf8"
         )

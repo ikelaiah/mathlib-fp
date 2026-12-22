@@ -442,6 +442,37 @@ Finds arbitrarily-shaped clusters without specifying K. Points in low-density re
 
 ## Dimensionality Reduction
 
+### Opt-in truncated PCA for dense Double matrices (2.20 development)
+
+Use `MLLib.Analysis` when observations are rows and only a few leading
+directions are needed. Fit on the training rows and keep the model for
+new rows with the same features in the same order.
+
+```pascal
+// Fit: TTruncatedPCAResult, Model: TTruncatedPCAModel
+// Training, HeldOut and Projected: IDenseDoubleMatrix
+Fit := TAnalysisKit.FitTruncatedPCA(Training, 4);
+Model := Fit.Model;
+Projected := TAnalysisKit.TransformTruncatedPCA(Model, HeldOut);
+```
+
+For n training rows and p features, request `1 <= k < min(n-1, p)`.
+The model owns the training means and k component rows. Treat those
+fields as read-only because record copies share storage. Transform subtracts
+the stored means and returns a new matrix with k columns. Fit also returns
+training scores, singular values, sample variances, fractions of the entire
+centered energy, iteration count, maximum relative singular residual and
+relative Frobenius reconstruction error. Standardization is optional and
+must use training statistics.
+
+The optional third argument limits the total iterations to 1–32 (default
+32), including a second start when needed. Insufficient numerical rank
+raises `ETruncatedPCARankError`. Unverified convergence raises
+`ETruncatedPCAConvergenceError`. Both derive from `EAnalysisError`.
+For slowly decaying spectra or near-full ranks, consider
+`TAnalysisKit.PCA` explicitly. See the [numerical contract](../../../tasks/spec-2.20.md)
+and [measured scope](../../../benchmarks/truncated-pca-2.20.md).
+
 ### PCA
 
 ```pascal

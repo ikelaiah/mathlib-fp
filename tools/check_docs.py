@@ -44,7 +44,12 @@ NEXT_RELEASE = "2.20.0"
 PUBLISHED_STABLE = "2.19.0"
 # The current release snapshot owns every source unit present in this tree.
 UNRELEASED_SOURCE_UNITS: set[str] = set()
-UNRELEASED_INTERFACE_CHANGES: dict[str, dict[str, str]] = {}
+UNRELEASED_INTERFACE_CHANGES: dict[str, dict[str, str]] = {
+    "src/MLLib.Analysis.pas": {
+        "spec": "tasks/spec-2.20.md",
+        "sha256": "7cb08d94bdbcf94eb2a99552f4b7342f7881f64aa6b4b9f2c7ccfbc0746436e9",
+    },
+}
 API_BASELINE_RELEASE = "1.9.0"
 API_DECISION_RELEASE = "1.9.3"
 CURRENT_SNAPSHOT_PATH = layout_path(

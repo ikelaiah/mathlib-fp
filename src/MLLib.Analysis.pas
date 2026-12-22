@@ -29,6 +29,26 @@ type
     ExplainedRatio: TDoubleArray;
   end;
 
+  ETruncatedPCARankError = class(EAnalysisError);
+  ETruncatedPCAConvergenceError = class(EAnalysisError);
+
+  { Treat the fitted state as read-only. Record copies share managed storage. }
+  TTruncatedPCAModel = record
+    Mean: TDoubleArray;
+    Components: IDenseDoubleMatrix;  { one row per retained component }
+  end;
+
+  TTruncatedPCAResult = record
+    Model: TTruncatedPCAModel;
+    Scores: IDenseDoubleMatrix;
+    SingularValues: TDoubleArray;
+    ExplainedVariance: TDoubleArray;
+    ExplainedRatio: TDoubleArray;
+    Iterations: SizeInt;
+    RelativeResidual: Double;
+    RelativeReconstructionError: Double;
+  end;
+
   TKMeansPlusPlusResult = record
     Labels: TIntegerArray;
     Centroids: IDenseDoubleMatrix;
@@ -100,6 +120,13 @@ type
   public
     class function PCA(const Data: IDenseDoubleMatrix;
       const ComponentCount: SizeInt): TPCAResult; static;
+    { Require 1 <= ComponentCount < min(rows-1, columns). The shared
+      iteration limit is 1..32. No partial model is returned on failure. }
+    class function FitTruncatedPCA(const TrainingData: IDenseDoubleMatrix;
+      const ComponentCount: SizeInt; const MaximumIterations: SizeInt = 32):
+      TTruncatedPCAResult; static;
+    class function TransformTruncatedPCA(const Model: TTruncatedPCAModel;
+      const Data: IDenseDoubleMatrix): IDenseDoubleMatrix; static;
     class function KMeansPlusPlus(const Data: IDenseDoubleMatrix;
       const ClusterCount: SizeInt; const Seed: QWord = 42;
       const MaximumIterations: SizeInt = 300;
@@ -183,6 +210,9 @@ type
   end;
 
 implementation
+
+uses
+  AlgebraLib.DenseKernels;
 
 procedure AddSquaredDifference(var Accumulator: Double;
   const LeftValue, RightValue: Double; const Operation: string);
@@ -320,6 +350,302 @@ begin
           Result.Components[ComponentIndex, ColumnIndex];
       Result.Scores[RowIndex, ComponentIndex] := ScoreValue;
     end;
+  end;
+end;
+
+const
+  PCAMachineEpsilon = 2.2204460492503131e-16;
+  PCAResidualLimit = 1e-9;
+
+procedure CheckPCAValue(const X: Double); inline;
+begin
+  if IsNan(X) or IsInfinite(X) then
+    raise EAnalysisError.Create('Truncated PCA: value outside the finite Double range.');
+end;
+
+procedure PCAAccumulate(const Term: Double; var Sum, Correction: Double); inline;
+var
+  Adjusted, Updated: Double;
+begin
+  Adjusted := Term - Correction;
+  Updated := Sum + Adjusted;
+  Correction := (Updated - Sum) - Adjusted;
+  Sum := Updated;
+end;
+
+{ Accumulate deviations from an observed value so that exactly constant
+  columns stay zero. Only one common scale is used for the decomposition. }
+function CenterPCAData(const Data: IDenseDoubleMatrix; out Means: TDoubleArray;
+  out Scale, Energy: Double): IDenseDoubleMatrix;
+var
+  I, J: SizeInt;
+  Anchor, Sum, Correction, D: Double;
+begin
+  SetLength(Means, Data.Cols);
+  Result := TDenseDoubleMatrix.Zeros(Data.Rows, Data.Cols);
+  Scale := 0;
+  for J := 0 to Data.Cols - 1 do
+  begin
+    Anchor := Data[0,J];
+    Sum := 0;
+    Correction := 0;
+    for I := 1 to Data.Rows - 1 do
+      PCAAccumulate(Data[I,J] - Anchor, Sum, Correction);
+    Means[J] := Anchor + Sum / Data.Rows;
+    CheckPCAValue(Means[J]);
+    for I := 0 to Data.Rows - 1 do
+    begin
+      D := Data[I,J] - Means[J];
+      Result[I,J] := D;
+      Scale := Max(Scale, Abs(D));
+    end;
+  end;
+  if Scale = 0 then
+    raise ETruncatedPCARankError.Create('FitTruncatedPCA: zero centered energy.');
+  Energy := 0;
+  Correction := 0;
+  for I := 0 to Data.Rows - 1 do
+    for J := 0 to Data.Cols - 1 do
+    begin
+      D := Result[I,J] / Scale;
+      Result[I,J] := D;
+      PCAAccumulate(Sqr(D), Energy, Correction);
+    end;
+end;
+
+{ Reorthogonalize twice, compacting into the original block. Numerical
+  rank is tested separately on the projected singular values. }
+function PCABasis(const Block: IDenseDoubleMatrix; K: SizeInt): IDenseDoubleMatrix;
+var
+  I, J, C, Pass, Count: SizeInt;
+  Dot, Cutoff, Norm: Double;
+begin
+  Cutoff := 0;
+  for I := 0 to Block.Rows - 1 do
+    for J := 0 to Block.Cols - 1 do
+      Cutoff := Cutoff + Sqr(Block[I,J]);
+  Cutoff := Sqrt(Cutoff) * PCAMachineEpsilon * Max(Block.Rows, Block.Cols);
+  Count := 0;
+  for J := 0 to Block.Cols - 1 do
+  begin
+    for Pass := 1 to 2 do
+      for C := 0 to Count - 1 do
+      begin
+        Dot := 0;
+        for I := 0 to Block.Rows - 1 do
+          Dot := Dot + Block[I,C] * Block[I,J];
+        for I := 0 to Block.Rows - 1 do
+          Block[I,J] := Block[I,J] - Dot * Block[I,C];
+      end;
+    Norm := 0;
+    for I := 0 to Block.Rows - 1 do
+      Norm := Norm + Sqr(Block[I,J]);
+    Norm := Sqrt(Norm);
+    if Norm <= Cutoff then Continue;
+    for I := 0 to Block.Rows - 1 do
+      Block[I,Count] := Block[I,J] / Norm;
+    Inc(Count);
+  end;
+  if Count < K then
+    raise ETruncatedPCARankError.Create('FitTruncatedPCA: insufficient independent directions.');
+  Result := Block.View(0, 0, Block.Rows, Count);
+end;
+
+{ A transpose times a thin block without allocating the full transpose. }
+function PCATransposedProduct(const A, Block: IDenseDoubleMatrix): IDenseDoubleMatrix;
+var
+  I, J, C: SizeInt;
+  Dot, Correction: Double;
+begin
+  Result := TDenseDoubleMatrix.Zeros(A.Cols, Block.Cols);
+  for J := 0 to A.Cols - 1 do
+    for C := 0 to Block.Cols - 1 do
+    begin
+      Dot := 0;
+      Correction := 0;
+      for I := 0 to A.Rows - 1 do
+        PCAAccumulate(A[I,J] * Block[I,C], Dot, Correction);
+      Result[J,C] := Dot;
+    end;
+end;
+
+function PCASingularResidual(const Product, Basis: IDenseDoubleMatrix;
+  const S: TDoubleArray): Double;
+var
+  I, C: SizeInt;
+  Error: Double;
+begin
+  Result := 0;
+  for C := 0 to Product.Cols - 1 do
+  begin
+    Error := 0;
+    for I := 0 to Product.Rows - 1 do
+      Error := Error + Sqr(Product[I,C] - S[C] * Basis[I,C]);
+    Error := Sqrt(Error) / S[C];
+    CheckPCAValue(Error);
+    Result := Max(Result, Error);
+  end;
+end;
+
+type
+  TPCASubspace = record
+    V, Scores: IDenseDoubleMatrix;
+    SingularValues: TDoubleArray;
+    Residual: Double;
+  end;
+
+function IteratePCA(const A: IDenseDoubleMatrix; K, Width, Budget: SizeInt;
+  var Steps: SizeInt; var Generator: TLocalRandom): TPCASubspace;
+var
+  Q, P, U: IDenseDoubleMatrix;
+  Factor: IDenseDoubleSVD;
+  I, J: SizeInt;
+  RankTolerance: Double;
+begin
+  RankTolerance := Max(1e-12, PCAMachineEpsilon * Max(A.Rows, A.Cols));
+  Q := TDenseDoubleMatrix.Zeros(A.Cols, Width);
+  for J := 0 to Width - 1 do
+    for I := 0 to A.Cols - 1 do
+      Q[I,J] := Generator.NextDouble - 0.5;
+  Q := PCABasis(Q, K);
+  while Steps < Budget do
+  begin
+    Inc(Steps);
+    P := PCABasis(Multiply(A, Q), K);
+    { A' P = V S W', so U = P W and V supplies the next right block. }
+    try
+      Factor := FactorSVD(PCATransposedProduct(A, P));
+    except
+      on E: EDenseMatrixError do
+        raise ETruncatedPCAConvergenceError.Create('FitTruncatedPCA: ' + E.Message);
+    end;
+    Q := Factor.U;
+    Result.SingularValues := Factor.SingularValues;
+    if Result.SingularValues[K-1] <= RankTolerance * Result.SingularValues[0] then
+      raise ETruncatedPCARankError.Create('FitTruncatedPCA: requested rank exceeds numerical rank.');
+    Result.V := Q.View(0, 0, Q.Rows, K);
+    Result.Scores := Multiply(A, Result.V);
+    U := Multiply(P, Factor.V.View(0, 0, P.Cols, K));
+    Result.Residual := PCASingularResidual(Result.Scores, U, Result.SingularValues);
+    if Result.Residual > PCAResidualLimit then Continue;
+    Result.Residual := Max(Result.Residual,
+      PCASingularResidual(PCATransposedProduct(A, U), Result.V, Result.SingularValues));
+    if Result.Residual <= PCAResidualLimit then Exit;
+  end;
+  raise ETruncatedPCAConvergenceError.CreateFmt(
+    'FitTruncatedPCA: exhausted the shared budget of %d iterations.', [Budget]);
+end;
+
+{ Compute the small residual directly to avoid subtracting nearly equal
+  energies when the data has exactly the requested rank. }
+function PCARemainingEnergy(const A: IDenseDoubleMatrix;
+  const Fit: TPCASubspace): Double;
+var
+  I, J, C: SizeInt;
+  D, Correction: Double;
+begin
+  Result := 0;
+  Correction := 0;
+  for I := 0 to A.Rows - 1 do
+    for J := 0 to A.Cols - 1 do
+    begin
+      D := A[I,J];
+      for C := 0 to Fit.Scores.Cols - 1 do
+        D := D - Fit.Scores[I,C] * Fit.V[J,C];
+      PCAAccumulate(Sqr(D), Result, Correction);
+    end;
+end;
+
+class function TAnalysisKit.FitTruncatedPCA(const TrainingData: IDenseDoubleMatrix;
+  const ComponentCount: SizeInt; const MaximumIterations: SizeInt): TTruncatedPCAResult;
+var
+  A: IDenseDoubleMatrix;
+  Fit, Verification: TPCASubspace;
+  Generator: TLocalRandom;
+  K, Available, Width, I, C: SizeInt;
+  Scale, Energy, Remaining, StdDev: Double;
+begin
+  Result := Default(TTruncatedPCAResult);
+  ValidateData(TrainingData, 'FitTruncatedPCA', True);
+  K := ComponentCount;
+  Available := Min(TrainingData.Rows - 1, TrainingData.Cols);
+  if (K < 1) or (K >= Available) then
+    raise EAnalysisError.Create('FitTruncatedPCA: require 1 <= k < min(rows-1, columns).');
+  if (MaximumIterations < 1) or (MaximumIterations > 32) then
+    raise EAnalysisError.Create('FitTruncatedPCA: MaximumIterations must be in [1,32].');
+  try
+    A := CenterPCAData(TrainingData, Result.Model.Mean, Scale, Energy);
+    Generator := TLocalRandom.Seeded(220);
+    Width := K + Min(4, Available - K);
+    Fit := IteratePCA(A, K, Width, MaximumIterations, Result.Iterations, Generator);
+    Remaining := PCARemainingEnergy(A, Fit);
+    { The Frobenius norm bounds the largest omitted singular value.
+      A small triplet residual alone can also describe a lower subspace. }
+    if (Width < Available) and (Remaining >= Sqr(Fit.SingularValues[K-1])) then
+    begin
+      Verification := IteratePCA(A, K, Width, MaximumIterations,
+        Result.Iterations, Generator);
+      for C := 0 to K - 1 do
+        if Abs(Verification.SingularValues[C] - Fit.SingularValues[C]) >
+          1e-7 * Fit.SingularValues[C] then
+          raise ETruncatedPCAConvergenceError.Create(
+            'FitTruncatedPCA: independent starts disagree on the leading spectrum.');
+    end;
+
+    Result.RelativeResidual := Fit.Residual;
+    Result.RelativeReconstructionError := Sqrt(Remaining / Energy);
+    Result.Model.Components := Transpose(Fit.V);
+    Result.Scores := Fit.Scores;
+    SetLength(Result.SingularValues, K);
+    SetLength(Result.ExplainedVariance, K);
+    SetLength(Result.ExplainedRatio, K);
+    for C := 0 to K - 1 do
+    begin
+      Result.SingularValues[C] := Scale * Fit.SingularValues[C];
+      CheckPCAValue(Result.SingularValues[C]);
+      StdDev := Result.SingularValues[C] / Sqrt(A.Rows - 1);
+      Result.ExplainedVariance[C] := Sqr(StdDev);
+      CheckPCAValue(Result.ExplainedVariance[C]);
+      if Result.ExplainedVariance[C] = 0 then
+        raise EAnalysisError.Create('FitTruncatedPCA: sample variance underflow.');
+      Result.ExplainedRatio[C] := Sqr(Fit.SingularValues[C]) / Energy;
+      for I := 0 to A.Rows - 1 do
+        Result.Scores[I,C] := Scale * Result.Scores[I,C];
+    end;
+  except
+    on E: EMathError do
+      raise EAnalysisError.Create('FitTruncatedPCA: ' + E.Message);
+  end;
+end;
+
+class function TAnalysisKit.TransformTruncatedPCA(const Model: TTruncatedPCAModel;
+  const Data: IDenseDoubleMatrix): IDenseDoubleMatrix;
+var
+  I, J, C: SizeInt;
+  Dot, Correction: Double;
+begin
+  ValidateData(Data, 'TransformTruncatedPCA');
+  ValidateData(Model.Components, 'TransformTruncatedPCA components');
+  if (Length(Model.Mean) <> Data.Cols) or (Model.Components.Cols <> Data.Cols) or
+     (Model.Components.Rows >= Data.Cols) then
+    raise EAnalysisError.Create('TransformTruncatedPCA: inconsistent feature or component count.');
+  for J := 0 to High(Model.Mean) do CheckPCAValue(Model.Mean[J]);
+  Result := TDenseDoubleMatrix.Zeros(Data.Rows, Model.Components.Rows);
+  try
+    for I := 0 to Data.Rows - 1 do
+      for C := 0 to Model.Components.Rows - 1 do
+      begin
+        Dot := 0;
+        Correction := 0;
+        for J := 0 to Data.Cols - 1 do
+          PCAAccumulate((Data[I,J] - Model.Mean[J]) * Model.Components[C,J],
+            Dot, Correction);
+        CheckPCAValue(Dot);
+        Result[I,C] := Dot;
+      end;
+  except
+    on E: EMathError do
+      raise EAnalysisError.Create('TransformTruncatedPCA: ' + E.Message);
   end;
 end;
 

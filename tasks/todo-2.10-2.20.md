@@ -35,7 +35,7 @@ slices before work starts. The four checkboxes are milestones, not one task.
 | 2.17.0 Exact integers and rationals | [x] | [x] | [x] | [ ] |
 | 2.18.0 Wavelets and DCT | [x] | [x] | [x] | [x] |
 | [2.19.0 Opt-in SSE2 Double multiplication](spec-2.19.md) | [x] | [x] | [x] | [x] |
-| [2.20.0 Truncated PCA](todo-2.20.md) | [x] | [ ] | [ ] | [ ] |
+| [2.20.0 Truncated PCA](todo-2.20.md) | [x] | [x] | [ ] | [ ] |
 
 ## Horizon checkpoints
 

@@ -1,6 +1,68 @@
-# 2.20.0 truncated PCA feasibility
+# 2.20.0 truncated PCA
 
-## Decision and scope
+## Phase 2 public contract
+
+The [feasibility gate](../benchmarks/truncated-pca-2.20.md) passed on
+Win64 and Linux x86-64. The following additive API in `MLLib.Analysis`
+applies to the library. The original experiment below remains reproducible.
+
+```pascal
+Fit := TAnalysisKit.FitTruncatedPCA(Training, K, 32);
+HeldScores := TAnalysisKit.TransformTruncatedPCA(Fit.Model, Held);
+```
+
+- `TTruncatedPCAModel` contains `Mean` and `Components` (k rows by p features).
+  `TTruncatedPCAResult` owns that model, n by k training `Scores`,
+  `SingularValues`, `ExplainedVariance`, `ExplainedRatio`, total `Iterations`,
+  `RelativeResidual` and `RelativeReconstructionError`. Retain just the model
+  for inference. The fit copies training state and never retains input views.
+  Pascal record copies share their managed arrays and matrix handles.
+  Treat model fields as read-only. Each transform creates independent scores.
+- Require finite nonempty Double matrices and `1 <= k < min(n-1,p)`.
+  Transform requires p features and a finite, dimensionally consistent model.
+  Center with training means only. Scale the entire centered matrix by its
+  largest absolute entry during iteration and restore output units.
+  Reject zero energy and unrepresentable variance. No feature standardization.
+- Numerical rank requires the kth projected singular value to be strictly
+  greater than `max(1e-12, max(n,p) * 2^-52) * s1`. Two-pass orthogonalization
+  drops dependent columns at machine precision relative to block size and norm.
+  Insufficient directions raise `ETruncatedPCARankError`.
+- `MaximumIterations` defaults to 32 and accepts 1 through 32, shared by
+  all starts. The block width and seed match the experiment. Each step
+  uses one thin Jacobi factorization (at most 100 sweeps). Require both
+  relative singular-equation residuals at most 1e-9 for every retained triplet.
+  The diagnostic reports their maximum. Reconstruction uses the relative
+  Frobenius error of the training projection.
+- When the block is narrower than the centered dimension and discarded
+  energy could hide another direction as large as the kth, repeat from
+  a fresh local random block. Require agreement of retained singular values
+  within 1e-7 relative error. This mitigates missed directions without
+  guaranteeing discovery for every starting space. Rotations within tied
+  spaces remain valid. Exhaustion, projected SVD failure or disagreement
+  raises `ETruncatedPCAConvergenceError` and returns no fit.
+- Both specific errors derive from `EAnalysisError`, which also covers
+  invalid arguments and numerical range failures. Existing PCA calls are
+  unchanged. No automatic fallback. Use full PCA explicitly for difficult
+  spectra or a full-rank request.
+
+### Phase 2 verification
+
+The [fixture generator](../tools/generate_truncated_pca_reference.py)
+uses nonconstant columns of an order-16 Hadamard matrix and an order-8
+Hadamard feature basis. The exact column norms and rational weights give
+the singular values analytically. The [FPCUnit suite](../tests/TestTruncatedPCA.pas)
+checks projection up to component sign, repeated spaces, scale limits,
+rank loss, ownership and a deliberately missed leading direction.
+The `--library` switch selects the public API for independent SVD validation.
+Without it, the original prototype remains the candidate under test.
+
+```text
+python tools/generate_truncated_pca_reference.py --check
+python benchmarks/run_truncated_pca.py --checked --library
+python benchmarks/run_truncated_pca.py --library --output build-temp/pca220/library.json
+```
+
+## Phase 1 decision and scope
 
 A caller wants four to eight leading components for dense Double training
 rows and reusable projections of new observations. Today
@@ -126,6 +188,5 @@ python benchmarks/run_truncated_pca.py --checked --replay-inputs build-temp/pca2
 python benchmarks/run_truncated_pca.py --output build-temp/pca220/replay.json --replay-inputs build-temp/pca220/linux/truncated-pca-linux-2.20.json
 ```
 
-Any later production path needs separate offline fixtures, FPCUnit failure
-and compatibility tests, numerical rank policy, documented supported
-shapes and limits, and Windows and Linux evidence.
+Before release, validate the integrated performance on Windows and Linux,
+exercise mutations and publish the supported shapes and limits.

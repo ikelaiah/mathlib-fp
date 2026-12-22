@@ -8,6 +8,10 @@ on:
       - 'benchmarks/TruncatedPCA*'
       - 'benchmarks/run_truncated_pca.py'
       - 'benchmarks/truncated-pca-*.json'
+      - 'src/MLLib.Analysis.pas'
+      - 'tests/TestTruncatedPCA.pas'
+      - 'tests/TruncatedPCAFixtures.inc'
+      - 'tools/generate_truncated_pca_reference.py'
 
 permissions:
   contents: read
@@ -32,6 +36,10 @@ jobs:
           lscpu
       - name: Check accuracy, failure modes, replay and heap traces
         run: python3 benchmarks/run_truncated_pca.py --checked
+      - name: Verify analytic fixture and public PCA API against independent SVD
+        run: |
+          python3 tools/generate_truncated_pca_reference.py --check
+          python3 benchmarks/run_truncated_pca.py --checked --library
       - name: Measure optimized fits and apply activation criteria
         id: measure
         run: python3 benchmarks/run_truncated_pca.py --output build-temp/pca220/truncated-pca-linux-2.20.json
