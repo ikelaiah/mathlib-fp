@@ -1,8 +1,9 @@
 # Representative benchmarks
 
 The [2.20 truncated PCA experiment](truncated-pca-2.20.md) compares
-bounded block iteration with full dense PCA on Win64. It includes
-independent SVD checks and two small-feature controls.
+bounded block iteration with full dense PCA on Linux x86-64 and Win64.
+It includes identical-input replay, independent SVD checks and two
+small-feature controls.
 
 The [2.19 SIMD feasibility study](simd-2.19.md) compares compensated
 Double multiplication with matched scalar and SSE2 benchmark kernels.

@@ -114,6 +114,18 @@ python benchmarks/run_truncated_pca.py --output build-temp/pca220/results.json
 git diff --exit-code 59ac738 -- src packages tests VERSION
 ```
 
+For identical-input replay, download the `truncated-pca-linux` artifact
+from a successful [feasibility run](https://github.com/ikelaiah/mathlib-fp/actions/runs/51175237464)
+and extract it into `build-temp/pca220/linux/`. Keep the report beside
+its `optimized/` subdirectory. The driver verifies each binary input
+against the report before fitting and recomputes the reference locally.
+When the artifact expires, a fresh workflow run generates a new set.
+
+```text
+python benchmarks/run_truncated_pca.py --checked --replay-inputs build-temp/pca220/linux/truncated-pca-linux-2.20.json
+python benchmarks/run_truncated_pca.py --output build-temp/pca220/replay.json --replay-inputs build-temp/pca220/linux/truncated-pca-linux-2.20.json
+```
+
 Any later production path needs separate offline fixtures, FPCUnit failure
 and compatibility tests, numerical rank policy, documented supported
 shapes and limits, and Windows and Linux evidence.

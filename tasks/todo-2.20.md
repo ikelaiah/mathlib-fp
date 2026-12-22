@@ -7,7 +7,8 @@
 - [x] Validate residuals, spaces, variance, reconstruction, failure paths and replay in a checked build.
 - [x] Compare optimized end-to-end fits on all three primary shapes and retain [raw results](../benchmarks/truncated-pca-win64-2.20.json).
 - [x] Record the [Win64 feasibility decision and limits](../benchmarks/truncated-pca-2.20.md). Production code is unchanged.
-- [ ] Run the checked and optimized Linux jobs, retain the report and compare both platforms with the frozen gates.
+- [x] Run [checked and optimized Linux jobs](https://github.com/ikelaiah/mathlib-fp/actions/runs/51175237464) and retain the [Linux report](../benchmarks/truncated-pca-linux-2.20.json).
+- [x] [Replay the Linux inputs on Win64](../benchmarks/truncated-pca-win64-replay-2.20.json) and compare both platforms against the [activation criteria](../benchmarks/truncated-pca-2.20.md#cross-platform-activation-decision). Both passed all numerical gates and 3/3 primary shapes.
 
 ## After feasibility review
 
