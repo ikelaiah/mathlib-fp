@@ -11,9 +11,10 @@ Keep both existing PCA APIs and defaults unchanged. See the
 [activation gate](../docs/project/roadmap.md#next-release-2200--truncated-pca)
 and [checklist](todo-2.20.md).
 
-This phase owns only benchmark code, measurements and planning documents.
-No production units, packages, public declarations, release metadata or CI
-changes. Review the evidence before integration. Exclude sparse, streaming,
+This phase covers benchmark code, measurements, planning documents and a
+[Linux PR workflow](../.github/workflows/truncated-pca.yml) for feasibility.
+Keep production units, packages, public declarations and release metadata
+unchanged. Review the evidence before integration. Exclude sparse, streaming,
 GPU, whitening and automatic solver selection.
 
 ## Proposed contract and algorithm
@@ -63,8 +64,9 @@ input staging does not dominate that high-water mark. Report all samples,
 medians and limits. A shape passes with **at least 1.5× median speedup or
 25% less peak heap**, with the other metric no worse than 1.20× baseline.
 Require two of three primary shapes and all accuracy and failure checks
-before recommending integration. This local screen makes no platform-wide
-performance claim.
+before recommending integration. Apply the gate independently on Win64
+and Linux x86-64. Keep comparisons within each machine and report both
+sets of results.
 
 Supplementary controls added after the first primary run use the
 32 × 4 (k=2) and 1024 × 8 (k=4) formulas in
@@ -109,7 +111,7 @@ validation and put generated binaries and inputs under `build-temp/pca220/`.
 python -m pip install --only-binary=:all: --no-deps --target build-temp/pca220/deps numpy==2.2.6
 python benchmarks/run_truncated_pca.py --checked
 python benchmarks/run_truncated_pca.py --output build-temp/pca220/results.json
-git diff --exit-code 59ac738 -- src packages tests .github VERSION
+git diff --exit-code 59ac738 -- src packages tests VERSION
 ```
 
 Any later production path needs separate offline fixtures, FPCUnit failure

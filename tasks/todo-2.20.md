@@ -7,6 +7,7 @@
 - [x] Validate residuals, spaces, variance, reconstruction, failure paths and replay in a checked build.
 - [x] Compare optimized end-to-end fits on all three primary shapes and retain [raw results](../benchmarks/truncated-pca-win64-2.20.json).
 - [x] Record the [Win64 feasibility decision and limits](../benchmarks/truncated-pca-2.20.md). Production code is unchanged.
+- [ ] Run the checked and optimized Linux jobs, retain the report and compare both platforms with the frozen gates.
 
 ## After feasibility review
 

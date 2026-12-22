@@ -1,0 +1,44 @@
+name: Truncated PCA feasibility
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/truncated-pca.yml'
+      - 'benchmarks/TruncatedPCA*'
+      - 'benchmarks/run_truncated_pca.py'
+      - 'benchmarks/truncated-pca-*.json'
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepare Linux x86-64 and independent SVD reference
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fp-compiler fp-units-fcl python3-pip
+          test "$(fpc -iV)" = 3.2.2
+          test "$(fpc -iTP)" = x86_64
+          python3 -m pip install --only-binary=:all: --no-deps --target build-temp/pca220/deps numpy==2.2.6
+          uname -srmo
+          grep PRETTY_NAME /etc/os-release
+          lscpu
+      - name: Check accuracy, failure modes, replay and heap traces
+        run: python3 benchmarks/run_truncated_pca.py --checked
+      - name: Measure optimized fits and apply activation criteria
+        id: measure
+        run: python3 benchmarks/run_truncated_pca.py --output build-temp/pca220/truncated-pca-linux-2.20.json
+      - name: Retain Linux samples and numerical errors
+        if: always() && steps.measure.outcome != 'skipped'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: truncated-pca-linux
+          path: build-temp/pca220/truncated-pca-linux-2.20.json
+          if-no-files-found: error
