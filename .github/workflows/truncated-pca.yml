@@ -35,10 +35,12 @@ jobs:
       - name: Measure optimized fits and apply activation criteria
         id: measure
         run: python3 benchmarks/run_truncated_pca.py --output build-temp/pca220/truncated-pca-linux-2.20.json
-      - name: Retain Linux samples and numerical errors
+      - name: Retain Linux measurements and exact replay inputs
         if: always() && steps.measure.outcome != 'skipped'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: truncated-pca-linux
-          path: build-temp/pca220/truncated-pca-linux-2.20.json
+          path: |
+            build-temp/pca220/truncated-pca-linux-2.20.json
+            build-temp/pca220/optimized/*.bin
           if-no-files-found: error

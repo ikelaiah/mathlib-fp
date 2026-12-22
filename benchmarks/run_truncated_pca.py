@@ -203,11 +203,22 @@ def run(exe, path, method, n, p, k, budget):
     return sample, diagnostics, model
 
 
-def experiment(exe, case, index, checked):
+def experiment(exe, case, index, checked, replay=None):
     name, n, p, k = case
-    x, held = fixture(index, *case)
     path = exe.parent / (name + ".bin")
-    np.vstack([x, held]).astype("<f8").tofile(path)
+    if replay is None:
+        x, held = fixture(index, *case)
+        np.vstack([x, held]).astype("<f8").tofile(path)
+    else:
+        # QR and transcendental functions can round differently across hosts.
+        # Read data only. Recompute the reference SVD on the replaying host.
+        folder, hashes = replay
+        data = (folder / path.name).read_bytes()
+        require(len(data) == (n + 3) * p * 8, f"{name}: unexpected input size")
+        require(hashlib.sha256(data).hexdigest() == hashes[name], f"{name}: input mismatch")
+        values = np.frombuffer(data, dtype="<f8").reshape(n + 3, p)
+        x, held = values[:n], values[n:]
+        path.write_bytes(data)
     k = {"bad_k": 0, "high_k": min(n - 1, p)}.get(name, k)
     budget = {"bad_budget": 0, "high_budget": 33, "exhausted": 1}.get(name, 32)
     result = {
@@ -273,14 +284,27 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--checked", action="store_true")
     mode.add_argument("--output", type=Path)
+    parser.add_argument(
+        "--replay-inputs",
+        type=Path,
+        help="Path to the extracted Actions JSON with inputs in the adjacent optimized/ directory",
+    )
     args = parser.parse_args()
     require(np.__version__ == "2.2.6", "install the pinned reference version")
     exe = build(args.checked)
     cases = PRIMARY + [(name, 48, 24, 4) for name in SPECIAL] + CONTROLS
+    replay = None
+    if args.replay_inputs:
+        report = json.loads(args.replay_inputs.read_text(encoding="utf8"))
+        require([r["name"] for r in report["cases"]] == [c[0] for c in cases], "wrong cases")
+        replay = (
+            args.replay_inputs.parent / "optimized",
+            {r["name"]: r["sha256"] for r in report["cases"]},
+        )
     results = []
     for index, case in enumerate(cases):
         print(case[0], end=" ", flush=True)
-        row = experiment(exe, case, index, args.checked)
+        row = experiment(exe, case, index, args.checked, replay)
         results.append(row)
         print(
             row.get("status", "PASS"),
