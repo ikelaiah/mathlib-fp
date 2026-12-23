@@ -54,4 +54,5 @@ jobs:
           path: |
             build-temp/pca220/truncated-pca-integrated-linux-2.20.json
             build-temp/pca220/optimized/*.bin
+            build-temp/pca220/optimized/*.library.fit
           if-no-files-found: error

@@ -166,7 +166,7 @@ def build(checked):
 
 
 def run(exe, path, method, n, p, k, budget):
-    dest = path.with_suffix(".fit")
+    dest = path.with_suffix(f".{method}.fit")
     dest.unlink(missing_ok=True)
     proc = subprocess.run(
         [exe, method, path, dest, str(n), str(p), str(k), str(budget)],
@@ -259,7 +259,7 @@ def experiment(exe, case, index, checked, replay=None, library=False):
                     and abs(diag[1] - residual) <= 1e-10,
                     "invalid diagnostics",
                 )
-            digest = hashlib.sha256(path.with_suffix(".fit").read_bytes()).hexdigest()
+            digest = hashlib.sha256(path.with_suffix(f".{method_arg}.fit").read_bytes()).hexdigest()
             if repeat == 0:
                 result[method] = {
                     "errors": errors,
