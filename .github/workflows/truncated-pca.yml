@@ -1,4 +1,4 @@
-name: Truncated PCA feasibility
+name: Truncated PCA qualification
 
 on:
   pull_request:
@@ -12,6 +12,7 @@ on:
       - 'tests/TestTruncatedPCA.pas'
       - 'tests/TruncatedPCAFixtures.inc'
       - 'tools/generate_truncated_pca_reference.py'
+      - 'tools/check_truncated_pca_mutations.py'
 
 permissions:
   contents: read
@@ -40,15 +41,17 @@ jobs:
         run: |
           python3 tools/generate_truncated_pca_reference.py --check
           python3 benchmarks/run_truncated_pca.py --checked --library
-      - name: Measure optimized fits and apply activation criteria
+      - name: Detect isolated numerical, convergence and validation faults
+        run: python3 tools/check_truncated_pca_mutations.py
+      - name: Measure optimized public fits and apply activation criteria
         id: measure
-        run: python3 benchmarks/run_truncated_pca.py --output build-temp/pca220/truncated-pca-linux-2.20.json
+        run: python3 benchmarks/run_truncated_pca.py --library --output build-temp/pca220/truncated-pca-integrated-linux-2.20.json
       - name: Retain Linux measurements and exact replay inputs
         if: always() && steps.measure.outcome != 'skipped'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: truncated-pca-linux
           path: |
-            build-temp/pca220/truncated-pca-linux-2.20.json
+            build-temp/pca220/truncated-pca-integrated-linux-2.20.json
             build-temp/pca220/optimized/*.bin
           if-no-files-found: error
