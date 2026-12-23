@@ -563,7 +563,7 @@ var
   Fit, Verification: TPCASubspace;
   Generator: TLocalRandom;
   K, Available, Width, I, C: SizeInt;
-  Scale, Energy, Remaining, StdDev: Double;
+  Scale, Energy, Remaining, RootDegreesOfFreedom, StdDev: Double;
 begin
   Result := Default(TTruncatedPCAResult);
   ValidateData(TrainingData, 'FitTruncatedPCA', True);
@@ -599,11 +599,14 @@ begin
     SetLength(Result.SingularValues, K);
     SetLength(Result.ExplainedVariance, K);
     SetLength(Result.ExplainedRatio, K);
+    { Divide before squaring to avoid overflow. Keep the divisor binary64
+      even on targets where Sqrt of an integer uses Extended precision. }
+    RootDegreesOfFreedom := Sqrt(Double(A.Rows - 1));
     for C := 0 to K - 1 do
     begin
       Result.SingularValues[C] := Scale * Fit.SingularValues[C];
       CheckPCAValue(Result.SingularValues[C]);
-      StdDev := Result.SingularValues[C] / Sqrt(A.Rows - 1);
+      StdDev := Result.SingularValues[C] / RootDegreesOfFreedom;
       Result.ExplainedVariance[C] := Sqr(StdDev);
       CheckPCAValue(Result.ExplainedVariance[C]);
       if Result.ExplainedVariance[C] = 0 then

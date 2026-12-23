@@ -350,6 +350,18 @@
         "HeaviSine | 0.048720 | 0.006784 | 0.001905 | 0.004492 | 0.029829"
       ],
       "final_line": "wavelet and DCT compression: success"
+    },
+    {
+      "path": "examples/56_truncated_pca.pas",
+      "contains": [
+        "Training rows: 96, sensors: 12",
+        "Training variance retained: 99.705%",
+        "Relative training reconstruction error: 0.054337",
+        "Held-out rows: 32, scores per row: 2",
+        "Held-out RMSE, training means only: 3.1056 C",
+        "Held-out RMSE, two components: 0.1291 C"
+      ],
+      "final_line": "truncated PCA: success"
     }
   ]
 }

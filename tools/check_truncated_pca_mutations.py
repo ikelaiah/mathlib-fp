@@ -27,8 +27,8 @@ CASES = (
     ),
     (
         "variance",
-        "StdDev := Result.SingularValues[C] / Sqrt(A.Rows - 1);",
-        "StdDev := Result.SingularValues[C] / Sqrt(A.Rows);",
+        "RootDegreesOfFreedom := Sqrt(Double(A.Rows - 1));",
+        "RootDegreesOfFreedom := Sqrt(Double(A.Rows));",
         ANALYTIC,
     ),
     (
