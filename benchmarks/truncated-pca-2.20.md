@@ -1,4 +1,84 @@
-# Truncated PCA feasibility on Linux and Win64
+# Truncated PCA on Linux and Win64
+
+## Integrated library results
+
+**The public fit passed on all three primary shapes on both systems.**
+Use `TAnalysisKit.FitTruncatedPCA` for a small leading space with a
+well-separated tail. For few features, nearly full rank or slow spectral
+decay, consider `TAnalysisKit.PCA`. Both APIs remain explicit.
+
+On 23 December 2026 (Sydney), [PR #91](https://github.com/ikelaiah/mathlib-fp/pull/91)
+tested [feb2966](https://github.com/ikelaiah/mathlib-fp/commit/feb296620371576efd7c45b7950ba0391bfaf6a7).
+The [Linux job](https://github.com/ikelaiah/mathlib-fp/actions/runs/51220506907/job/158209086509)
+ran on an Intel Xeon 6975P-C with Ubuntu 24.04.5 x86-64 and Python 3.12.3.
+Win64 used an Intel Core i7-11800H with Windows 11 and Python 3.13.5.
+Both used FPC 3.2.2, `-B -O3`, default Pascal kernels and NumPy 2.2.6.
+The [Linux samples](truncated-pca-integrated-linux-2.20.json) and
+[Win64 replay](truncated-pca-integrated-win64-2.20.json) include input
+hashes, per-case numerical errors, iterations and peak heap.
+
+| Rows × features | k | Linux full / partial ms | Linux speedup | Win64 full / partial ms | Win64 speedup | Full / partial heap bytes | Heap saved |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 512 × 48 | 4 | 303.931 / 57.354 | 5.30× | 674.178 / 127.284 | 5.30× | 826,176 / 308,480 | 62.7% |
+| 256 × 80 | 8 | 549.223 / 77.772 | 7.06× | 1216.377 / 175.097 | 6.95× | 761,504 / 284,800 | 62.6% |
+| 64 × 96 | 4 | 269.798 / 17.068 | 15.81× | 605.499 / 37.057 | 16.34× | 306,944 / 107,648 | 64.9% |
+
+The [driver](run_truncated_pca.py) used `--library` and the original
+[activation criteria](../tasks/spec-2.20.md#frozen-experiment). Two passing
+shapes were required on each host. Every primary shape cleared both 1.5×
+speedup and 25% heap savings, with seven iterations per fit. The synthetic
+spectra have leading values from 16 to 8 and a geometric tail from 2 to 0.1.
+The gains apply to these workloads and builds.
+
+Timings include centering, decomposition, diagnostics and training scores.
+Input generation, file I/O, independent reference checks and held-out
+transformation run outside the timer. Each method had one warm-up and
+five fresh measured processes in alternating order. Ratios use unrounded
+medians on the same machine. Peak heap is the FPC high-water mark above
+live pre-fit allocations. All heap measurements matched across platforms.
+
+The 32 × 4 control reached 1.02× on Linux and 0.73× on Win64, using 8.3%
+more heap. The 1024 × 8 control reached 1.64× and 1.22× respectively,
+using 23.6% less heap. Both controls used a block as wide as the feature
+dimension and neither counted toward activation.
+
+### Integrated numerical and mutation checks
+
+Checked and optimized runs on each host covered 20 cases. Eleven fits
+succeeded, eight invalid or insufficient-work cases returned the expected
+errors, and a spectrum from 10 to 9 exhausted 32 iterations. The checked
+runs verified zero unfreed blocks. Both hosts evaluated independent full
+SVD references. The largest observed errors across successful public fits
+are rounded up below.
+
+| Error | Maximum across hosts | Limit |
+| --- | ---: | ---: |
+| Relative singular-equation residual, either side | 1.32e-10 | 1e-7 |
+| Component orthogonality | 2.12e-14 | 1e-10 |
+| Leading space | 1.87e-9 | 1e-5 |
+| Relative sample variance | 1.35e-14 | 1e-7 |
+| Explained fraction | 6.67e-16 | 1e-8 |
+| Reconstruction error difference | 3.34e-16 | 1e-8 |
+| Held-out projection | 5.33e-15 | 1e-10 |
+
+An [earlier comparison](https://github.com/ikelaiah/mathlib-fp/actions/runs/51220110323)
+found differences of up to two units in the last place in sample variance.
+Storing the divisor `sqrt(n-1)` explicitly as Double before division
+removed the difference. All 11 optimized public fit files, including
+diagnostics and held-out projections, matched byte for byte when replaying
+the verified Linux inputs on Win64. This observation is specific to these
+inputs and machines. Tied spaces still admit different valid bases.
+
+The [mutation runner](../tools/check_truncated_pca_mutations.py) detected
+10/10 faults on both platforms. It checks centering, numerical rank, sample
+variance, explained fraction, reconstruction, held-out centering, residual
+tolerance, the second start, disagreement and the iteration cap. A control
+must pass before each isolated change is evaluated. Detection requires a
+failure in the designated assertion test. Compilation failures and runtime
+errors fail the check. See the [reproduction commands](../tasks/spec-2.20.md#reproduction-and-layout)
+and [worked example](../examples/56_truncated_pca.pas).
+
+## Original prototype feasibility
 
 **Decision — proceed to design review for an opt-in, bounded fit.**
 All three primary shapes passed the [prespecified criteria](../tasks/spec-2.20.md)
@@ -155,7 +235,8 @@ the full method available to callers who require it. A fixed initial block
 may miss a leading direction even when the residual is small. Before
 production, review independent start checks, scaling and the experimental
 1e-12 block-relative rank cutoff. Restrict any speed claim to measured
-shapes and spectra. Integrated-library measurements remain open on both platforms.
+shapes and spectra. The [integrated results](#integrated-library-results)
+above cover the public API with the additional checks.
 
 Use the [reproduction commands](../tasks/spec-2.20.md#reproduction-and-layout)
 from the repository root. Generated files stay under `build-temp/pca220/`.

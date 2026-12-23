@@ -18,9 +18,18 @@
 - [x] Check full-PCA compatibility, bad inputs, held-out projections, replay and missed leading directions. All 1,124 tests passed on checked and optimized Win64 and optimized Win32. The Win64 heap trace had zero unfreed blocks.
 - [x] Check the public calls against NumPy full SVD in [checked and optimized runs](spec-2.20.md#phase-2-verification). All 20 cases met the expected accuracy or failure policy on Win64.
 
-## Remaining integration and release work
+## Phase 3 integration and engineering qualification
 
-- [ ] Verify mutation detection for numerical, convergence and validation faults.
-- [ ] Benchmark the integrated path on Windows and Linux and document limits.
-- [ ] Update engineering guides, example, capability inventory, API and release evidence.
+- [x] Detect [10 isolated faults](../tools/check_truncated_pca_mutations.py) on Win64 and [Linux](https://github.com/ikelaiah/mathlib-fp/actions/runs/51220506907/job/158209086509) with clean controls.
+- [x] Benchmark the [public fit](../benchmarks/truncated-pca-2.20.md#integrated-library-results) on identical inputs. Both hosts passed 3/3 primary shapes and all 20 accuracy and failure cases.
+- [x] Keep the sample variance divisor in Double precision. Verify matching output bytes for all 11 successful public fits on the tested Win64 and Linux builds.
+- [x] Add [example 56](../examples/56_truncated_pca.pas) with a held-out batch, reconstruction and a checked training-mean baseline.
+- [x] Document [work, convergence and failure handling](../docs/guides/domains/machine-learning.md#truncated-pca) and update the [capability inventory](../docs/reference/capabilities.md).
+- [x] Repeat the 1,124-test suite on checked and optimized Win64 and optimized Win32. Verify zero leaks in the checked build, 57 example builds, 38 output contracts and 27 documentation snippets.
+- [x] Preview the 2.20.0 API. All 3,385 existing declarations remain and 16 additions in `MLLib.Analysis` bring the total to 3,401 across 56 units.
+
+## Release candidate and publication
+
+- [ ] Align version metadata, finalize release documentation, API snapshots and versioned numerical and performance evidence.
+- [ ] Run full release qualification on clean Windows and Linux archives.
 - [ ] Qualify, publish and verify the tagged release.

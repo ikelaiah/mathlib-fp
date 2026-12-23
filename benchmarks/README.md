@@ -1,9 +1,9 @@
 # Representative benchmarks
 
-The [2.20 truncated PCA experiment](truncated-pca-2.20.md) compares
-bounded block iteration with full dense PCA on Linux x86-64 and Win64.
-It includes identical-input replay, independent SVD checks and two
-small-feature controls.
+The [2.20 integrated PCA measurements](truncated-pca-2.20.md#integrated-library-results)
+compare `TAnalysisKit.FitTruncatedPCA` with full dense PCA on Linux x86-64
+and Win64. Use `--library` with [the driver](run_truncated_pca.py) to
+exercise the public API. The default repeats the prototype experiment.
 
 The [2.19 SIMD feasibility study](simd-2.19.md) compares compensated
 Double multiplication with matched scalar and SSE2 benchmark kernels.

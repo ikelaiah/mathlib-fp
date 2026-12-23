@@ -171,22 +171,25 @@ validation and put generated binaries and inputs under `build-temp/pca220/`.
 
 ```text
 python -m pip install --only-binary=:all: --no-deps --target build-temp/pca220/deps numpy==2.2.6
-python benchmarks/run_truncated_pca.py --checked
-python benchmarks/run_truncated_pca.py --output build-temp/pca220/results.json
-git diff --exit-code 59ac738 -- src packages tests VERSION
+python tools/generate_truncated_pca_reference.py --check
+python tools/check_truncated_pca_mutations.py
+python benchmarks/run_truncated_pca.py --checked --library
+python benchmarks/run_truncated_pca.py --library --output build-temp/pca220/results.json
 ```
 
 For identical-input replay, download the `truncated-pca-linux` artifact
-from a successful [feasibility run](https://github.com/ikelaiah/mathlib-fp/actions/runs/51175237464)
+from the [integrated workflow](../.github/workflows/truncated-pca.yml)
 and extract it into `build-temp/pca220/linux/`. Keep the report beside
 its `optimized/` subdirectory. The driver verifies each binary input
 against the report before fitting and recomputes the reference locally.
 When the artifact expires, a fresh workflow run generates a new set.
 
 ```text
-python benchmarks/run_truncated_pca.py --checked --replay-inputs build-temp/pca220/linux/truncated-pca-linux-2.20.json
-python benchmarks/run_truncated_pca.py --output build-temp/pca220/replay.json --replay-inputs build-temp/pca220/linux/truncated-pca-linux-2.20.json
+python benchmarks/run_truncated_pca.py --checked --library --replay-inputs build-temp/pca220/linux/truncated-pca-integrated-linux-2.20.json
+python benchmarks/run_truncated_pca.py --library --output build-temp/pca220/replay.json --replay-inputs build-temp/pca220/linux/truncated-pca-integrated-linux-2.20.json
 ```
 
-Before release, validate the integrated performance on Windows and Linux,
-exercise mutations and publish the supported shapes and limits.
+The [integrated measurements](../benchmarks/truncated-pca-2.20.md#integrated-library-results)
+use the public API. To repeat Phase 1 with the same inputs, omit
+`--library`. The earlier feasibility artifact names its report
+`truncated-pca-linux-2.20.json`.
