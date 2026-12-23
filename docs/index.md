@@ -12,7 +12,7 @@ Use the [task index](guides/tasks.md), browse [domain guides](guides/domains/ind
 
 ## I need exact behaviour
 
-The 2.21.0 release candidate adds [masked Kalman filtering](guides/domains/time-series.md#missing-observations).
+Version 2.21.0 adds [masked Kalman filtering](guides/domains/time-series.md#missing-observations).
 Consult the [2.21.0 API reference](reference/api/reference-2.21.0.md),
 [capability inventory](reference/capabilities.md),
 [support matrix](project/support.md), and

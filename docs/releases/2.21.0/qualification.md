@@ -1,4 +1,6 @@
-# 2.21.0 release candidate qualification
+# 2.21.0 qualification
+
+## Release candidate
 
 [Candidate 83a576a](https://github.com/ikelaiah/mathlib-fp/commit/83a576a55481d7a49f641078a7dcb3b214b6e3e0)
 passed [Windows and Linux CI](https://github.com/ikelaiah/mathlib-fp/actions/runs/51422778600),

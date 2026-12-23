@@ -32,7 +32,9 @@
 - [x] Verify both hosted evidence digests, both enclosed offline ZIP checksums and all 34 locally rebuilt documentation versions.
 - [x] Verify Win32 fallback, both Lazarus package builds and the sensor workflow in a fresh profile. Confirm all 3,401 prior declarations and 131 compatibility declarations are intact.
 - [x] Repeat all 179 checks on [local Win64](../docs/releases/2.21.0/qualification-win64.json) and [review FFT timing advisories](../docs/releases/2.21.0/qualification.md#local-win64-timing-review) against 2.20.0. The benchmark binaries matched byte for byte.
-- [ ] Promote, merge, verify main CI, publish and verify downloads.
+- [x] Promote 2.21.0, align download links and security support, and move the [roadmap](../docs/project/roadmap.md#next-release-2220--scope-under-review) to 2.22.0.
+- [ ] Merge PR #92, verify CI on main and publish the tag from that exact commit.
+- [ ] Verify both source archives, offline documentation, checksums, tagged qualification and the live site.
 
 ## Phase 1 results
 

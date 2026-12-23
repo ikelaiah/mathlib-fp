@@ -70,7 +70,7 @@ rows and reusable projections of new observations. Today
 columns and only then selects components. Measure the cost of that call
 including scores against a bounded partial fit returning the same fields.
 Keep both existing PCA APIs and defaults unchanged. See the
-[activation gate](../docs/project/roadmap.md#previous-published-stable-release-2200--truncated-pca)
+[activation gate](../docs/project/roadmap.md#previous-release-2200--truncated-pca)
 and [checklist](todo-2.20.md).
 
 This phase covers benchmark code, measurements, planning documents and a

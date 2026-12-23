@@ -1274,7 +1274,7 @@ See the [release notes](../releases/2.19.0/release-notes.md) and
 [qualification record](../releases/2.19.0/qualification.md).
 AVX2, FMA, ARM assembly, auto-tuning and external BLAS remain outside scope.
 
-## Previous published stable release: 2.20.0 — Truncated PCA
+## Previous release: 2.20.0 — Truncated PCA
 
 [Version 2.20.0](../releases/2.20.0/release-notes.md) adds an opt-in fit
 and transform for dense Double matrices. [Example 56](../../examples/56_truncated_pca.pas)
@@ -1290,9 +1290,9 @@ cover repeated directions, rank loss and exhaustion. See the
 Sparse/matrix-free inputs, incremental PCA, GPU paths, and automatic solver
 dispatch remain deferred.
 
-## Release candidate target: 2.21.0 — Masked Kalman filtering
+## Previous release: 2.21.0 — Masked Kalman filtering
 
-The [2.21.0 candidate](../releases/2.21.0/release-notes.md) extends the dense
+[Version 2.21.0](../releases/2.21.0/release-notes.md) extends the dense
 multivariate filter. The [implementation checklist](../../tasks/todo-2.21.md)
 links the [API contract](../../tasks/spec-2.21.md#public-api), [measurements](../../benchmarks/masked-kalman-2.21.md) and [qualification](../releases/2.21.0/qualification.md).
 
@@ -1302,14 +1302,16 @@ links the [API contract](../../tasks/spec-2.21.md#public-api), [measurements](..
 and their joint measurement covariance. With no readings it leaves the state
 unchanged. `ProcessMasked` predicts before every row, including outages.
 
-- Gate: masked updates agree with an independently constructed reduced system,
-  including correlated measurement noise and changing masks.
-- Gate: all-missing steps, observed nonfinite values, mask dimensions, covariance
-  failures, innovations, and observed-dimension likelihood terms are specified.
-- Gate: a sensor-dropout workflow recovers when observations resume and matches
-  existing results when all channels are present.
+[Example 57](../../examples/57_sensor_dropout.pas) follows two missing
+rows through recovery. The public tests cover all eight masks for three
+channels, exact complete-data parity and rollback on a failed batch.
+Imputation, nonlinear filters, controls and parameter fitting remain open.
 
-This does not add imputation, nonlinear filters, controls, or parameter fitting.
+## Next release: 2.22.0 — Scope under review
+
+Review the [deferred workflows](#deferred-workflow-scopes) against
+application needs and the [2.21.0 qualification results](../releases/2.21.0/qualification.md).
+No feature has been selected for 2.22.0.
 
 ## Deferred workflow scopes
 

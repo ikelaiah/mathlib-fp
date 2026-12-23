@@ -1,9 +1,10 @@
-# mathlib-fp 2.21.0 release candidate
+# mathlib-fp 2.21.0
+
+Released 24 December 2026.
 
 A missing velocity reading no longer forces a tracker to discard the
 position readings in the same row. The dense multivariate Kalman filter
 accepts a Boolean mask for each observation. The two new calls are opt-in.
-The published stable release remains [2.20.0](../2.20.0/release-notes.md).
 
 ## Choosing a call
 
@@ -24,7 +25,7 @@ shows how position uncertainty changes when sensors recover.
 ## Compatibility and limits
 
 The [API reference](../../reference/api/reference-2.21.0.md) retains all
-3,401 published declarations and adds 11 in `TimeSeriesLib.StateSpace`.
+3,401 declarations from [2.20.0](../2.20.0/release-notes.md) and adds 11 in `TimeSeriesLib.StateSpace`.
 No new dependency, compiler option or migration is required. The shared
 multivariate correction now rejects nonfinite innovations, posterior values
 and row likelihoods with `EStateSpaceError`. The scalar API is unchanged.

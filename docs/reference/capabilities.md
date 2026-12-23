@@ -46,7 +46,7 @@ Target qualifications and platform-specific limitations are defined by the
 | Typed data analysis | Stable | Double real dense | PCA, seeded clustering/splits/forests, fitted standardization, binary LDA, and exact low-dimensional KD tree |
 | [Truncated PCA](../guides/domains/machine-learning.md#truncated-pca) | Stable | Double real dense | Opt-in leading components, training means and held-out transform. Insufficient rank or convergence failure raises an error. |
 | Linear-Gaussian state space | Stable | Double real | Scalar and dense multivariate Kalman filtering and forecasting with complete readings |
-| [Masked Kalman filtering](../guides/domains/time-series.md#missing-observations) | Stable in candidate (2.21.0) | Double real | Explicit masks for dense multivariate observations. No imputation, controls or smoothing. |
+| [Masked Kalman filtering](../guides/domains/time-series.md#missing-observations) | Stable (2.21.0) | Double real | Explicit masks for dense multivariate observations. No imputation, controls or smoothing. |
 | Numerical interchange and inspection | Stable | Single/double real/complex and random state | Coordinate double/complex Matrix Market and four-scalar sparse binary; independent nonzero/per-axis dimension caps |
 | Selected model persistence | Stable | Double real | Versioned spline/FIR/standardizer/scalar-Kalman adapters; not arbitrary model graphs |
 | Bounded mathematical expressions | Stable | Double scalar/vector/dense matrix | Explicit resource limits and immutable bindings; no assignment, loops, I/O, process, network, or callbacks |
