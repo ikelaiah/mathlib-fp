@@ -33,8 +33,8 @@
 - [x] Verify Win32 fallback, both Lazarus package builds and the sensor workflow in a fresh profile. Confirm all 3,401 prior declarations and 131 compatibility declarations are intact.
 - [x] Repeat all 179 checks on [local Win64](../docs/releases/2.21.0/qualification-win64.json) and [review FFT timing advisories](../docs/releases/2.21.0/qualification.md#local-win64-timing-review) against 2.20.0. The benchmark binaries matched byte for byte.
 - [x] Promote 2.21.0, align download links and security support, and move the [roadmap](../docs/project/roadmap.md#next-release-2220--scope-under-review) to 2.22.0.
-- [ ] Merge PR #92, verify CI on main and publish the tag from that exact commit.
-- [ ] Verify both source archives, offline documentation, checksums, tagged qualification and the live site.
+- [x] Merge [PR #92](https://github.com/ikelaiah/mathlib-fp/pull/92), verify [CI on main](https://github.com/ikelaiah/mathlib-fp/actions/runs/51434738346) and publish [v2.21.0](https://github.com/ikelaiah/mathlib-fp/releases/tag/v2.21.0) from `ba8e04c`.
+- [x] Verify [both source archives, offline documentation and checksums](../docs/releases/2.21.0/qualification.md#published-release), all [357 tagged checks](https://github.com/ikelaiah/mathlib-fp/actions/runs/51436797162) and the [live site](https://ikelaiah.github.io/mathlib-fp/2.21.0/).
 
 ## Phase 1 results
 

@@ -1,5 +1,54 @@
 # 2.21.0 qualification
 
+## Published release
+
+[PR #92](https://github.com/ikelaiah/mathlib-fp/pull/92) merged as
+[ba8e04c](https://github.com/ikelaiah/mathlib-fp/commit/ba8e04c459c99631761b1c3ef8144c8d0268c35a).
+[Windows and Linux CI on main](https://github.com/ikelaiah/mathlib-fp/actions/runs/51434738346)
+passed before we tagged that commit and published
+[v2.21.0](https://github.com/ikelaiah/mathlib-fp/releases/tag/v2.21.0)
+on 24 December 2026 (Sydney).
+
+[Tag qualification](https://github.com/ikelaiah/mathlib-fp/actions/runs/51436797162)
+passed all [178 Linux checks](https://github.com/ikelaiah/mathlib-fp/actions/runs/51436797162/job/158943759605)
+and [179 Windows checks](https://github.com/ikelaiah/mathlib-fp/actions/runs/51436797162/job/158943759959).
+Each runner built its own source archive from the tag. Both evidence bundles
+matched GitHub's SHA-256 digests and both enclosed offline ZIPs passed
+checksum and integrity checks. On each platform, all 1,133 tests passed in
+normal, optimized, checked-heap and SSE2 builds. Heap tracing found no
+unfreed blocks. The masked Kalman fixtures matched independent joint
+conditioning and the mutation tests detected all 13 faults.
+
+Windows reported one FFT timing advisory. Across five warm iterations,
+`GetTickCount64` recorded 0 ms for the copy and in-place baseline and
+16 ms for the allocating transform. The zero baseline prevents a ratio
+estimate. Both checksums matched and neither path retained heap memory.
+Linux had no timing advisories. The benchmark and library sources were
+unchanged from the [candidate timing review](#local-win64-timing-review).
+
+All three published archives matched their SHA-256 files. All six downloads,
+including the checksum files, matched GitHub's recorded digests.
+
+| Published download | Verified SHA-256 |
+| --- | --- |
+| mathlib-fp-2.21.0.tar.gz | `0a3413516494f5d08c00b88b25c953c1b64e53f9d0fdf93dd6442895730e9bc5` |
+| mathlib-fp-2.21.0.zip | `eb11c85a98fb7ac4adc2cec7cb2ec0c7b763be8a7b1aa1915c8bc00717b2e5e2` |
+| mathlib-fp-docs-2.21.0.zip | `74dd0cdb30330055194184ed8d6cef55478ec75140c3f00d238e9e641960be73` |
+
+Both source downloads and GitHub's automatic ZIP matched all 806 tagged
+files after line-ending normalization. The sensor-dropout example passed
+from both source downloads. From the automatic ZIP, the README matrix
+example passed on Win64 and the sensor example passed with opt-in SSE2
+and as a package consumer in a fresh Lazarus profile.
+
+The [documentation workflow](https://github.com/ikelaiah/mathlib-fp/actions/runs/51436797181)
+checked 6,019 HTML pages across 34 versions and deployed the
+[2.21.0 site](https://ikelaiah.github.io/mathlib-fp/2.21.0/).
+We verified the live release manifest, time-series guide and masked API.
+The published offline ZIP passed its integrity test and contained all 34
+landing pages and source references. The sensor example and
+`TimeSeriesLib.StateSpace.pas` matched the tagged files.
+
 ## Release candidate
 
 [Candidate 83a576a](https://github.com/ikelaiah/mathlib-fp/commit/83a576a55481d7a49f641078a7dcb3b214b6e3e0)
@@ -86,7 +135,7 @@ peak bytes to keep independent snapshots.
 The [local results](performance-results-win64.json) passed all mandatory
 checks. The allocating 65,536-point FFT measured 11.949 ms against the
 historical 2.4.0 value of 7.153 ms. The 1.67 ratio exceeds the advisory
-threshold of 1.5. Neither hosted run reported a timing flag.
+threshold of 1.5. Neither hosted candidate run reported a timing flag.
 
 We repeated the benchmark in [three pairs](performance-pairs-win64.json)
 with FPC 3.2.2 and `-B -O3 -FcUTF8`, reversing order for the second pair.
