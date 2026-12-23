@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "release": "2.20.0",
+  "release": "2.21.0",
   "support_matrix": "docs/project/support.md",
   "portability_evidence": "docs/releases/1.9.6/portability-evidence.json",
   "migration_rehearsal": "docs/releases/1.9.7/migration-rehearsal.json",
@@ -838,8 +838,43 @@
       "tests": "tests/TestAppliedNumerics.pas",
       "limitations": [
         "time-invariant linear-Gaussian models only",
-        "no missing-value, control, smoothing, or parameter-estimation support",
+        "ordinary updates require complete observations",
+        "no controls, smoothing or parameter estimation",
         "caller synchronizes shared mutable records"
+      ]
+    },
+    {
+      "family": "masked_kalman_filtering",
+      "unit": "TimeSeriesLib.StateSpace",
+      "entry_points": [
+        "TMultivariateKalmanFilter",
+        "UpdateMasked",
+        "ProcessMasked",
+        "TKalmanObservationMask",
+        "TKalmanObservationMasks",
+        "TMaskedKalmanStep",
+        "TMaskedKalmanSteps",
+        "TMaskedKalmanSeriesResult"
+      ],
+      "maturity": "stable",
+      "scalars": [
+        "double"
+      ],
+      "shapes": [
+        "full_width_measurement_and_boolean_mask",
+        "dense_rows_with_one_mask_per_row",
+        "variable_width_innovation_snapshots"
+      ],
+      "complexity": "For n states, m channels and d observed, O(m + (n+d)^3) per prediction and correction. O(n^2 + d^2) working storage beyond configuration and inputs, plus O(n^2 + d^2) per retained row.",
+      "accuracy": "21 independent joint Gaussian reference steps with absolute error <= 1e-11 * max(1, abs(reference)). Exact complete-data parity on the tested builds.",
+      "docs": "docs/guides/domains/time-series.md",
+      "example": "examples/57_sensor_dropout.pas",
+      "benchmark": "benchmarks/run_masked_kalman.py",
+      "tests": "tests/TestMaskedKalman.pas",
+      "limitations": [
+        "Explicit masks only. Selected values must be finite.",
+        "Dense time-invariant linear-Gaussian model without imputation, controls or smoothing",
+        "Batch results retain every diagnostic. Streaming commits each call independently."
       ]
     },
     {

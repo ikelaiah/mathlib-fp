@@ -1290,13 +1290,28 @@ cover repeated directions, rank loss and exhaustion. See the
 Sparse/matrix-free inputs, incremental PCA, GPU paths, and automatic solver
 dispatch remain deferred.
 
-## Next release: 2.21.0 — Scope under review
+## Previous release: 2.21.0 — Masked Kalman filtering
 
-Use the [2.20.0 qualification results](../releases/2.20.0/qualification.md)
-and reported application needs to select the next compatible improvement.
-Review the [deferred workflows](#deferred-workflow-scopes) in dependency
-order. No feature has been selected for 2.21.0. The additive PCA changes
-preserve all previous declarations and require no migration.
+[Version 2.21.0](../releases/2.21.0/release-notes.md) extends the dense
+multivariate filter. The [implementation checklist](../../tasks/todo-2.21.md)
+links the [API contract](../../tasks/spec-2.21.md#public-api), [measurements](../../benchmarks/masked-kalman-2.21.md) and [qualification](../releases/2.21.0/qualification.md).
+
+### Kalman filtering with missing observations
+
+`UpdateMasked` corrects the current state using the selected observation rows
+and their joint measurement covariance. With no readings it leaves the state
+unchanged. `ProcessMasked` predicts before every row, including outages.
+
+[Example 57](../../examples/57_sensor_dropout.pas) follows two missing
+rows through recovery. The public tests cover all eight masks for three
+channels, exact complete-data parity and rollback on a failed batch.
+Imputation, nonlinear filters, controls and parameter fitting remain open.
+
+## Next release: 2.22.0 — Scope under review
+
+Review the [deferred workflows](#deferred-workflow-scopes) against
+application needs and the [2.21.0 qualification results](../releases/2.21.0/qualification.md).
+No feature has been selected for 2.22.0.
 
 ## Deferred workflow scopes
 
@@ -1304,21 +1319,6 @@ These scopes were planned as 2.15.0–2.19.0 before the post-2.14 priority
 review. Their designs and gates are retained unchanged. Each may be
 reactivated, in this dependency order, when an issue or workflow demonstrates
 need; none has an assigned version.
-
-### Kalman filtering with missing observations
-
-Add explicit observation masks for the dense linear-Gaussian filter. Partial
-observations select the corresponding observation-model rows and measurement
-covariance submatrix; an entirely missing observation performs prediction only.
-
-- Gate: masked updates agree with an independently constructed reduced system,
-  including correlated measurement noise and changing masks.
-- Gate: all-missing steps, observed nonfinite values, mask dimensions, covariance
-  failures, innovations, and observed-dimension likelihood terms are specified.
-- Gate: a sensor-dropout workflow recovers when observations resume and matches
-  existing results when all channels are present.
-
-This does not add imputation, nonlinear filters, controls, or parameter fitting.
 
 ### Fixed-interval state smoothing
 

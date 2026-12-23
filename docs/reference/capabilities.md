@@ -45,7 +45,8 @@ Target qualifications and platform-specific limitations are defined by the
 | Validation splits | Stable (v2.10.0, extended v2.11.0) | Integer row and group/class labels | Explicit, grouped, stratified, expanding or rolling train/validation rows; caller-ordered chronology, no duration-based or combined stratified-group builder |
 | Typed data analysis | Stable | Double real dense | PCA, seeded clustering/splits/forests, fitted standardization, binary LDA, and exact low-dimensional KD tree |
 | [Truncated PCA](../guides/domains/machine-learning.md#truncated-pca) | Stable | Double real dense | Opt-in leading components, training means and held-out transform. Insufficient rank or convergence failure raises an error. |
-| Linear-Gaussian state space | Stable | Double real | Scalar and dense multivariate Kalman filtering/forecasting; no controls, missing observations, or smoothing |
+| Linear-Gaussian state space | Stable | Double real | Scalar and dense multivariate Kalman filtering and forecasting with complete readings |
+| [Masked Kalman filtering](../guides/domains/time-series.md#missing-observations) | Stable (2.21.0) | Double real | Explicit masks for dense multivariate observations. No imputation, controls or smoothing. |
 | Numerical interchange and inspection | Stable | Single/double real/complex and random state | Coordinate double/complex Matrix Market and four-scalar sparse binary; independent nonzero/per-axis dimension caps |
 | Selected model persistence | Stable | Double real | Versioned spline/FIR/standardizer/scalar-Kalman adapters; not arbitrary model graphs |
 | Bounded mathematical expressions | Stable | Double scalar/vector/dense matrix | Explicit resource limits and immutable bindings; no assignment, loops, I/O, process, network, or callbacks |
@@ -64,6 +65,10 @@ Target qualifications and platform-specific limitations are defined by the
 | Opt-in parallel dense multiplication | Stable | Single/double real/complex | Caller-chosen 1–64 workers, bitwise equal to the serial blocked kernel; multiplication only |
 | General automatic parallel/SIMD dispatch | Unsupported | — | No thread pool, global parallel setting, or vector-intrinsic API |
 
+[Example 57](../../examples/57_sensor_dropout.pas) tracks a two-step
+sensor outage. The [measurements](../../benchmarks/masked-kalman-2.21.md)
+show how retaining every batch diagnostic affects heap use.
+
 [Example 56](../../examples/56_truncated_pca.pas) uses the [2.20.0 API](api/reference-2.20.0.md)
 to reconstruct a held-out sensor batch. The [integrated benchmarks](../../benchmarks/truncated-pca-2.20.md#integrated-library-results)
 compare the public fit with full PCA on Linux and Win64.
@@ -76,7 +81,7 @@ Version 2.17.0 added exact integer
 and rational arithmetic. The library retains opt-in parallel dense multiplication
 for all four scalar kinds with bitwise agreement with the serial blocked
 kernel. Qualification status is recorded in the
-[release report](../releases/2.20.0/qualification.md). It retains
+[release report](../releases/2.21.0/qualification.md). It retains
 GLM/PLS prediction persistence, frequency-weighted offset/exposure GLMs, grouped and chronological validation,
 PLS1 regression, stable SOS IIR filtering and reusable spectral processing.
 Sparse direct solving now includes a

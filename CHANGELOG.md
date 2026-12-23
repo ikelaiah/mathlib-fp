@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [2.21.0] - 2026-12-24
+
+### Added
+
+- Use `TMultivariateKalmanFilter.UpdateMasked` to correct a state with
+  selected sensors. The filter preserves correlations between observed
+  channels and reports innovations in ascending channel order.
+- Use `ProcessMasked` to predict before each row, including complete
+  outages. The batch returns independent snapshots and rolls back if
+  any row fails. See the [sensor-dropout example](examples/57_sensor_dropout.pas).
+
+### Fixed
+
+- Reject nonfinite innovation, posterior and likelihood results in the
+  shared multivariate correction with `EStateSpaceError`.
+
 ## [2.20.0] - 2026-12-23
 
 ### Added

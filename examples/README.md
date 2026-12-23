@@ -69,6 +69,7 @@ closest to your project. For a shorter task-first route, use the
 | `54_exact_sampling.pas` | MathBase and CombinatoricsLib | Count combinations beyond Int64 and compute a reduced exact sampling probability |
 | `55_wavelet_dct_compression.pas` | EngineeringLib | Compare reconstruction errors after keeping 64 of 1,024 Haar, Daubechies or DCT coefficients |
 | [`56_truncated_pca.pas`](56_truncated_pca.pas) | MLLib | Fit two components on 12 temperature sensors and compare held-out reconstruction with a training-mean baseline |
+| [`57_sensor_dropout.pas`](57_sensor_dropout.pas) | TimeSeriesLib | Track position through partial sensor failures, two prediction-only steps and recovery with correlated readings |
 
 ## Build and run
 

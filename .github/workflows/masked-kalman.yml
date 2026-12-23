@@ -1,0 +1,96 @@
+name: Masked Kalman validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/masked-kalman.yml'
+      - 'benchmarks/MaskedKalmanFeasibility.lpr'
+      - 'benchmarks/MaskedKalmanEvidence.lpr'
+      - 'benchmarks/run_masked_kalman.py'
+      - 'benchmarks/compare_masked_kalman.py'
+      - 'benchmarks/masked-kalman-*.json'
+      - 'tools/check_masked_kalman_mutations.py'
+      - 'tools/targeted_mutations.py'
+      - 'tools/run_numerical_mutation.py'
+      - 'src/TimeSeriesLib.StateSpace.pas'
+      - 'tests/MaskedKalmanFixtures.inc'
+      - 'tests/TestMaskedKalman.pas'
+      - 'tests/TestRunner.lpr'
+      - 'tools/generate_masked_kalman_reference.py'
+      - 'tools/test_masked_kalman_reference.py'
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepare Linux x86-64 with Free Pascal 3.2.2
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fp-compiler fp-units-fcl
+          test "$(fpc -iV)" = 3.2.2
+          test "$(fpc -iTP)" = x86_64
+          python3 --version
+      - name: Verify joint Gaussian references and repeatable fixture generation
+        run: |
+          python3 tools/test_masked_kalman_reference.py
+          python3 tools/generate_masked_kalman_reference.py --check
+          for pass in 1 2; do
+            python3 tools/generate_masked_kalman_reference.py
+            git diff --exit-code -- tests/MaskedKalmanFixtures.inc
+          done
+          sha256sum tests/MaskedKalmanFixtures.inc
+      - name: Check reduced observations, diagnostics, full-data parity and heap usage
+        shell: bash
+        run: |
+          for mode in checked optimized; do
+            out="build-temp/kalman221/$mode"
+            mkdir -p "$out"
+            flags=(-O3)
+            if [[ "$mode" == checked ]]; then
+              flags=(-Ci -Cr -Co -Ct -Sa -gh -gl)
+            fi
+            fpc -B -FcUTF8 -Fusrc -Fitests -FU"$out" -FE"$out" \
+              "${flags[@]}" benchmarks/MaskedKalmanFeasibility.lpr
+            HEAPTRC="log=$PWD/$out/heap.log" "$out/MaskedKalmanFeasibility" | tee "$out/run.log"
+            grep -Fxq 'Masked Kalman feasibility: PASS' "$out/run.log"
+            suite="$out/public"
+            mkdir -p "$suite"
+            fpc -B -FcUTF8 -Fusrc -Futests -FU"$suite" -FE"$suite" \
+              "${flags[@]}" tests/TestRunner.lpr
+            HEAPTRC="log=$PWD/$out/public-heap.log" "$suite/TestRunner" \
+              --suite=TTestMaskedKalman --format=plain | tee "$out/public.log"
+            grep -Eq '^Number of run tests: +[1-9][0-9]*$' "$out/public.log"
+            grep -Eq '^Number of errors: +0$' "$out/public.log"
+            grep -Eq '^Number of failures: +0$' "$out/public.log"
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          from tools.qualify_release import verify_heaptrc_output
+          for name in ("heap.log", "public-heap.log"):
+              trace = (Path("build-temp/kalman221/checked") / name).read_text()
+              verify_heaptrc_output(trace)
+              print(trace)
+          PY
+      - name: Check isolated faults against the public suite
+        run: python3 tools/check_masked_kalman_mutations.py
+      - name: Measure public batch and streaming calls
+        run: |
+          python3 benchmarks/run_masked_kalman.py
+          python3 benchmarks/compare_masked_kalman.py
+      - name: Retain validation logs, heap traces and measurements
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: masked-kalman-linux
+          path: |
+            build-temp/kalman221/*/*.log
+            build-temp/kalman221/performance/results.json
+          if-no-files-found: warn

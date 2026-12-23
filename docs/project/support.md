@@ -1,5 +1,14 @@
 # Supported platform matrix
 
+## Version 2.21.0 support for masked Kalman filtering
+
+The [sensor-dropout workflow](../releases/2.21.0/workflow-qualification.md)
+uses the dense Double filter without a build define. The
+[benchmark comparison](../../benchmarks/masked-kalman-2.21.md) covers
+Win64 and Linux x86-64. Win32 has functional coverage only.
+See the [qualification record](../releases/2.21.0/qualification.md)
+for archive and package checks.
+
 ## Version 2.20.0 support for truncated PCA
 
 The [truncated PCA workflow](../releases/2.20.0/workflow-qualification.md)
