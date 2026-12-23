@@ -365,8 +365,8 @@ definiteness where required. A complete measurement matrix is processed on a
 working copy, so invalid input or a numerical failure leaves the filter
 unchanged.
 
-For [sensor dropouts](time-series.md#missing-observations-in-221-development)
-in 2.21 development, select `UpdateMasked` for a correction after an explicit
+For [sensor dropouts](time-series.md#missing-observations)
+select `UpdateMasked` for a correction after an explicit
 prediction or `ProcessMasked` for one prediction per matrix row. A row with
 no valid channels still advances time in the batch. Retain `ObservedIndices`
 with each innovation so it can be mapped to the correct sensors.

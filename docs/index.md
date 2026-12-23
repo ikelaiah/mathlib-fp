@@ -12,8 +12,8 @@ Use the [task index](guides/tasks.md), browse [domain guides](guides/domains/ind
 
 ## I need exact behaviour
 
-Version 2.20.0 adds [truncated PCA](guides/domains/machine-learning.md#truncated-pca).
-Consult the [2.20.0 API reference](reference/api/reference-2.20.0.md),
+The 2.21.0 release candidate adds [masked Kalman filtering](guides/domains/time-series.md#missing-observations).
+Consult the [2.21.0 API reference](reference/api/reference-2.21.0.md),
 [capability inventory](reference/capabilities.md),
 [support matrix](project/support.md), and
 [API conventions](reference/api/conventions-2.0.md).

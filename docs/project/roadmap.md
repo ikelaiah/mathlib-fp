@@ -1274,7 +1274,7 @@ See the [release notes](../releases/2.19.0/release-notes.md) and
 [qualification record](../releases/2.19.0/qualification.md).
 AVX2, FMA, ARM assembly, auto-tuning and external BLAS remain outside scope.
 
-## Previous release: 2.20.0 — Truncated PCA
+## Previous published stable release: 2.20.0 — Truncated PCA
 
 [Version 2.20.0](../releases/2.20.0/release-notes.md) adds an opt-in fit
 and transform for dense Double matrices. [Example 56](../../examples/56_truncated_pca.pas)
@@ -1290,11 +1290,11 @@ cover repeated directions, rank loss and exhaustion. See the
 Sparse/matrix-free inputs, incremental PCA, GPU paths, and automatic solver
 dispatch remain deferred.
 
-## Next release: 2.21.0 — Masked Kalman filtering
+## Release candidate target: 2.21.0 — Masked Kalman filtering
 
-The [public API](../../tasks/spec-2.21.md#public-api) extends the dense
+The [2.21.0 candidate](../releases/2.21.0/release-notes.md) extends the dense
 multivariate filter. The [implementation checklist](../../tasks/todo-2.21.md)
-tracks numerical validation and engineering qualification.
+links the [API contract](../../tasks/spec-2.21.md#public-api), [measurements](../../benchmarks/masked-kalman-2.21.md) and [qualification](../releases/2.21.0/qualification.md).
 
 ### Kalman filtering with missing observations
 

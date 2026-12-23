@@ -46,7 +46,7 @@ Target qualifications and platform-specific limitations are defined by the
 | Typed data analysis | Stable | Double real dense | PCA, seeded clustering/splits/forests, fitted standardization, binary LDA, and exact low-dimensional KD tree |
 | [Truncated PCA](../guides/domains/machine-learning.md#truncated-pca) | Stable | Double real dense | Opt-in leading components, training means and held-out transform. Insufficient rank or convergence failure raises an error. |
 | Linear-Gaussian state space | Stable | Double real | Scalar and dense multivariate Kalman filtering and forecasting with complete readings |
-| [Masked Kalman filtering](../guides/domains/time-series.md#missing-observations-in-221-development) | In development (2.21.0) | Double real | Explicit masks for dense multivariate observations. No imputation, controls or smoothing. |
+| [Masked Kalman filtering](../guides/domains/time-series.md#missing-observations) | Stable in candidate (2.21.0) | Double real | Explicit masks for dense multivariate observations. No imputation, controls or smoothing. |
 | Numerical interchange and inspection | Stable | Single/double real/complex and random state | Coordinate double/complex Matrix Market and four-scalar sparse binary; independent nonzero/per-axis dimension caps |
 | Selected model persistence | Stable | Double real | Versioned spline/FIR/standardizer/scalar-Kalman adapters; not arbitrary model graphs |
 | Bounded mathematical expressions | Stable | Double scalar/vector/dense matrix | Explicit resource limits and immutable bindings; no assignment, loops, I/O, process, network, or callbacks |
@@ -81,7 +81,7 @@ Version 2.17.0 added exact integer
 and rational arithmetic. The library retains opt-in parallel dense multiplication
 for all four scalar kinds with bitwise agreement with the serial blocked
 kernel. Qualification status is recorded in the
-[release report](../releases/2.20.0/qualification.md). It retains
+[release report](../releases/2.21.0/qualification.md). It retains
 GLM/PLS prediction persistence, frequency-weighted offset/exposure GLMs, grouped and chronological validation,
 PLS1 regression, stable SOS IIR filtering and reusable spectral processing.
 Sparse direct solving now includes a

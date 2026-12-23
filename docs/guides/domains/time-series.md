@@ -62,7 +62,7 @@ without a partial state advance. Covariance updates use symmetry restoration
 and checked dense factors. A filter record is mutable and must not be updated
 concurrently.
 
-### Missing observations in 2.21 development
+### Missing observations
 
 [Example 57](../../../examples/57_sensor_dropout.pas) tracks position
 and velocity every half second. Its three channels measure position,

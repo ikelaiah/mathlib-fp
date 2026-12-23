@@ -2,6 +2,14 @@
 
 Release notes, qualification records, audits, manifests, and machine-readable evidence are grouped by release.
 
+## 2.21.0 — release candidate
+
+- [Release notes](2.21.0/release-notes.md) and [review notes](2.21.0/pr-notes.md)
+- [Qualification](2.21.0/qualification.md) and [sensor-dropout workflow](2.21.0/workflow-qualification.md)
+- [API reference](../reference/api/reference-2.21.0.md) and [snapshot](../reference/api/public-api-2.21.0.json)
+- [Numerical catalogue](2.21.0/numerical-evidence.json) and [provenance](2.21.0/numerical-evidence-provenance.md)
+- [Performance contract](2.21.0/performance-evidence.json) and [integrated measurements](../../benchmarks/masked-kalman-2.21.md)
+
 ## 2.20.0 — current stable release
 
 - [Release notes](2.20.0/release-notes.md) and [review notes](2.20.0/pr-notes.md)

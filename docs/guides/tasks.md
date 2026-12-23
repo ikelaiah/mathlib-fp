@@ -116,7 +116,7 @@ If a task is not supported by a documented entry point, it is marked
 | Fit ARIMA and forecast on the original scale | `TimeSeriesLib.TimeSeries` | `TTimeSeriesKit.ARIMAFit(Y, P, D, Q)`; `ARIMAForecast` | [`10_timeseries.pas`](../../examples/10_timeseries.pas) |
 | Detect z-score anomalies | `TimeSeriesLib.TimeSeries` | `TTimeSeriesKit.ZScoreAnomalies(Y, Threshold)` | [`10_timeseries.pas`](../../examples/10_timeseries.pas) |
 | Scalar Kalman filtering | `TimeSeriesLib.StateSpace` | `TScalarKalmanFilter.Create(Config, InitialState, InitialCov)`; `Process` | [`19_applied_data_pipeline.pas`](../../examples/19_applied_data_pipeline.pas) |
-| Track a sensor outage (2.21 development) | `TimeSeriesLib.StateSpace` | [`UpdateMasked` and `ProcessMasked`](domains/time-series.md#missing-observations-in-221-development) | [`57_sensor_dropout.pas`](../../examples/57_sensor_dropout.pas) |
+| Track a sensor outage | `TimeSeriesLib.StateSpace` | [`UpdateMasked` and `ProcessMasked`](domains/time-series.md#missing-observations) | [`57_sensor_dropout.pas`](../../examples/57_sensor_dropout.pas) |
 
 ## MLLib
 

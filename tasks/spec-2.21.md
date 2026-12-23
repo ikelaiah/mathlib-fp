@@ -12,8 +12,8 @@ The [roadmap](../docs/project/roadmap.md#kalman-filtering-with-missing-observati
 and [checklist](todo-2.21.md) define this additive extension to
 `TMultivariateKalmanFilter`. Phase 1 verified the numerical contract with
 a test adapter on Windows and Linux. Phase 2 integrates the two calls in
-`TimeSeriesLib.StateSpace`. Keep released snapshots and version metadata
-unchanged. Exclude imputation, smoothing, nonlinear models, controls,
+`TimeSeriesLib.StateSpace`. Preserve every released snapshot. The candidate adds its own
+[snapshot](../docs/reference/api/public-api-2.21.0.json). Exclude imputation, smoothing, nonlinear models, controls,
 parameter fitting, new persistence formats and scalar API changes.
 
 ## Public API

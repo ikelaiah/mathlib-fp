@@ -21,13 +21,13 @@
 - [x] Detect [13 isolated faults](../tools/check_masked_kalman_mutations.py) on Win64 and [Linux](https://github.com/ikelaiah/mathlib-fp/actions/runs/51323830486/job/158553529647) with passing controls.
 - [x] Compare [public batch and streaming timings and memory](../benchmarks/masked-kalman-2.21.md) for two lengths and five workloads on both x86-64 hosts.
 - [x] Add [example 57](../examples/57_sensor_dropout.pas) with checked output through partial failures, a two-step outage and recovery. Verify Win32 and Win64 agree.
-- [x] Update the [time series](../docs/guides/domains/time-series.md#missing-observations-in-221-development) and [applied numerics](../docs/guides/domains/applied-numerics.md) guides and both [capability inventories](../docs/reference/capabilities.md).
+- [x] Update the [time series](../docs/guides/domains/time-series.md#missing-observations) and [applied numerics](../docs/guides/domains/applied-numerics.md) guides and both [capability inventories](../docs/reference/capabilities.md).
 - [x] Record [numerical evidence](#phase-3-results) and include reference, fixture freshness and mutation checks in offline qualification for 2.21 and later.
 - [x] Repeat all 1,133 tests on checked and optimized Win64 and optimized Win32. Build and run all 58 examples, verify 39 output contracts and compile 27 documentation fragments.
 
 ## Release candidate and publication
 
-- [ ] Align version metadata, release documentation and API snapshots.
+- [x] Align version metadata, [release notes](../docs/releases/2.21.0/release-notes.md) and [API snapshot](../docs/reference/api/public-api-2.21.0.json).
 - [ ] Run clean-archive qualification and review the evidence.
 - [ ] Promote, merge, verify main CI, publish and verify downloads.
 
@@ -153,8 +153,7 @@ The [shared mutation runner](../tools/targeted_mutations.py) requires
 a successful control and a single assertion failure in the selected test.
 All 13 Kalman and 10 existing PCA faults were detected locally and on
 [Linux](https://github.com/ikelaiah/mathlib-fp/actions/runs/51323830514).
-The inventory marks the new capability as in development. Versioned release
-catalogues and API snapshots remain for the candidate.
+The candidate inventory includes masked filtering as a separate family.
 
 ## Reproduction
 

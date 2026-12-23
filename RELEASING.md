@@ -36,6 +36,11 @@ Use this checklist for every mathlib-fp release.
   targeted mutations on both clean archives. Review the independent SVD
   and resource comparisons in the [PCA report](benchmarks/truncated-pca-2.20.md)
   separately. Their NumPy reference runs outside the offline suite.
+- [ ] From 2.21.0, check the independent masked Kalman reference tests,
+  fixture freshness and all 13 targeted faults on both extracted archives.
+  Verify [example 57](examples/57_sensor_dropout.pas) through recovery.
+  Compare [heap and numerical results](benchmarks/masked-kalman-2.21.md)
+  on matched Win64 and Linux builds. Review timings separately.
 - [ ] Register `packages/lazarus/mathlib_fp.lpk` as a package link in a clean
   Lazarus profile and compile a small consumer project. This is a runtime-only
   package and is not installed into the IDE.
@@ -184,6 +189,7 @@ lazbuild --build-all packages/lazarus/mathlib_fp.lpk
   tree.
 - [ ] Confirm the archive includes `src/`, `docs/`, `examples/`, package
   metadata, tests, and the license, but no compiler output.
+- [ ] Verify example 57 on both published source archives and review the masked Kalman checks in the tagged workflow.
 - [ ] Register `packages/lazarus/mathlib_fp.lpk` as a package link in a clean
   Lazarus profile, then compile and run a consumer project.
 - [ ] Download the offline documentation ZIP, verify its adjacent SHA-256, and
