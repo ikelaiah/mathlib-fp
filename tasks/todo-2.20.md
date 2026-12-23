@@ -33,5 +33,9 @@
 - [x] Align the candidate version and Lazarus package, keep stable downloads on 2.19.0 and prepare the [release notes](../docs/releases/2.20.0/release-notes.md).
 - [x] Regenerate both [API files](../docs/reference/index.md) twice with identical bytes. The 3,385 previous declaration records are unchanged and the 16 additions are confined to MLLib.Analysis.
 - [x] Update the versioned [numerical catalogue](../docs/releases/2.20.0/numerical-evidence.json) and [performance contract](../docs/releases/2.20.0/performance-evidence.json). Add fixture and mutation checks to offline qualification.
-- [ ] Run full release qualification on clean Windows and Linux archives.
-- [ ] Qualify, publish and verify the tagged release.
+- [x] Qualify [candidate c91d5ce](../docs/releases/2.20.0/qualification.md) from clean archives. All [173 Linux and 174 Windows checks](https://github.com/ikelaiah/mathlib-fp/actions/runs/51242300670) passed. Verify both evidence bundle digests and offline ZIP checksums.
+- [x] Pass all 174 local Win64 checks, Win32 ABI and checked optimized tests, both Lazarus packages and a fresh package consumer. Verify the combined documentation ZIP and all 33 version entries.
+- [x] Pass [ordinary CI](https://github.com/ikelaiah/mathlib-fp/actions/runs/51242309250) and [PCA qualification](https://github.com/ikelaiah/mathlib-fp/actions/runs/51242309236).
+- [x] Review [two local FFT timing flags](../docs/releases/2.20.0/qualification.md#performance-review) against 2.19.0. Both binaries matched the qualification executable. Keep the original thresholds and results.
+- [ ] Promote the candidate, merge the PR and verify CI on the resulting main commit.
+- [ ] Tag, publish, qualify and verify the release downloads.

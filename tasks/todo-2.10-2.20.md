@@ -46,6 +46,7 @@ slices before work starts. The four checkboxes are milestones, not one task.
 - [x] Review the [2.19 SIMD activation evidence](../benchmarks/simd-2.19.md#integrated-library-results) for Windows and Linux x86-64.
 - [x] Measure [truncated PCA accuracy and resource savings](../benchmarks/truncated-pca-2.20.md)
   against full PCA. The prototype passed on Linux x86-64 and Win64.
+- [x] Qualify the [2.20.0 candidate](../docs/releases/2.20.0/qualification.md) on Linux, Win64 and Win32. Release verification remains open until publication.
 - [ ] After 2.20: rerun integrated workflows and review actual compatibility debt.
 
 No major version is triggered by checking the final box. Any incompatible

@@ -1455,7 +1455,7 @@ Causal-inference tooling is not implied.
 - NMF;
 - ICA;
 - PLS/CCA;
-- incremental or truncated PCA;
+- incremental PCA. The [2.20.0 candidate](../releases/2.20.0/release-notes.md) covers dense truncated PCA.
 - additional dimensionality-reduction techniques only where numerical and
   maintenance gates are clear.
 
