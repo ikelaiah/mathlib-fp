@@ -47,7 +47,7 @@ slices before work starts. The four checkboxes are milestones, not one task.
 - [x] Measure [truncated PCA accuracy and resource savings](../benchmarks/truncated-pca-2.20.md)
   against full PCA. Both the prototype and public API passed on Linux x86-64 and Win64.
 - [x] Verify the [2.20.0 release](../docs/releases/2.20.0/qualification.md#published-release) on Linux and Windows, including both source downloads and offline documentation.
-- [x] Repeat the integrated workflows and [review compatibility](../docs/releases/2.20.0/qualification.md#compatibility-review). The 131 compatibility declarations remain unchanged. The [2.21.0 roadmap](../docs/project/roadmap.md#next-release-2210--scope-under-review) leaves feature selection open.
+- [x] Repeat the integrated workflows and [review compatibility](../docs/releases/2.20.0/qualification.md#compatibility-review). The 131 compatibility declarations remain unchanged. The [2.21.0 roadmap](../docs/project/roadmap.md#next-release-2210--masked-kalman-filtering) left feature selection open at publication.
 
 No major version is triggered by checking the final box. Any incompatible
 change requires its own approved migration and deprecation runway.

@@ -1290,26 +1290,17 @@ cover repeated directions, rank loss and exhaustion. See the
 Sparse/matrix-free inputs, incremental PCA, GPU paths, and automatic solver
 dispatch remain deferred.
 
-## Next release: 2.21.0 — Scope under review
+## Next release: 2.21.0 — Masked Kalman filtering
 
-Use the [2.20.0 qualification results](../releases/2.20.0/qualification.md)
-and reported application needs to select the next compatible improvement.
-Review the [deferred workflows](#deferred-workflow-scopes) in dependency
-order. No feature has been selected for 2.21.0. The additive PCA changes
-preserve all previous declarations and require no migration.
-
-## Deferred workflow scopes
-
-These scopes were planned as 2.15.0–2.19.0 before the post-2.14 priority
-review. Their designs and gates are retained unchanged. Each may be
-reactivated, in this dependency order, when an issue or workflow demonstrates
-need; none has an assigned version.
+The [public API](../../tasks/spec-2.21.md#public-api) extends the dense
+multivariate filter. The [implementation checklist](../../tasks/todo-2.21.md)
+tracks numerical validation and engineering qualification.
 
 ### Kalman filtering with missing observations
 
-Add explicit observation masks for the dense linear-Gaussian filter. Partial
-observations select the corresponding observation-model rows and measurement
-covariance submatrix; an entirely missing observation performs prediction only.
+`UpdateMasked` corrects the current state using the selected observation rows
+and their joint measurement covariance. With no readings it leaves the state
+unchanged. `ProcessMasked` predicts before every row, including outages.
 
 - Gate: masked updates agree with an independently constructed reduced system,
   including correlated measurement noise and changing masks.
@@ -1319,6 +1310,13 @@ covariance submatrix; an entirely missing observation performs prediction only.
   existing results when all channels are present.
 
 This does not add imputation, nonlinear filters, controls, or parameter fitting.
+
+## Deferred workflow scopes
+
+These scopes were planned as 2.15.0–2.19.0 before the post-2.14 priority
+review. Their designs and gates are retained unchanged. Each may be
+reactivated, in this dependency order, when an issue or workflow demonstrates
+need; none has an assigned version.
 
 ### Fixed-interval state smoothing
 

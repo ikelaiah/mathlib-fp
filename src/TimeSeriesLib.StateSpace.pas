@@ -3,7 +3,7 @@ unit TimeSeriesLib.StateSpace;
 {-----------------------------------------------------------------------------
  TimeSeriesLib.StateSpace
 
- Scalar linear-Gaussian Kalman filtering with explicit, bounded state.
+ Scalar and multivariate linear-Gaussian filtering with bounded state.
 -----------------------------------------------------------------------------}
 
 {$mode objfpc}{$H+}{$J-}
@@ -93,6 +93,22 @@ type
     LogLikelihood:Double;
   end;
 
+  TKalmanObservationMask = array of Boolean;
+  TKalmanObservationMasks = array of TKalmanObservationMask;
+
+  { Innovations use ascending original channel indices. An empty selection
+    has nil innovation covariance and contributes zero log likelihood. }
+  TMaskedKalmanStep = record
+    ObservedIndices:TIntegerArray;
+    Values:TMultivariateKalmanStep;
+  end;
+
+  TMaskedKalmanSteps = array of TMaskedKalmanStep;
+  TMaskedKalmanSeriesResult = record
+    Steps:TMaskedKalmanSteps;
+    LogLikelihood:Double;
+  end;
+
   TMultivariateKalmanForecast = record
     ObservationMeans:IDenseDoubleMatrix;
     ObservationCovariances:TDenseDoubleMatrixArray;
@@ -104,8 +120,8 @@ type
     FStateMean:TDoubleArray;
     FStateCovariance:IDenseDoubleMatrix;
     procedure PredictInPlace;
-    function UpdateInPlace(const Measurement:TDoubleArray):
-      TMultivariateKalmanStep;
+    function UpdateInPlace(const Measurement:TDoubleArray;
+      const H,R:IDenseDoubleMatrix):TMultivariateKalmanStep;
   public
     class function Create(const Configuration:TMultivariateKalmanConfiguration;
       const InitialMean:TDoubleArray;
@@ -117,6 +133,12 @@ type
     function Update(const Measurement:TDoubleArray):TMultivariateKalmanStep;
     function Process(const Measurements:IDenseDoubleMatrix):
       TMultivariateKalmanSeriesResult;
+    { UpdateMasked corrects the current state. ProcessMasked predicts before
+      every row. True selects an observed, finite entry in the full input. }
+    function UpdateMasked(const Measurement:TDoubleArray;
+      const Mask:TKalmanObservationMask):TMaskedKalmanStep;
+    function ProcessMasked(const Measurements:IDenseDoubleMatrix;
+      const Masks:TKalmanObservationMasks):TMaskedKalmanSeriesResult;
     function Forecast(const StepCount:SizeInt):TMultivariateKalmanForecast;
     function StateMean:TDoubleArray;
     function StateCovariance:IDenseDoubleMatrix;
@@ -513,9 +535,9 @@ begin
 end;
 
 function TMultivariateKalmanFilter.UpdateInPlace(
-  const Measurement:TDoubleArray):TMultivariateKalmanStep;
+  const Measurement:TDoubleArray; const H,R:IDenseDoubleMatrix):TMultivariateKalmanStep;
 var
-  H,HT,S,HP,Solution,K,KH,IminusKH,JosephLeft,JosephRight,
+  HT,S,HP,Solution,K,KH,IminusKH,JosephLeft,JosephRight,
     RHS,Solved,L:IDenseDoubleMatrix;
   Factor:IDenseDoubleCholesky;
   PredictedObservation,Correction:TDoubleArray;
@@ -523,7 +545,6 @@ var
   Quadratic,LogDet:Double;
 begin
   Result:=Default(TMultivariateKalmanStep);
-  H:=FConfiguration.Observation;
   N:=Length(FStateMean); M:=H.Rows;
   if Length(Measurement)<>M then
     raise EStateSpaceError.CreateFmt(
@@ -534,15 +555,19 @@ begin
       'TMultivariateKalmanFilter.Update');
   PredictedObservation:=MatrixVector(H,FStateMean);
   SetLength(Result.Innovation,M);
-  for I:=0 to M-1 do Result.Innovation[I]:=
-    Measurement[I]-PredictedObservation[I];
+  for I:=0 to M-1 do
+  begin
+    Result.Innovation[I]:=Measurement[I]-PredictedObservation[I];
+    RequireFinite(Result.Innovation[I],'innovation','TMultivariateKalmanFilter.Update');
+  end;
   HT:=MatrixTranspose(H);
-  S:=MatrixAdd(MatrixMultiply(MatrixMultiply(H,FStateCovariance),HT),
-    FConfiguration.MeasurementCovariance);
+  S:=MatrixAdd(MatrixMultiply(MatrixMultiply(H,FStateCovariance),HT),R);
   try
     Factor:=FactorCholesky(S);
     HP:=MatrixMultiply(H,FStateCovariance);
     Solution:=Factor.Solve(HP);
+    RHS:=TDenseDoubleMatrix.FromVector(Result.Innovation,True);
+    Solved:=Factor.Solve(RHS);
   except
     on E:Exception do raise EStateSpaceError.Create(
       'TMultivariateKalmanFilter.Update: innovation covariance solve failed: '+
@@ -550,13 +575,17 @@ begin
   end;
   K:=MatrixTranspose(Solution);
   Correction:=MatrixVector(K,Result.Innovation);
-  for I:=0 to N-1 do FStateMean[I]:=FStateMean[I]+Correction[I];
+  for I:=0 to N-1 do
+  begin
+    FStateMean[I]:=FStateMean[I]+Correction[I];
+    RequireFinite(FStateMean[I],'state mean','TMultivariateKalmanFilter.Update');
+  end;
   KH:=MatrixMultiply(K,H);
   IminusKH:=MatrixAdd(IdentityMatrix(N),KH,-1);
   JosephLeft:=MatrixMultiply(
     MatrixMultiply(IminusKH,FStateCovariance),MatrixTranspose(IminusKH));
   JosephRight:=MatrixMultiply(
-    MatrixMultiply(K,FConfiguration.MeasurementCovariance),
+    MatrixMultiply(K,R),
     MatrixTranspose(K));
   FStateCovariance:=MatrixAdd(JosephLeft,JosephRight);
   { Restore exact symmetry within the rounding error of the Joseph products. }
@@ -564,16 +593,16 @@ begin
   begin
     FStateCovariance[I,J]:=
       0.5*(FStateCovariance[I,J]+FStateCovariance[J,I]);
+    RequireFinite(FStateCovariance[I,J],'state covariance','TMultivariateKalmanFilter.Update');
     FStateCovariance[J,I]:=FStateCovariance[I,J];
   end;
-  RHS:=TDenseDoubleMatrix.FromVector(Result.Innovation,True);
-  Solved:=Factor.Solve(RHS);
   Quadratic:=0;
   for I:=0 to M-1 do Quadratic:=Quadratic+
     Result.Innovation[I]*Solved[I,0];
   L:=Factor.L; LogDet:=0;
   for I:=0 to M-1 do LogDet:=LogDet+2*Ln(L[I,I]);
   Result.LogLikelihood:=-0.5*(M*Ln(2*STATE_SPACE_PI)+LogDet+Quadratic);
+  RequireFinite(Result.LogLikelihood,'log likelihood','TMultivariateKalmanFilter.Update');
   Result.StateMean:=Copy(FStateMean);
   Result.StateCovariance:=FStateCovariance.Clone;
   Result.InnovationCovariance:=S.Clone;
@@ -596,7 +625,8 @@ begin
   Work:=Self;
   Work.FStateMean:=Copy(FStateMean);
   Work.FStateCovariance:=FStateCovariance.Clone;
-  Result:=Work.UpdateInPlace(Measurement);
+  Result:=Work.UpdateInPlace(Measurement,FConfiguration.Observation,
+    FConfiguration.MeasurementCovariance);
   Self:=Work;
 end;
 
@@ -629,7 +659,8 @@ begin
   begin
     for J:=0 to M-1 do Measurement[J]:=Measurements[I,J];
     Work.PredictInPlace;
-    Step:=Work.UpdateInPlace(Measurement);
+    Step:=Work.UpdateInPlace(Measurement,FConfiguration.Observation,
+      FConfiguration.MeasurementCovariance);
     for J:=0 to N-1 do Result.StateMeans[I,J]:=Step.StateMean[J];
     for J:=0 to M-1 do Result.Innovations[I,J]:=Step.Innovation[J];
     Result.StateCovariances[I]:=Step.StateCovariance;
@@ -639,6 +670,130 @@ begin
       raise EStateSpaceError.CreateFmt(
         'TMultivariateKalmanFilter.Process: log-likelihood overflow at row %d.',
         [I]);
+  end;
+  Self:=Work;
+end;
+
+{ Return a fresh mapping for each row. Never inspect hidden measurements. }
+function ObservedChannels(const Mask:TKalmanObservationMask;
+  Width:SizeInt):TIntegerArray;
+var I,D:SizeInt;
+begin
+  Result:=nil;
+  if Length(Mask)<>Width then
+    raise EStateSpaceError.CreateFmt(
+      'Kalman observation mask has length %d; expected %d.',[Length(Mask),Width]);
+  D:=0;
+  for I:=0 to Width-1 do if Mask[I] then Inc(D);
+  SetLength(Result,D);
+  D:=0;
+  for I:=0 to Width-1 do
+    if Mask[I] then
+    begin
+      Result[D]:=I;
+      Inc(D);
+    end;
+end;
+
+function CorrectObserved(var Work:TMultivariateKalmanFilter;
+  const Selected:TDoubleArray; const Indices:TIntegerArray):TMultivariateKalmanStep;
+var
+  H,R:IDenseDoubleMatrix;
+  I,J,D:SizeInt;
+begin
+  D:=Length(Indices);
+  if D=0 then
+  begin
+    Result:=Default(TMultivariateKalmanStep);
+    Result.StateMean:=Work.StateMean;
+    Result.StateCovariance:=Work.StateCovariance;
+    Exit;
+  end;
+  if D=Work.FConfiguration.Observation.Rows then
+  begin
+    H:=Work.FConfiguration.Observation;
+    R:=Work.FConfiguration.MeasurementCovariance;
+  end
+  else
+  begin
+    { A principal submatrix retains correlations among the observed channels. }
+    H:=TDenseDoubleMatrix.Zeros(D,Work.FConfiguration.Observation.Cols);
+    R:=TDenseDoubleMatrix.Zeros(D,D);
+    for I:=0 to D-1 do
+    begin
+      for J:=0 to H.Cols-1 do
+        H[I,J]:=Work.FConfiguration.Observation[Indices[I],J];
+      for J:=0 to D-1 do
+        R[I,J]:=Work.FConfiguration.MeasurementCovariance[Indices[I],Indices[J]];
+    end;
+  end;
+  Result:=Work.UpdateInPlace(Selected,H,R);
+end;
+
+function TMultivariateKalmanFilter.UpdateMasked(const Measurement:TDoubleArray;
+  const Mask:TKalmanObservationMask):TMaskedKalmanStep;
+var
+  Work:TMultivariateKalmanFilter;
+  Selected:TDoubleArray;
+  I:SizeInt;
+begin
+  if (FConfiguration.Observation=nil) or
+     (Length(Measurement)<>FConfiguration.Observation.Rows) then
+    raise EStateSpaceError.Create('UpdateMasked: invalid measurement width.');
+  Result.ObservedIndices:=ObservedChannels(Mask,Length(Measurement));
+  SetLength(Selected,Length(Result.ObservedIndices));
+  Work:=Self;
+  { Correction writes the mean in place but constructs a new covariance. }
+  Work.FStateMean:=Copy(FStateMean);
+  try
+    for I:=0 to High(Selected) do Selected[I]:=Measurement[Result.ObservedIndices[I]];
+    Result.Values:=CorrectObserved(Work,Selected,Result.ObservedIndices);
+  except
+    on E:EMathError do
+      raise EStateSpaceError.Create('UpdateMasked: '+E.Message);
+  end;
+  Self:=Work;
+end;
+
+function TMultivariateKalmanFilter.ProcessMasked(
+  const Measurements:IDenseDoubleMatrix;
+  const Masks:TKalmanObservationMasks):TMaskedKalmanSeriesResult;
+var
+  Work:TMultivariateKalmanFilter;
+  Selected:TDoubleArray;
+  I,J:SizeInt;
+  Contribution:Double;
+begin
+  Result:=Default(TMaskedKalmanSeriesResult);
+  if (FConfiguration.Observation=nil) or (Measurements=nil) or
+     (Measurements.Cols<>FConfiguration.Observation.Rows) or
+     (Length(Masks)<>Measurements.Rows) then
+    raise EStateSpaceError.Create('ProcessMasked: invalid measurement or mask shape.');
+  SetLength(Result.Steps,Measurements.Rows);
+  Work:=Self;
+  for I:=0 to High(Masks) do
+  begin
+    Result.Steps[I].ObservedIndices:=ObservedChannels(Masks[I],Measurements.Cols);
+    SetLength(Selected,Length(Result.Steps[I].ObservedIndices));
+    try
+      for J:=0 to High(Selected) do
+        Selected[J]:=Measurements[I,Result.Steps[I].ObservedIndices[J]];
+      { Prediction allocates both state fields before correction can write.
+        Commit only after the last row and its likelihood have succeeded. }
+      Work.PredictInPlace;
+      Result.Steps[I].Values:=CorrectObserved(Work,Selected,Result.Steps[I].ObservedIndices);
+      Contribution:=Result.Steps[I].Values.LogLikelihood;
+      { On x87 a narrowing store can defer an overflow beyond this row. }
+      if ((Contribution<0) and (Result.LogLikelihood < -MaxDouble-Contribution)) or
+         ((Contribution>0) and (Result.LogLikelihood > MaxDouble-Contribution)) then
+        raise EStateSpaceError.CreateFmt(
+          'ProcessMasked: cumulative log likelihood overflow at row %d.',[I]);
+      Result.LogLikelihood:=Result.LogLikelihood+Contribution;
+      RequireFinite(Result.LogLikelihood,'cumulative log likelihood','ProcessMasked');
+    except
+      on E:EMathError do
+        raise EStateSpaceError.CreateFmt('ProcessMasked: row %d: %s',[I,E.Message]);
+    end;
   end;
   Self:=Work;
 end;

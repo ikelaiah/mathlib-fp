@@ -62,9 +62,28 @@ without a partial state advance. Covariance updates use symmetry restoration
 and checked dense factors. A filter record is mutable and must not be updated
 concurrently.
 
-These are time-invariant, linear-Gaussian filtering and forecasting
-baselines. Missing observations, controls, smoothing, nonlinear filters, and
-parameter estimation are deliberately outside 1.8.
+### Missing observations in 2.21 development
+
+Use `UpdateMasked` on a multivariate filter to correct the current state.
+Pass a full measurement vector and a `TKalmanObservationMask` of the same
+length. For example, `TKalmanObservationMask.Create(True, False, True)`
+selects channels 0 and 2. Both selected readings must be finite. The filter
+ignores the middle slot even if it holds NaN or infinity. It retains the
+noise covariance between the two selected channels.
+
+The returned `TMaskedKalmanStep.ObservedIndices` maps the compact innovation
+vector and covariance in `Values` back to the original channels. With an
+all-false mask, the state stays unchanged, both arrays of indices and
+innovations are empty, the innovation covariance is `nil`, and the log
+likelihood contribution is zero.
+
+`ProcessMasked` accepts a measurement matrix and `TKalmanObservationMasks`,
+one mask per row. It predicts before every row, including the first and
+any rows with no readings. For streaming parity, call `Predict` and then
+`UpdateMasked` for each row. The batch returns independent snapshots in
+`Steps` and their total `LogLikelihood`. An empty batch leaves the filter
+unchanged. A failed batch rolls back every row. In streaming code a failed
+correction leaves the preceding prediction intact.
 
 ---
 
@@ -477,9 +496,9 @@ No other external libraries required.
   original series so the forecast returns to the original scale; forecasting
   from the differenced series alone mis-scales the result.
 - **Kalman is linear-Gaussian.** `TScalarKalmanFilter` and
-  `TMultivariateKalmanFilter` are time-invariant linear-Gaussian baselines;
-  missing observations, controls, smoothing, and nonlinear filters are outside
-  1.8.
+  `TMultivariateKalmanFilter` are time-invariant linear-Gaussian baselines.
+  Only the multivariate masked calls support missing observations. Controls,
+  smoothing, nonlinear filters and parameter estimation remain out of scope.
 - **History requirements.** `Undifference` requires at least `D` initial
   values, and `ACF` requires `MaxLag < N`.
 - **Mutable filter records.** A filter record is mutable and must not be

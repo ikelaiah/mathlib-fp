@@ -12,9 +12,9 @@
 
 ## Phase 2. Public API and implementation
 
-- [ ] Finalize mask and result types, ownership, diagnostics and failure policy.
-- [ ] Implement opt-in step and batch calls with bounded working state.
-- [ ] Test the public API against the fixtures, existing calls and rollback cases.
+- [x] Finalize mask and result types, ownership, diagnostics and failure policy.
+- [x] Implement opt-in step and batch calls with bounded working state.
+- [x] Test the public API against the fixtures, existing calls and rollback cases.
 
 ## Phase 3. Engineering qualification
 
@@ -32,12 +32,10 @@
 
 **Proceed to public API design.** The [standalone adapter](../benchmarks/MaskedKalmanFeasibility.lpr)
 matched independent joint conditioning for this two-state, three-channel
-tracker. Partial observations currently require creating a smaller filter
-and resetting the full state in the experiment. The production design
-should share the existing correction routine. The experiment passed all
+tracker. The experiment rebuilt a smaller filter for each partial
+observation. Phase 2 shares the existing correction routine. The experiment passed all
 five [acceptance criteria](spec-2.21.md#phase-1-acceptance-criteria)
-on the tested platforms. Public API parity, production error handling,
-performance and allocation bounds still require integration tests.
+on the tested platforms. The following error table describes the adapter only.
 
 The [generator](../tools/generate_masked_kalman_reference.py) produced
 [21 reference steps](../tests/MaskedKalmanFixtures.inc) using standard-library
@@ -96,7 +94,46 @@ The full-data control reaches a cumulative magnitude above 116,000.
 The [predefined bound](spec-2.21.md#phase-1-acceptance-criteria) scales
 by the larger of one and the reference magnitude.
 
+## Phase 2 results
+
+**Proceed to engineering qualification.** The [public API](spec-2.21.md#public-api)
+adds `UpdateMasked` and `ProcessMasked` to the multivariate filter. Both
+use the same Cholesky solves and Joseph update as complete observations.
+No filter history is retained. Batch output owns a snapshot per row.
+
+The [nine public API tests](../tests/TestMaskedKalman.pas) passed with
+FPC 3.2.2 in the full 1,133-test suite on checked Win64, optimized Win64
+(`-O3`) and Win32 (`-O2 -gl`). The checked Win64 run reported zero
+unfreed blocks. A separate checked Win32 build also passed the nine tests.
+
+- All 21 independent steps met the scaled 1e-11 bound. Full observations
+  agreed exactly with existing calls. Changing masks, ignored nonfinite
+  placeholders, prediction-only gaps and recovery matched the fixtures.
+- Modifying inputs or snapshots left the filter and other rows intact.
+  Copied filters advanced independently. A zero-row batch preserved state.
+- Invalid dimensions, observed NaN or infinity, an ill-conditioned
+  innovation solve and likelihood overflow preserved the starting state.
+  Win32 exposed an overflow on the third contribution after two finite
+  rows. Checking the sum before addition now raises `EStateSpaceError`
+  and rolls back the whole batch.
+- A temporary API preview retained all 3,401 declarations from 2.20.0
+  and added 11 across five types, four fields and two methods in one unit.
+  The released snapshots and version metadata remain unchanged.
+- The five Python reference tests, fixture freshness, API decisions,
+  numerical evidence and documentation checks passed.
+
 ## Reproduction
+
+To run the public tests on Windows, build from the repository root in a
+fresh directory. Use `-a` in place of the suite selector for all tests.
+
+```powershell
+$out = 'build-temp/kalman221/public'
+New-Item -ItemType Directory -Force -Path $out | Out-Null
+fpc -B -FcUTF8 -Fusrc "-FU$out" "-FE$out" -Ci -Cr -Co -Ct -Sa -gl -gh tests/TestRunner.lpr
+& "$out/TestRunner.exe" --suite=TTestMaskedKalman --format=plain
+```
+
 
 For Linux x86-64, run the [workflow commands](../.github/workflows/masked-kalman.yml)
 from the repository root. The `masked-kalman-linux` artifact contains

@@ -10,13 +10,38 @@ advance across outages and resume corrections when sensors return.
 
 The [roadmap](../docs/project/roadmap.md#kalman-filtering-with-missing-observations)
 and [checklist](todo-2.21.md) define this additive extension to
-`TMultivariateKalmanFilter`. Phase 1 proves the numerical contract using
-test code and the existing public filter only. Keep production code, public
-snapshots, packages and release metadata unchanged. Decide whether to
-integrate after measuring. Exclude imputation, smoothing, nonlinear models,
-controls, parameter fitting, new persistence formats and scalar API changes.
+`TMultivariateKalmanFilter`. Phase 1 verified the numerical contract with
+a test adapter on Windows and Linux. Phase 2 integrates the two calls in
+`TimeSeriesLib.StateSpace`. Keep released snapshots and version metadata
+unchanged. Exclude imputation, smoothing, nonlinear models, controls,
+parameter fitting, new persistence formats and scalar API changes.
 
-## Proposed behaviour
+## Public API
+
+`TKalmanObservationMask` is a dynamic array of Boolean.
+`TKalmanObservationMasks` holds one such mask per measurement row.
+
+```pascal
+function UpdateMasked(const Measurement: TDoubleArray;
+  const Mask: TKalmanObservationMask): TMaskedKalmanStep;
+function ProcessMasked(const Measurements: IDenseDoubleMatrix;
+  const Masks: TKalmanObservationMasks): TMaskedKalmanSeriesResult;
+```
+
+Each `TMaskedKalmanStep` pairs `ObservedIndices: TIntegerArray` with
+`Values: TMultivariateKalmanStep`. Entry k of `Values.Innovation` and
+row and column k of `Values.InnovationCovariance` belong to channel
+`ObservedIndices[k]`. The covariance is `nil` when no channels are present.
+`TMaskedKalmanSeriesResult` contains `Steps: TMaskedKalmanSteps`, a dynamic
+array of these records in input order, and `LogLikelihood: Double`.
+
+The filter borrows inputs for the call. Each step owns its arrays and
+matrices independently of the filter, the inputs and other steps. Assigning
+a result record to a second variable shares its managed fields under
+normal Pascal assignment rules. A failed call preserves the filter state.
+A separate `Predict` before a failed update remains committed.
+
+## Behaviour
 
 - A measurement and its Boolean mask have the full configured width m.
   True selects a finite value. Ignore the contents of unselected slots,
@@ -47,7 +72,7 @@ controls, parameter fitting, new persistence formats and scalar API changes.
 - Keep only configuration and current state between calls. For n state
   variables, observation selection needs O(d*n + d²) additional storage
   plus indices. Each requested diagnostic snapshot uses O(n² + d²) space.
-  Finalize names and result types in Phase 2. Preserve existing entry points.
+  Preserve existing entry points.
 
 ## Independent evidence
 

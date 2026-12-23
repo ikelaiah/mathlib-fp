@@ -8,6 +8,8 @@ on:
       - 'benchmarks/MaskedKalmanFeasibility.lpr'
       - 'src/TimeSeriesLib.StateSpace.pas'
       - 'tests/MaskedKalmanFixtures.inc'
+      - 'tests/TestMaskedKalman.pas'
+      - 'tests/TestRunner.lpr'
       - 'tools/generate_masked_kalman_reference.py'
       - 'tools/test_masked_kalman_reference.py'
 
@@ -52,13 +54,23 @@ jobs:
               "${flags[@]}" benchmarks/MaskedKalmanFeasibility.lpr
             HEAPTRC="log=$PWD/$out/heap.log" "$out/MaskedKalmanFeasibility" | tee "$out/run.log"
             grep -Fxq 'Masked Kalman feasibility: PASS' "$out/run.log"
+            suite="$out/public"
+            mkdir -p "$suite"
+            fpc -B -FcUTF8 -Fusrc -Futests -FU"$suite" -FE"$suite" \
+              "${flags[@]}" tests/TestRunner.lpr
+            HEAPTRC="log=$PWD/$out/public-heap.log" "$suite/TestRunner" \
+              --suite=TTestMaskedKalman --format=plain | tee "$out/public.log"
+            grep -Eq '^Number of run tests: +[1-9][0-9]*$' "$out/public.log"
+            grep -Eq '^Number of errors: +0$' "$out/public.log"
+            grep -Eq '^Number of failures: +0$' "$out/public.log"
           done
           python3 - <<'PY'
           from pathlib import Path
           from tools.qualify_release import verify_heaptrc_output
-          trace = Path("build-temp/kalman221/checked/heap.log").read_text()
-          verify_heaptrc_output(trace)
-          print(trace)
+          for name in ("heap.log", "public-heap.log"):
+              trace = (Path("build-temp/kalman221/checked") / name).read_text()
+              verify_heaptrc_output(trace)
+              print(trace)
           PY
       - name: Retain per-build errors and heap trace
         if: always()
