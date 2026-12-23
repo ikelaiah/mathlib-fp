@@ -127,7 +127,7 @@ If a task is not supported by a documented entry point, it is marked
 | Reproducible train/test split | `MLLib.MachineLearning` | `TMLKit.TrainTestSplit(X, Y, Fraction, Seed, TrainX, ...)` | [`11_machinelearning.pas`](../../examples/11_machinelearning.pas) |
 | Cluster data with k-means | `MLLib.MachineLearning` | `TMLKit.KMeans(X, K)` | [`11_machinelearning.pas`](../../examples/11_machinelearning.pas) |
 | Reduce dimensionality with PCA | `MLLib.MachineLearning` | `TMLKit.PCA(X, NComponents)`; `PCATransform` | [`11_machinelearning.pas`](../../examples/11_machinelearning.pas) |
-| Project held-out rows onto leading components (2.20 development) | `MLLib.Analysis` | [`TAnalysisKit.FitTruncatedPCA` and `TransformTruncatedPCA`](domains/machine-learning.md#truncated-pca) | [`56_truncated_pca.pas`](../../examples/56_truncated_pca.pas) |
+| Project held-out rows onto leading components | `MLLib.Analysis` | [`TAnalysisKit.FitTruncatedPCA` and `TransformTruncatedPCA`](domains/machine-learning.md#truncated-pca) | [`56_truncated_pca.pas`](../../examples/56_truncated_pca.pas) |
 
 ## GeometryLib
 

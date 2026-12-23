@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://www.freepascal.org/"><img alt="Free Pascal 3.2.2+" src="https://img.shields.io/badge/Free%20Pascal-3.2.2+-blue.svg"></a>
   <a href="https://www.lazarus-ide.org/"><img alt="Lazarus 4.8+" src="https://img.shields.io/badge/Lazarus-4.8+-blue.svg"></a>
-  <img alt="Version 2.19.0" src="https://img.shields.io/badge/version-2.19.0-brightgreen.svg">
+  <img alt="Version 2.20.0 release candidate" src="https://img.shields.io/badge/version-2.20.0--rc-blue.svg">
   <a href="https://github.com/ikelaiah/mathlib-fp/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/ikelaiah/mathlib-fp/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE.md"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-yellow.svg"></a>
   <a href="https://ikelaiah.github.io/fp-toolkit/"><img alt="Part of FP Toolkit" src="https://img.shields.io/badge/part%20of-FP%20Toolkit-1D3EC2.svg"></a>
@@ -27,9 +27,10 @@
   release-qualified automated suite.
 
 > [!NOTE]
-> **2.19.0 is the current stable release.** Rebuild with
-> `-B -dMFP_DENSE_SSE2` to enable SSE2 for compensated Double multiplication on Windows
-> and Linux x86-64. See the [release notes](docs/releases/2.19.0/release-notes.md).
+> **This checkout is the 2.20.0 release candidate.** Try the new
+> [truncated PCA example](examples/56_truncated_pca.pas) on branch
+> `codex/2.20-truncated-pca`. See the [candidate release notes](docs/releases/2.20.0/release-notes.md).
+> The stable downloads below still use `v2.19.0`.
 
 ## 🚀 Quick start
 

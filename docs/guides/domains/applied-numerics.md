@@ -316,7 +316,7 @@ and features in columns:
 - `TAnalysisKit.PCA` centers data and delegates to the shared typed SVD.
   Components are rows, scores are observation rows, singular values descend,
   and explained ratios use total centered variance.
-- [Truncated PCA](machine-learning.md#truncated-pca) in 2.20 development
+- [Truncated PCA](machine-learning.md#truncated-pca)
   fits k leading components with bounded work. [Example 56](../../../examples/56_truncated_pca.pas)
   applies the stored means to a second batch of temperature readings.
 - `KMeansPlusPlus` uses seeded k-means++ initialization, deterministic

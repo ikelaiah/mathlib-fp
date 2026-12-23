@@ -1261,7 +1261,7 @@ remain outside this release.
 
 See the [release notes](../releases/2.18.0/release-notes.md) and [qualification record](../releases/2.18.0/qualification.md).
 
-## Previous release: 2.19.0 — Opt-in SSE2 Double multiplication
+## Previous published stable release: 2.19.0 — Opt-in SSE2 Double multiplication
 
 The [activation study](../../benchmarks/simd-2.19.md) met both speed
 thresholds on Windows and Linux x86-64. Version 2.19.0 accelerates
@@ -1274,22 +1274,18 @@ See the [release notes](../releases/2.19.0/release-notes.md) and
 [qualification record](../releases/2.19.0/qualification.md).
 AVX2, FMA, ARM assembly, auto-tuning and external BLAS remain outside scope.
 
-## Next release: 2.20.0 — Truncated PCA
+## Release candidate target: 2.20.0 — Truncated PCA
 
-Provide leading-component PCA for dense real-double datasets where the existing
-full decomposition has demonstrated time or memory cost. Choose a partial SVD
-algorithm through an early benchmark/reference experiment; keep existing PCA
-unchanged. Include reusable fit/transform behavior, training means, explained
-variance, reconstruction diagnostics, and explicit work/convergence limits.
+The [candidate](../releases/2.20.0/release-notes.md) adds an opt-in fit
+and transform for dense Double matrices. [Example 56](../../examples/56_truncated_pca.pas)
+fits on training observations and reconstructs a separate sensor batch.
+Existing PCA calls keep their full decomposition.
 
-- Activation gate: publish representative shapes and required accuracy showing
-  a useful measured resource improvement over existing full PCA. If this fails,
-  defer or replace the slot rather than shipping a renamed full decomposition.
-- Gate: compare residuals, orthogonality, explained variance, reconstruction,
-  and invariant subspaces against full SVD, including repeated singular values,
-  rank deficiency, constant columns, and exhausted budgets.
-- Gate: document algorithm/state determinism, supported ranks and memory bounds;
-  fit preprocessing on training rows and demonstrate held-out transformation.
+All three [primary workloads](../../benchmarks/truncated-pca-2.20.md#integrated-library-results)
+passed the time and heap criteria on Win64 and Linux x86-64.
+The [numerical checks](../releases/2.20.0/numerical-evidence-provenance.md)
+cover repeated directions, rank loss and exhaustion. See the
+[qualification record](../releases/2.20.0/qualification.md) for platform coverage.
 
 Sparse/matrix-free inputs, incremental PCA, GPU paths, and automatic solver
 dispatch are deferred. At this checkpoint, rerun integrated validation,

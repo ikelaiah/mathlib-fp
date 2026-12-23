@@ -444,7 +444,7 @@ Finds arbitrarily-shaped clusters without specifying K. Points in low-density re
 
 ### Truncated PCA
 
-In the 2.20 development branch, use `MLLib.Analysis` for a dense Double
+Use `MLLib.Analysis` for a dense Double
 matrix when you want a few leading directions and the remaining singular
 values fall away quickly. Fit on training rows only. New rows must use
 the same features in the same order and units.

@@ -30,6 +30,8 @@
 
 ## Release candidate and publication
 
-- [ ] Align version metadata, finalize release documentation, API snapshots and versioned numerical and performance evidence.
+- [x] Align the candidate version and Lazarus package, keep stable downloads on 2.19.0 and prepare the [release notes](../docs/releases/2.20.0/release-notes.md).
+- [x] Regenerate both [API files](../docs/reference/index.md) twice with identical bytes. The 3,385 previous declaration records are unchanged and the 16 additions are confined to MLLib.Analysis.
+- [x] Update the versioned [numerical catalogue](../docs/releases/2.20.0/numerical-evidence.json) and [performance contract](../docs/releases/2.20.0/performance-evidence.json). Add fixture and mutation checks to offline qualification.
 - [ ] Run full release qualification on clean Windows and Linux archives.
 - [ ] Qualify, publish and verify the tagged release.
