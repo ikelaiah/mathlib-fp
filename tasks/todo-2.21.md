@@ -28,7 +28,10 @@
 ## Release candidate and publication
 
 - [x] Align version metadata, [release notes](../docs/releases/2.21.0/release-notes.md) and [API snapshot](../docs/reference/api/public-api-2.21.0.json).
-- [ ] Run clean-archive qualification and review the evidence.
+- [x] Qualify [candidate 83a576a](../docs/releases/2.21.0/qualification.md) from checksummed archives. All [178 Linux and 179 Windows checks](https://github.com/ikelaiah/mathlib-fp/actions/runs/51422773139) passed.
+- [x] Verify both hosted evidence digests, both enclosed offline ZIP checksums and all 34 locally rebuilt documentation versions.
+- [x] Verify Win32 fallback, both Lazarus package builds and the sensor workflow in a fresh profile. Confirm all 3,401 prior declarations and 131 compatibility declarations are intact.
+- [x] Repeat all 179 checks on [local Win64](../docs/releases/2.21.0/qualification-win64.json) and [review FFT timing advisories](../docs/releases/2.21.0/qualification.md#local-win64-timing-review) against 2.20.0. The benchmark binaries matched byte for byte.
 - [ ] Promote, merge, verify main CI, publish and verify downloads.
 
 ## Phase 1 results
