@@ -1,4 +1,4 @@
-# mathlib-fp 2.20.0 release candidate
+# mathlib-fp 2.20.0 release notes
 
 Use `TAnalysisKit.FitTruncatedPCA` when you need a few leading directions
 from a dense Double matrix. Keep the returned model and call
@@ -6,12 +6,12 @@ from a dense Double matrix. Keep the returned model and call
 The [sensor example](../../../examples/56_truncated_pca.pas) reconstructs
 a warmer batch of readings from two scores per observation.
 
-## Trying the candidate
+## Getting started
 
-Check out `codex/2.20-truncated-pca` and rebuild with FPC 3.2.2. The new
+Download [v2.20.0](https://github.com/ikelaiah/mathlib-fp/releases/tag/v2.20.0)
+or check out the tag and rebuild with FPC 3.2.2. The new
 calls live in `MLLib.Analysis` and need no additional library or compiler
-define. See the [walkthrough](workflow-qualification.md). The latest stable
-download remains [v2.19.0](https://github.com/ikelaiah/mathlib-fp/releases/tag/v2.19.0).
+define. See the [walkthrough](workflow-qualification.md).
 
 The [API reference](../../reference/api/reference-2.20.0.md) adds 16
 declarations in one unit. Existing callers can keep both full PCA entry

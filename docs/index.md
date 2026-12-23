@@ -12,7 +12,7 @@ Use the [task index](guides/tasks.md), browse [domain guides](guides/domains/ind
 
 ## I need exact behaviour
 
-The 2.20.0 release candidate adds [truncated PCA](guides/domains/machine-learning.md#truncated-pca).
+Version 2.20.0 adds [truncated PCA](guides/domains/machine-learning.md#truncated-pca).
 Consult the [2.20.0 API reference](reference/api/reference-2.20.0.md),
 [capability inventory](reference/capabilities.md),
 [support matrix](project/support.md), and

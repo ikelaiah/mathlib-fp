@@ -1,10 +1,10 @@
 # Supported platform matrix
 
-## 2.20.0 release candidate
+## Version 2.20.0 support for truncated PCA
 
 The [truncated PCA workflow](../releases/2.20.0/workflow-qualification.md)
 uses the existing Double matrix implementation without a build define.
-The [candidate evidence](../releases/2.20.0/qualification.md) distinguishes
+The [qualification record](../releases/2.20.0/qualification.md) distinguishes
 x86-64 comparisons with full SVD from Win32 functional tests.
 
 ## Version 2.19.0 support for Double multiplication

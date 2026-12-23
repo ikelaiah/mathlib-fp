@@ -1,6 +1,6 @@
-# 2.20.0 candidate qualification
+# 2.20.0 release qualification
 
-## Clean archives
+## Candidate clean archives
 
 [Candidate c91d5ce](https://github.com/ikelaiah/mathlib-fp/commit/c91d5ce1e4e4937456225be03704d06ddfcb6896)
 passed [CI](https://github.com/ikelaiah/mathlib-fp/actions/runs/51242309250),

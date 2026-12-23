@@ -64,7 +64,7 @@ Target qualifications and platform-specific limitations are defined by the
 | Opt-in parallel dense multiplication | Stable | Single/double real/complex | Caller-chosen 1–64 workers, bitwise equal to the serial blocked kernel; multiplication only |
 | General automatic parallel/SIMD dispatch | Unsupported | — | No thread pool, global parallel setting, or vector-intrinsic API |
 
-[Example 56](../../examples/56_truncated_pca.pas) uses the [2.20.0 candidate API](api/reference-2.20.0.md)
+[Example 56](../../examples/56_truncated_pca.pas) uses the [2.20.0 API](api/reference-2.20.0.md)
 to reconstruct a held-out sensor batch. The [integrated benchmarks](../../benchmarks/truncated-pca-2.20.md#integrated-library-results)
 compare the public fit with full PCA on Linux and Win64.
 

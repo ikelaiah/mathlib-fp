@@ -37,5 +37,6 @@
 - [x] Pass all 174 local Win64 checks, Win32 ABI and checked optimized tests, both Lazarus packages and a fresh package consumer. Verify the combined documentation ZIP and all 33 version entries.
 - [x] Pass [ordinary CI](https://github.com/ikelaiah/mathlib-fp/actions/runs/51242309250) and [PCA qualification](https://github.com/ikelaiah/mathlib-fp/actions/runs/51242309236).
 - [x] Review [two local FFT timing flags](../docs/releases/2.20.0/qualification.md#performance-review) against 2.19.0. Both binaries matched the qualification executable. Keep the original thresholds and results.
-- [ ] Promote the candidate, merge the PR and verify CI on the resulting main commit.
+- [x] Promote 2.20.0, align downloads and security support, and move the [roadmap](../docs/project/roadmap.md#next-release-2210--scope-under-review) to 2.21.0.
+- [ ] Merge PR #91 and verify CI on the resulting main commit.
 - [ ] Tag, publish, qualify and verify the release downloads.

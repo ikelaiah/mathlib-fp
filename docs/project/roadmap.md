@@ -1261,7 +1261,7 @@ remain outside this release.
 
 See the [release notes](../releases/2.18.0/release-notes.md) and [qualification record](../releases/2.18.0/qualification.md).
 
-## Previous published stable release: 2.19.0 — Opt-in SSE2 Double multiplication
+## Previous release: 2.19.0 — Opt-in SSE2 Double multiplication
 
 The [activation study](../../benchmarks/simd-2.19.md) met both speed
 thresholds on Windows and Linux x86-64. Version 2.19.0 accelerates
@@ -1274,9 +1274,9 @@ See the [release notes](../releases/2.19.0/release-notes.md) and
 [qualification record](../releases/2.19.0/qualification.md).
 AVX2, FMA, ARM assembly, auto-tuning and external BLAS remain outside scope.
 
-## Release candidate target: 2.20.0 — Truncated PCA
+## Previous release: 2.20.0 — Truncated PCA
 
-The [candidate](../releases/2.20.0/release-notes.md) adds an opt-in fit
+[Version 2.20.0](../releases/2.20.0/release-notes.md) adds an opt-in fit
 and transform for dense Double matrices. [Example 56](../../examples/56_truncated_pca.pas)
 fits on training observations and reconstructs a separate sensor batch.
 Existing PCA calls keep their full decomposition.
@@ -1288,10 +1288,15 @@ cover repeated directions, rank loss and exhaustion. See the
 [qualification record](../releases/2.20.0/qualification.md) for platform coverage.
 
 Sparse/matrix-free inputs, incremental PCA, GPU paths, and automatic solver
-dispatch are deferred. At this checkpoint, rerun integrated validation,
-deployment, linear-algebra, special-function, and DSP workflows, review the
-deferred workflow scopes against user demand, and review compatibility debt;
-completion of 2.20 does not itself trigger 3.0.
+dispatch remain deferred.
+
+## Next release: 2.21.0 — Scope under review
+
+Use the [2.20.0 qualification results](../releases/2.20.0/qualification.md)
+and reported application needs to select the next compatible improvement.
+Review the [deferred workflows](#deferred-workflow-scopes) in dependency
+order. No feature has been selected for 2.21.0. The additive PCA changes
+preserve all previous declarations and require no migration.
 
 ## Deferred workflow scopes
 
@@ -1455,7 +1460,7 @@ Causal-inference tooling is not implied.
 - NMF;
 - ICA;
 - PLS/CCA;
-- incremental PCA. The [2.20.0 candidate](../releases/2.20.0/release-notes.md) covers dense truncated PCA.
+- incremental PCA. [Version 2.20.0](../releases/2.20.0/release-notes.md) covers dense truncated PCA.
 - additional dimensionality-reduction techniques only where numerical and
   maintenance gates are clear.
 
