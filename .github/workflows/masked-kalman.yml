@@ -1,4 +1,4 @@
-name: Masked Kalman feasibility
+name: Masked Kalman validation
 
 on:
   pull_request:
@@ -6,6 +6,11 @@ on:
     paths:
       - '.github/workflows/masked-kalman.yml'
       - 'benchmarks/MaskedKalmanFeasibility.lpr'
+      - 'benchmarks/MaskedKalmanEvidence.lpr'
+      - 'benchmarks/run_masked_kalman.py'
+      - 'tools/check_masked_kalman_mutations.py'
+      - 'tools/targeted_mutations.py'
+      - 'tools/run_numerical_mutation.py'
       - 'src/TimeSeriesLib.StateSpace.pas'
       - 'tests/MaskedKalmanFixtures.inc'
       - 'tests/TestMaskedKalman.pas'
@@ -72,10 +77,16 @@ jobs:
               verify_heaptrc_output(trace)
               print(trace)
           PY
-      - name: Retain per-build errors and heap trace
+      - name: Check isolated faults against the public suite
+        run: python3 tools/check_masked_kalman_mutations.py
+      - name: Measure public batch and streaming calls
+        run: python3 benchmarks/run_masked_kalman.py
+      - name: Retain validation logs, heap traces and measurements
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: masked-kalman-linux
-          path: build-temp/kalman221/*/*.log
+          path: |
+            build-temp/kalman221/*/*.log
+            build-temp/kalman221/performance/results.json
           if-no-files-found: warn

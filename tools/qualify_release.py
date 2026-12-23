@@ -720,6 +720,23 @@ def main() -> int:
                  "--work-dir", str(qualification.work / "truncated-pca-mutations")],
                 timeout=1800,
             )
+        if tuple(int(part) for part in args.release.split('.')) >= (2, 21, 0):
+            qualification.run(
+                "masked-kalman-reference",
+                [sys.executable, str(ROOT / "tools/test_masked_kalman_reference.py")],
+            )
+            qualification.run(
+                "masked-kalman-fixture",
+                [sys.executable, str(ROOT / "tools/generate_masked_kalman_reference.py"),
+                 "--check"],
+            )
+            qualification.run(
+                "masked-kalman-mutations",
+                [sys.executable, str(ROOT / "tools/check_masked_kalman_mutations.py"),
+                 "--compiler", args.compiler,
+                 "--work-dir", str(qualification.work / "masked-kalman-mutations")],
+                timeout=1800,
+            )
         convergence_gate(qualification)
         portability_gate(qualification, args.compiler)
         if not args.skip_package:
