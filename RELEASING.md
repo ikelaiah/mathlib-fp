@@ -32,6 +32,10 @@ Use this checklist for every mathlib-fp release.
   `logs/simd-integrated.log` and retain `simd-integrated/samples.csv`.
   A timing review needs investigation before promotion. A bit mismatch,
   missing sample or surviving mutation fails qualification.
+- [ ] From 2.20.0, verify the regenerated truncated PCA fixture and all ten
+  targeted mutations on both clean archives. Review the independent SVD
+  and resource comparisons in the [PCA report](benchmarks/truncated-pca-2.20.md)
+  separately. Their NumPy reference runs outside the offline suite.
 - [ ] Register `packages/lazarus/mathlib_fp.lpk` as a package link in a clean
   Lazarus profile and compile a small consumer project. This is a runtime-only
   package and is not installed into the IDE.

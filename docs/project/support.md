@@ -1,5 +1,12 @@
 # Supported platform matrix
 
+## Version 2.20.0 support for truncated PCA
+
+The [truncated PCA workflow](../releases/2.20.0/workflow-qualification.md)
+uses the existing Double matrix implementation without a build define.
+The [qualification record](../releases/2.20.0/qualification.md) distinguishes
+x86-64 comparisons with full SVD from Win32 functional tests.
+
 ## Version 2.19.0 support for Double multiplication
 
 See the [qualification record](../releases/2.19.0/qualification.md).
@@ -64,16 +71,16 @@ and the frozen 1.10.0 baseline adds no target-matrix change.
 
 ## Support tiers and current evidence
 
-The 2.19.0 tag passed both hosted
-[primary clean-archive profiles](https://github.com/ikelaiah/mathlib-fp/actions/runs/50398279752).
-The [release record](../releases/2.19.0/qualification.md#published-release)
-includes the verified downloads and the earlier local candidate results.
+The 2.20.0 release candidate passed both hosted
+[clean-archive profiles](https://github.com/ikelaiah/mathlib-fp/actions/runs/51242300670).
+See the [qualification record](../releases/2.20.0/qualification.md)
+for checksums, secondary coverage and the local timing review.
 
 | Tier | Compiler | OS / CPU | Pointer width | `Single` / `Double` / `Extended` storage | Last retained successful evidence | Exact profile |
 | --- | --- | --- | --- | --- | --- | --- |
-| Primary | FPC 3.2.2 | Windows x86-64 | 64-bit | 4 / 8 / 8 bytes | 2.19.0 tagged clean-archive qualification, 2026-12-19 | P-Windows |
-| Primary | FPC 3.2.2 | Linux x86-64 | 64-bit | 4 / 8 / 10 bytes | 2.19.0 tagged clean-archive qualification, 2026-12-19 | P-Linux |
-| Secondary | FPC 3.2.2 | Windows i386 | 32-bit | 4 / 8 / 10 bytes | [2.19.0 suite and package](https://github.com/ikelaiah/mathlib-fp/actions/runs/50396682321/job/155488375398), 2026-12-19 | S-Win32 |
+| Primary | FPC 3.2.2 | Windows x86-64 | 64-bit | 4 / 8 / 8 bytes | 2.20.0 candidate clean-archive qualification, 2026-12-23 | P-Windows |
+| Primary | FPC 3.2.2 | Linux x86-64 | 64-bit | 4 / 8 / 10 bytes | 2.20.0 candidate clean-archive qualification, 2026-12-23 | P-Linux |
+| Secondary | FPC 3.2.2 | Windows i386 | 32-bit | 4 / 8 / 10 bytes | [2.20.0 candidate suite and package](https://github.com/ikelaiah/mathlib-fp/actions/runs/51242309250/job/158281474145), 2026-12-23 | S-Win32 |
 
 Evidence dates and refs apply to the listed configurations.
 

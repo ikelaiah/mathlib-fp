@@ -316,6 +316,9 @@ and features in columns:
 - `TAnalysisKit.PCA` centers data and delegates to the shared typed SVD.
   Components are rows, scores are observation rows, singular values descend,
   and explained ratios use total centered variance.
+- [Truncated PCA](machine-learning.md#truncated-pca)
+  fits k leading components with bounded work. [Example 56](../../../examples/56_truncated_pca.pas)
+  applies the stored means to a second batch of temperature readings.
 - `KMeansPlusPlus` uses seeded k-means++ initialization, deterministic
   tie-breaking, a finite iteration limit, and an inspectable `Converged`
   result.
@@ -382,6 +385,7 @@ Arrays are zero-indexed.
 | Streaming FIR | O(block*taps) | O(taps) state plus output |
 | Online statistics update/merge | O(1) | O(1) |
 | PCA | typed compact SVD cost | centered matrix, factors, scores |
+| Truncated PCA (n rows, p features, b = min(k+4,n−1,p)) | O(n p b + n b²) plus a p × b Jacobi SVD per iteration | O(n p + (n+p)b + b²) including centered data and scores |
 | k-means++ | O(iterations*rows*features*clusters) | labels, centroids, distances |
 | Hierarchical clustering | O(rows^3) portable baseline | O(rows^2) distances/state |
 | Decision forest | data/tree/depth dependent | owned trees plus O(rows) bootstrap/OOB state |

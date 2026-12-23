@@ -442,6 +442,79 @@ Finds arbitrarily-shaped clusters without specifying K. Points in low-density re
 
 ## Dimensionality Reduction
 
+### Truncated PCA
+
+Use `MLLib.Analysis` for a dense Double
+matrix when you want a few leading directions and the remaining singular
+values fall away quickly. Fit on training rows only. New rows must use
+the same features in the same order and units.
+
+```pascal
+// Fit: TTruncatedPCAResult, Model: TTruncatedPCAModel
+// Training, HeldOut and Projected: IDenseDoubleMatrix
+Fit := TAnalysisKit.FitTruncatedPCA(Training, 4);
+Model := Fit.Model;
+Projected := TAnalysisKit.TransformTruncatedPCA(Model, HeldOut);
+```
+
+For n training rows and p features, request `1 <= k < min(n-1, p)`.
+Use finite observations with nonzero centered energy. The model owns the
+training means and k component rows. A model can outlive the observations
+and the fit result. Treat its fields as read-only because record copies
+share storage. Transform subtracts the stored means and returns a new
+matrix with k columns. To standardize features, fit `FitStandardization`
+on the training set and apply that same model to both batches before PCA.
+
+#### Reconstructing new observations
+
+[Example 56](../../../examples/56_truncated_pca.pas) represents 96 samples
+from 12 synthetic temperature sensors with two scores per observation.
+It transforms 32 new samples taken at different times during a cycle
+that is 2 °C warmer. For each observation i and feature j, reconstruct
+`Mean[j] + sum(Projected[i,c] * Components[c,j])` over the k components.
+Reusing training means preserves the new batch's temperature shift.
+
+| Measurement | Example result |
+| --- | ---: |
+| Training variance retained | 99.705% |
+| Relative training reconstruction error | 0.054337 |
+| Held-out RMSE using the training means alone | 3.1056 °C |
+| Held-out RMSE after reconstruction | 0.1291 °C |
+
+For a centered training matrix A, `ExplainedVariance[c]` is the sample
+variance `s[c]²/(n-1)`. `ExplainedRatio[c]` uses the entire centered
+energy `s[c]²/||A||²_F`, including discarded directions.
+`RelativeReconstructionError` measures `||A - Scores * Components||_F / ||A||_F`
+on training data. Evaluate held-out error separately in the original units.
+
+#### Work, convergence and failure
+
+Each step orthogonalizes a block of width `b = min(k+4, n-1, p)` twice
+and factors a p by b projection with a Jacobi SVD. Dependent columns
+can reduce b. The centered data copy and thin factors require
+O(n p + (n+p)b + b²) working storage. Only O(p k + p) values are needed
+to retain the model. Each new row takes O(p k) work.
+
+The optional third argument bounds `Iterations` to 1–32 (default 32),
+including verification. `RelativeResidual` is the largest residual of
+either singular equation divided by its singular value. Both equations
+must meet 1e-9 for every retained direction. If a narrower block leaves
+enough residual energy to hide a larger direction, a second start must
+agree on the leading singular values to 1e-7 relative error. A local
+generator seeded with 220 gives repeatable starts within a build. Component
+signs and bases in tied spaces can differ. Compare projections or subspaces.
+
+| Failure | Response |
+| --- | --- |
+| `ETruncatedPCARankError` | Check constant or redundant features and reduce k. The kth projected singular value must exceed `max(1e-12, max(n,p) * 2^-52) * s[0]`. |
+| `ETruncatedPCAConvergenceError` | Check the work limit. For slow spectral decay or disagreement between starts, consider full `TAnalysisKit.PCA`. |
+| Other `EAnalysisError` | Check matrix dimensions, nonfinite values and the range of sample variances. |
+
+Fit returns no model on failure. Full PCA remains an explicit choice,
+especially for near-full ranks or very few features. See the
+[numerical contract](../../../tasks/spec-2.20.md) and
+[integrated results](../../../benchmarks/truncated-pca-2.20.md#integrated-library-results).
+
 ### PCA
 
 ```pascal

@@ -707,6 +707,19 @@ def main() -> int:
             )
         if tuple(int(part) for part in args.release.split('.')) >= (2, 19, 0):
             simd_gates(qualification, args.compiler, not args.skip_benchmark)
+        if tuple(int(part) for part in args.release.split('.')) >= (2, 20, 0):
+            qualification.run(
+                "truncated-pca-fixture",
+                [sys.executable, str(ROOT / "tools/generate_truncated_pca_reference.py"),
+                 "--check"],
+            )
+            qualification.run(
+                "truncated-pca-mutations",
+                [sys.executable, str(ROOT / "tools/check_truncated_pca_mutations.py"),
+                 "--compiler", args.compiler,
+                 "--work-dir", str(qualification.work / "truncated-pca-mutations")],
+                timeout=1800,
+            )
         convergence_gate(qualification)
         portability_gate(qualification, args.compiler)
         if not args.skip_package:

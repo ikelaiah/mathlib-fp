@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [2.20.0] - 2026-12-23
+
+### Added
+
+- Fit a few leading components of a dense Double matrix with
+  `TAnalysisKit.FitTruncatedPCA`. The result includes training scores,
+  sample variances, explained fractions, residuals and reconstruction error.
+- Project new rows using the stored training means and components with
+  `TransformTruncatedPCA`. See the [sensor example](examples/56_truncated_pca.pas).
+- Handle insufficient numerical rank and convergence failures explicitly.
+  The [work limit and guidance](docs/guides/domains/machine-learning.md#truncated-pca)
+  apply only to the new calls. Existing PCA methods retain their behaviour.
+
 ## [2.19.0] - 2026-12-19
 
 ### Added
