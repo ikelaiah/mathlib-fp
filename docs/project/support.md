@@ -71,16 +71,16 @@ and the frozen 1.10.0 baseline adds no target-matrix change.
 
 ## Support tiers and current evidence
 
-The 2.20.0 release candidate passed both hosted
-[clean-archive profiles](https://github.com/ikelaiah/mathlib-fp/actions/runs/51242300670).
+The 2.20.0 tag passed both hosted
+[clean-archive profiles](https://github.com/ikelaiah/mathlib-fp/actions/runs/51308512721).
 See the [qualification record](../releases/2.20.0/qualification.md)
 for checksums, secondary coverage and the local timing review.
 
 | Tier | Compiler | OS / CPU | Pointer width | `Single` / `Double` / `Extended` storage | Last retained successful evidence | Exact profile |
 | --- | --- | --- | --- | --- | --- | --- |
-| Primary | FPC 3.2.2 | Windows x86-64 | 64-bit | 4 / 8 / 8 bytes | 2.20.0 candidate clean-archive qualification, 2026-12-23 | P-Windows |
-| Primary | FPC 3.2.2 | Linux x86-64 | 64-bit | 4 / 8 / 10 bytes | 2.20.0 candidate clean-archive qualification, 2026-12-23 | P-Linux |
-| Secondary | FPC 3.2.2 | Windows i386 | 32-bit | 4 / 8 / 10 bytes | [2.20.0 candidate suite and package](https://github.com/ikelaiah/mathlib-fp/actions/runs/51242309250/job/158281474145), 2026-12-23 | S-Win32 |
+| Primary | FPC 3.2.2 | Windows x86-64 | 64-bit | 4 / 8 / 8 bytes | 2.20.0 tagged clean-archive qualification, 2026-12-23 | P-Windows |
+| Primary | FPC 3.2.2 | Linux x86-64 | 64-bit | 4 / 8 / 10 bytes | 2.20.0 tagged clean-archive qualification, 2026-12-23 | P-Linux |
+| Secondary | FPC 3.2.2 | Windows i386 | 32-bit | 4 / 8 / 10 bytes | [2.20.0 suite and package](https://github.com/ikelaiah/mathlib-fp/actions/runs/51307222642/job/158496867399), 2026-12-23 | S-Win32 |
 
 Evidence dates and refs apply to the listed configurations.
 

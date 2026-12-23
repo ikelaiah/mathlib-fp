@@ -38,5 +38,8 @@
 - [x] Pass [ordinary CI](https://github.com/ikelaiah/mathlib-fp/actions/runs/51242309250) and [PCA qualification](https://github.com/ikelaiah/mathlib-fp/actions/runs/51242309236).
 - [x] Review [two local FFT timing flags](../docs/releases/2.20.0/qualification.md#performance-review) against 2.19.0. Both binaries matched the qualification executable. Keep the original thresholds and results.
 - [x] Promote 2.20.0, align downloads and security support, and move the [roadmap](../docs/project/roadmap.md#next-release-2210--scope-under-review) to 2.21.0.
-- [ ] Merge PR #91 and verify CI on the resulting main commit.
-- [ ] Tag, publish, qualify and verify the release downloads.
+- [x] Merge [PR #91](https://github.com/ikelaiah/mathlib-fp/pull/91) as `8528770` and verify [Linux and Windows CI on main](https://github.com/ikelaiah/mathlib-fp/actions/runs/51307222642).
+- [x] Publish [v2.20.0](https://github.com/ikelaiah/mathlib-fp/releases/tag/v2.20.0) from that commit. Verify all three archive checksums and all six GitHub asset digests.
+- [x] Compare the 774 files in each source download with the tag. Build the README and a fresh Lazarus PCA consumer from GitHub’s automatic ZIP.
+- [x] Verify [documentation deployment](https://github.com/ikelaiah/mathlib-fp/actions/runs/51308512832), the live guide and all 33 versions in the offline ZIP.
+- [x] Confirm all [173 Linux and 174 Windows checks on the tag](https://github.com/ikelaiah/mathlib-fp/actions/runs/51308512721). See the [published checksums](../docs/releases/2.20.0/qualification.md#published-release).
