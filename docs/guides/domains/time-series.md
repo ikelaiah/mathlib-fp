@@ -64,6 +64,24 @@ concurrently.
 
 ### Missing observations in 2.21 development
 
+[Example 57](../../../examples/57_sensor_dropout.pas) tracks position
+and velocity every half second. Its three channels measure position,
+velocity and an estimate of position half a second earlier. The receiver
+provides a validity flag for each channel. At 1.0 seconds only channels
+0 and 2 report. The compact innovation at index 1 therefore belongs to
+channel 2. At 2.0 and 2.5 seconds the receiver loses all three channels.
+
+| Time (s) | Channels | Estimated position (m) | Position standard deviation (m) | Row log likelihood |
+| ---: | --- | ---: | ---: | ---: |
+| 1.5 | 1 | 3.0524 | 0.4967 | -0.5033 |
+| 2.0 | None | 3.3871 | 0.6613 | 0 |
+| 2.5 | None | 3.7218 | 0.8387 | 0 |
+| 3.0 | 0, 1, 2 | 4.4072 | 0.3991 | -2.4187 |
+
+During the outage the estimate advances with the last velocity.
+The square root of the position variance grows on each prediction.
+When readings resume the correction reduces that uncertainty.
+
 Use `UpdateMasked` on a multivariate filter to correct the current state.
 Pass a full measurement vector and a `TKalmanObservationMask` of the same
 length. For example, `TKalmanObservationMask.Create(True, False, True)`
@@ -84,6 +102,22 @@ any rows with no readings. For streaming parity, call `Predict` and then
 `Steps` and their total `LogLikelihood`. An empty batch leaves the filter
 unchanged. A failed batch rolls back every row. In streaming code a failed
 correction leaves the preceding prediction intact.
+
+For d observed channels, select rows of the observation matrix H and
+the matching rows **and columns** of the noise covariance R. Compute
+the innovation v and its covariance S on this reduced system. The
+Cholesky factor supplies the solve and log determinant for the row
+contribution `-0.5 * (d * ln(2*pi) + ln(det(S)) + v' * solve(S,v))`.
+The Joseph covariance update uses the same reduced H and R. The filter
+adds no diagonal jitter. A failed innovation solve raises `EStateSpaceError`.
+
+Choose streaming for long series when you only need the latest estimate.
+A batch retains every diagnostic until the caller releases its result.
+For bounded blocks, process successive matrices on the same filter.
+A later failure leaves earlier successful blocks committed.
+[Measurements and heap accounting](../../../benchmarks/masked-kalman-2.21.md)
+compare the two paths on the same masks. Neither call infers missingness
+from NaN, fills gaps with synthetic measurements or smooths earlier states.
 
 ---
 

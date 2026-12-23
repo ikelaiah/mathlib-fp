@@ -18,9 +18,12 @@
 
 ## Phase 3. Engineering qualification
 
-- [ ] Add targeted mutations, a sensor-dropout example and performance and memory measurements.
-- [ ] Update the engineering guides, capability inventory and numerical evidence.
-- [ ] Verify Windows and Linux agreement and Win32 compatibility.
+- [x] Detect [13 isolated faults](../tools/check_masked_kalman_mutations.py) on Win64 and [Linux](https://github.com/ikelaiah/mathlib-fp/actions/runs/51323830486/job/158553529647) with passing controls.
+- [x] Compare [public batch and streaming timings and memory](../benchmarks/masked-kalman-2.21.md) for two lengths and five workloads on both x86-64 hosts.
+- [x] Add [example 57](../examples/57_sensor_dropout.pas) with checked output through partial failures, a two-step outage and recovery. Verify Win32 and Win64 agree.
+- [x] Update the [time series](../docs/guides/domains/time-series.md#missing-observations-in-221-development) and [applied numerics](../docs/guides/domains/applied-numerics.md) guides and both [capability inventories](../docs/reference/capabilities.md).
+- [x] Record [numerical evidence](#phase-3-results) and include reference, fixture freshness and mutation checks in offline qualification for 2.21 and later.
+- [x] Repeat all 1,133 tests on checked and optimized Win64 and optimized Win32. Build and run all 58 examples, verify 39 output contracts and compile 27 documentation fragments.
 
 ## Release candidate and publication
 
@@ -122,7 +125,42 @@ unfreed blocks. A separate checked Win32 build also passed the nine tests.
 - The five Python reference tests, fixture freshness, API decisions,
   numerical evidence and documentation checks passed.
 
+## Phase 3 results
+
+**Ready for release candidate preparation.** The [Win64](../benchmarks/masked-kalman-win64-2.21.json)
+and [Linux](../benchmarks/masked-kalman-linux-2.21.json) reports use FPC
+3.2.2 with `-O3` and matching source hashes. All ten paired runs agreed
+exactly on final means, covariances, log likelihoods and heap metrics.
+The [comparison](../benchmarks/compare_masked_kalman.py) allows a scaled
+numerical difference of 1e-11. Timing is host specific.
+
+At 10,000 rows with changing masks, batch medians were 17.34 microseconds
+per row on Win64 and 8.10 on Linux. Streaming medians were 18.94 and 8.71,
+respectively. The peak additional Pascal heap for streaming stayed at 6,752
+bytes for both 1,000 and 10,000 rows. Retaining the batch diagnostics grew
+the peak from 647,968 to 6,436,768 bytes. The baseline excludes the
+prebuilt input matrix, masks and initial model.
+
+The nine public tests passed in checked and optimized Linux builds and
+on both Windows targets. They compare the 21 reference steps with the
+original scaled bound and require exact complete-data parity. Checked
+Linux and Win64 heap traces showed zero unfreed blocks. Example 57 also
+passed checked Win32 and Win64 builds without leaks. Its position standard
+deviation rose from 0.4967 m to 0.8387 m across the gap and fell to 0.3991 m
+when all sensors returned.
+
+The [shared mutation runner](../tools/targeted_mutations.py) requires
+a successful control and a single assertion failure in the selected test.
+All 13 Kalman and 10 existing PCA faults were detected locally and on
+[Linux](https://github.com/ikelaiah/mathlib-fp/actions/runs/51323830514).
+The inventory marks the new capability as in development. Versioned release
+catalogues and API snapshots remain for the candidate.
+
 ## Reproduction
+
+For mutation tests, timings, heap accounting and the comparison command,
+see the [benchmark procedure](../benchmarks/masked-kalman-2.21.md#numerical-checks-and-reproduction).
+
 
 To run the public tests on Windows, build from the repository root in a
 fresh directory. Use `-a` in place of the suite selector for all tests.
@@ -134,10 +172,9 @@ fpc -B -FcUTF8 -Fusrc "-FU$out" "-FE$out" -Ci -Cr -Co -Ct -Sa -gl -gh tests/Test
 & "$out/TestRunner.exe" --suite=TTestMaskedKalman --format=plain
 ```
 
-
 For Linux x86-64, run the [workflow commands](../.github/workflows/masked-kalman.yml)
 from the repository root. The `masked-kalman-linux` artifact contains
-the checked and optimized logs and checked heap trace.
+the checked and optimized logs, heap traces, mutation logs and benchmark report.
 
 From the repository root in PowerShell, use the Win64 compiler on PATH.
 Omit `--check` to regenerate the fixture. Use a fresh output directory for

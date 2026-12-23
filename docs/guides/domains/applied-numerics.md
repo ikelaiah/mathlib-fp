@@ -365,8 +365,23 @@ definiteness where required. A complete measurement matrix is processed on a
 working copy, so invalid input or a numerical failure leaves the filter
 unchanged.
 
-Both stable models are time-invariant and linear-Gaussian. Controlled systems,
-missing observations, smoothing, and parameter estimation remain open.
+For [sensor dropouts](time-series.md#missing-observations-in-221-development)
+in 2.21 development, select `UpdateMasked` for a correction after an explicit
+prediction or `ProcessMasked` for one prediction per matrix row. A row with
+no valid channels still advances time in the batch. Retain `ObservedIndices`
+with each innovation so it can be mapped to the correct sensors.
+[Example 57](../../../examples/57_sensor_dropout.pas) shows the increase
+in uncertainty across a two-step outage.
+
+For n state variables, m configured channels and d observed channels, scanning
+the mask costs O(m). Selecting the reduced model requires O(d*n + d^2) extra
+storage. The filter keeps the configuration, n means and an n by n covariance.
+A batch adds O(n^2 + d^2) output per row. Changing a returned snapshot leaves
+the filter and other rows intact. Copies of an individual result record share
+managed fields under Pascal assignment rules.
+
+Both models are time-invariant and linear-Gaussian. Controls, smoothing
+and parameter estimation remain open.
 
 ## Complexity, ownership, and errors
 
@@ -392,6 +407,7 @@ Arrays are zero-indexed.
 | k-d query | average sublinear; O(rows) worst case | O(k + tree depth) |
 | Scalar Kalman sample | O(1) | O(1) state |
 | Multivariate Kalman sample | dense factor/solve cost | state and observation covariance workspaces |
+| Masked prediction and correction | O(m + n^3 + n^2*d + n*d^2 + d^3) | O(n^2 + d^2) excluding inputs, configuration and retained diagnostics |
 
 `EDSPError`, `EStreamingStatsError`, `EInferenceError`,
 `ERandomStateError`, `EAnalysisError`, and `EStateSpaceError` identify invalid
