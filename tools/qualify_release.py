@@ -737,6 +737,23 @@ def main() -> int:
                  "--work-dir", str(qualification.work / "masked-kalman-mutations")],
                 timeout=1800,
             )
+        if tuple(int(part) for part in args.release.split('.')) >= (2, 22, 0):
+            qualification.run(
+                "kalman-smoothing-reference",
+                [sys.executable, str(ROOT / "tools/test_kalman_smoothing_reference.py")],
+            )
+            qualification.run(
+                "kalman-smoothing-fixture",
+                [sys.executable, str(ROOT / "tools/generate_kalman_smoothing_reference.py"),
+                 "--check"],
+            )
+            qualification.run(
+                "kalman-smoothing-mutations",
+                [sys.executable, str(ROOT / "tools/check_kalman_smoothing_mutations.py"),
+                 "--compiler", args.compiler,
+                 "--work-dir", str(qualification.work / "kalman-smoothing-mutations")],
+                timeout=1800,
+            )
         convergence_gate(qualification)
         portability_gate(qualification, args.compiler)
         if not args.skip_package:

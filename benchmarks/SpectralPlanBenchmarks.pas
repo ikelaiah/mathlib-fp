@@ -10,16 +10,11 @@ procedure RunWaveletDCTBenchmarks;
 implementation
 
 uses
-  SysUtils, Math,
+  SysUtils, Math, BenchmarkAllocations,
   {$IFDEF WINDOWS}Windows,{$ELSE}Unix,{$ENDIF}
   MathBase.SharedTypes, MathBase.Complex,
   AlgebraLib.DenseMatrices,
   EngineeringLib.Signal, EngineeringLib.DSP;
-
-var
-  PreviousMemoryManager: TMemoryManager;
-  CountAllocations: Boolean = False;
-  AllocationCalls: QWord = 0;
 
 function ReadBenchmarkCounter: Int64;
 {$IFDEF WINDOWS}
@@ -51,44 +46,6 @@ begin
   Result := Delta / 1000.0;
 end;
 {$ENDIF}
-
-function CountedGetMem(Size: PtrUInt): Pointer;
-begin
-  if CountAllocations then Inc(AllocationCalls);
-  Result := PreviousMemoryManager.Getmem(Size);
-end;
-
-function CountedAllocMem(Size: PtrUInt): Pointer;
-begin
-  if CountAllocations then Inc(AllocationCalls);
-  Result := PreviousMemoryManager.AllocMem(Size);
-end;
-
-function CountedReAllocMem(var P: Pointer; Size: PtrUInt): Pointer;
-begin
-  if CountAllocations then Inc(AllocationCalls);
-  Result := PreviousMemoryManager.ReAllocMem(P, Size);
-end;
-
-procedure BeginAllocationCount;
-var
-  Manager: TMemoryManager;
-begin
-  GetMemoryManager(PreviousMemoryManager);
-  Manager := PreviousMemoryManager;
-  Manager.Getmem := @CountedGetMem;
-  Manager.AllocMem := @CountedAllocMem;
-  Manager.ReAllocMem := @CountedReAllocMem;
-  AllocationCalls := 0;
-  SetMemoryManager(Manager);
-  CountAllocations := True;
-end;
-
-procedure EndAllocationCount;
-begin
-  CountAllocations := False;
-  SetMemoryManager(PreviousMemoryManager);
-end;
 
 procedure WriteSpectralRow(const Identifier, Scale, ScalarKind, Shape,
   Setup: string; const ColdMilliseconds, WarmMilliseconds: Double;

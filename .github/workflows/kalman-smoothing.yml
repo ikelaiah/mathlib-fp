@@ -6,11 +6,18 @@ on:
     paths:
       - '.github/workflows/kalman-smoothing.yml'
       - 'benchmarks/KalmanSmoothingFeasibility.lpr'
+      - 'benchmarks/BenchmarkAllocations.pas'
+      - 'benchmarks/KalmanSmoothingEvidence.lpr'
+      - 'benchmarks/run_kalman_smoothing.py'
+      - 'benchmarks/kalman-smoothing-*.json'
       - 'src/TimeSeriesLib.StateSpace.pas'
       - 'tests/KalmanSmoothingFixtures.inc'
       - 'tests/TestKalmanSmoothing.pas'
       - 'tests/TestRunner.lpr'
       - 'tools/generate_kalman_smoothing_reference.py'
+      - 'tools/check_kalman_smoothing_mutations.py'
+      - 'tools/targeted_mutations.py'
+      - 'tools/run_numerical_mutation.py'
       - 'tools/generate_masked_kalman_reference.py'
       - 'tools/test_kalman_smoothing_reference.py'
       - 'tools/test_masked_kalman_reference.py'
@@ -99,10 +106,16 @@ jobs:
           if peaks[1] > 11 * peaks[0]:
               raise SystemExit("Peak heap grew more than 11-fold")
           PY
-      - name: Retain feasibility logs
+      - name: Detect isolated smoothing faults
+        run: python3 tools/check_kalman_smoothing_mutations.py
+      - name: Measure integrated filtering and smoothing
+        run: python3 benchmarks/run_kalman_smoothing.py
+      - name: Retain validation logs and measurements
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: kalman-smoothing-linux
-          path: build-temp/smoothing222/*/*.log
+          path: |
+            build-temp/smoothing222/*/*.log
+            build-temp/smoothing222/performance/results.json
           if-no-files-found: warn
