@@ -8,7 +8,7 @@
 - [x] Verify numerical budgets, covariance properties, terminal parity, mask semantics and failure behavior.
 - [x] Run checked and optimized Windows builds, check leaks and measure history growth.
 - [x] Confirm that production, public snapshots, packages and version metadata are unchanged.
-- [ ] Repeat on Linux x86-64 and compare results against all [Phase 1 gates](spec-2.22.md#phase-1-acceptance-criteria) before integration.
+- [x] Repeat on [Linux x86-64](https://github.com/ikelaiah/mathlib-fp/actions/runs/51471939193/job/159063034441) and compare results against all [Phase 1 gates](spec-2.22.md#phase-1-acceptance-criteria) before integration.
 
 ## Phase 2. Public API and implementation
 
@@ -30,17 +30,18 @@
 - [ ] After approval, merge, verify main, tag and publish from the tested commit.
 - [ ] Verify downloads, checksums, tagged qualification and live documentation. Advance the roadmap.
 
-## Windows feasibility results
+## Phase 1 feasibility results
 
-**Local gates passed. Linux validation remains open.** The
+**All five gates passed. Proceed to public API design.** The
 [test program](../benchmarks/KalmanSmoothingFeasibility.lpr) uses the
 released filter and a Cholesky solve per backward step. These results
 apply to a two-state, three-channel tracker. They do not qualify a public
 API or establish a general memory limit.
 
 The [generator](../tools/generate_kalman_smoothing_reference.py) conditions
-all latent states together using rational arithmetic. Two Python 3.13.5
-runs produced the same [28 reference states](../tests/KalmanSmoothingFixtures.inc)
+all latent states together using rational arithmetic. Python 3.13.5 on
+Windows and 3.12.3 on Linux each generated the same
+[28 reference states](../tests/KalmanSmoothingFixtures.inc) twice
 with SHA-256 `f730e05f84afc72a04e28550ff199f30ad39a95dbbb5db49935ec42617aa33c7`.
 Freshness, the [six smoothing tests](../tools/test_kalman_smoothing_reference.py)
 and all five existing masked-reference tests passed. A forward-only control
@@ -51,8 +52,10 @@ failed on the first dropout trajectory mean, as expected.
 | Win64 checked | 9.215e-15 | 3.331e-16 | 9.215e-15 |
 | Win64 optimized | 9.215e-15 | 3.331e-16 | 9.215e-15 |
 | Win32 checked with `-O2` | 7.105e-15 | 5.551e-16 | 3.664e-15 |
+| Linux x86-64 checked | 9.215e-15 | 3.331e-16 | 9.215e-15 |
+| Linux x86-64 optimized | 9.215e-15 | 3.331e-16 | 9.215e-15 |
 
-Both checked runs reported zero unfreed heap blocks. All three builds
+All three checked runs reported zero unfreed heap blocks. All five builds
 passed the `1e-11` error, symmetry and eigenvalue checks. Complete and
 all-present paths agreed exactly, as did the final filtered and smoothed
 states. Replacing hidden readings with NaN or either infinity had no
@@ -71,8 +74,9 @@ covariance were positive semidefinite within the specified tolerance.
 | 1,000 | 95,952 | 677,216 | 336,064 |
 | 10,000 | 959,952 | 6,725,216 | 3,360,064 |
 
-Each optimized Win64 measurement used a fresh process with prebuilt
-inputs and filter. Peak and retained bytes are Pascal heap usage above
+The optimized Win64 and Linux x86-64 runs reported identical byte counts.
+Each measurement used a fresh process with prebuilt inputs and filter.
+Peak and retained bytes are Pascal heap usage above
 that baseline. Numeric history counts only the `2T-1` mean and covariance
 pairs. Actual peak includes matrix storage overhead and temporary objects.
 Peak grew 9.93 times for ten times the rows, below the 11-fold limit.
@@ -86,5 +90,8 @@ Ruff checks passed.
 
 Follow the [reproduction commands](spec-2.22.md#reproduction) for each
 build. Use the i386 compiler with the checked flags plus `-O2` for Win32.
-The host has no WSL distribution. Repeat the same oracle, numerical and
-heap checks on Linux x86-64 before deciding on integration.
+The [Linux workflow](../.github/workflows/kalman-smoothing.yml) on
+[draft PR #93](https://github.com/ikelaiah/mathlib-fp/pull/93) ran the
+same checks at [4081366](https://github.com/ikelaiah/mathlib-fp/commit/4081366b3c1fa4b93942662263275dbffb788558).
+The `kalman-smoothing-linux` artifact contains both numerical logs, the
+checked heap trace and both optimized memory measurements.
