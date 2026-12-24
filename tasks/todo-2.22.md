@@ -19,9 +19,9 @@
 
 ## Phase 3. Engineering
 
-- [ ] Add targeted mutations and measure integrated time, allocation and peak heap on Windows and Linux.
-- [ ] Demonstrate filtering, forecasting and historical reconstruction during a sensor outage.
-- [ ] Update engineering documentation, numerical evidence, capability inventory and examples.
+- [x] Detect [17 targeted faults](../tools/check_kalman_smoothing_mutations.py) and measure [time, allocation and peak heap](../benchmarks/kalman-smoothing-2.22.md) on Win64 and Linux x86-64.
+- [x] Demonstrate filtering, forecasting and historical reconstruction in [Example 58](../examples/58_historical_trajectory.pas).
+- [x] Update the [backward equations](../docs/guides/domains/applied-numerics.md#fixed-interval-backward-pass), [workflow guide](../docs/guides/domains/time-series.md#reconstructing-a-carts-path), numerical evidence, [capability inventory](../docs/reference/capabilities.json) and example output checks.
 
 ## Release candidate and publication
 
@@ -122,3 +122,28 @@ Comparing current interfaces to the 2.21.0 snapshot preserved all 3,412
 declaration identities, including all 131 compatibility entries. The six
 additions are three methods, one result type and two fields. The release
 snapshot remains frozen until candidate preparation.
+
+## Phase 3 engineering results
+
+On Win64 and [Linux x86-64](https://github.com/ikelaiah/mathlib-fp/actions/runs/51678585351/job/159748190390)
+the unmodified control passed. Each isolated fault produced one assertion
+failure in its selected test. The 17 cases cover backward indexing and
+gain construction, residuals, covariance propagation, masks, complete
+channels, snapshot ownership, terminal parity, failed calls and history
+size limits. The 2.22.0 qualification path now runs the independent
+reference tests, fixture check and smoothing mutations.
+
+The [Win64](../benchmarks/kalman-smoothing-win64-2.22.json) and
+[Linux](../benchmarks/kalman-smoothing-linux-2.22.json) reports matched on
+the sampled means and covariances and on peak and retained bytes in all
+ten cases. Allocation counts differed by platform. At 10,000 rows with
+dropouts, smoothing used 6,165,248 additional peak bytes and retained
+2,800,288 bytes. Median time per row was 23.668 microseconds on Win64 and
+10.729 on Linux. See the [method and reproduction commands](../benchmarks/kalman-smoothing-2.22.md#reproduction).
+
+The cart example passed its output contract with zero unfreed blocks on
+checked Win32 and Win64. At three seconds the later reading revised the
+position estimate from 3.2625 m to 4.0221 m and reduced the standard
+deviation from 1.1713 m to 0.4165 m. The full checked Win64 suite passed
+all 1,142 tests with zero unfreed blocks. The spectral and wavelet/DCT
+runners also passed using the shared allocation counter.

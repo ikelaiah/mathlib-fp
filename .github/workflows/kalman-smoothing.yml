@@ -109,7 +109,11 @@ jobs:
       - name: Detect isolated smoothing faults
         run: python3 tools/check_kalman_smoothing_mutations.py
       - name: Measure integrated filtering and smoothing
-        run: python3 benchmarks/run_kalman_smoothing.py
+        run: |
+          python3 benchmarks/run_kalman_smoothing.py
+          python3 benchmarks/run_kalman_smoothing.py --compare \
+            benchmarks/kalman-smoothing-win64-2.22.json \
+            benchmarks/kalman-smoothing-linux-2.22.json
       - name: Retain validation logs and measurements
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

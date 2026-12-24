@@ -384,6 +384,36 @@ Both models are time-invariant and linear-Gaussian. The multivariate model
 also supports [fixed-interval smoothing](time-series.md#fixed-interval-kalman-smoothing).
 Controls and parameter estimation remain open.
 
+### Fixed-interval backward pass
+
+The forward pass predicts before each row and applies the existing Joseph
+correction to the observed channels. An empty mask leaves the prediction
+intact. The final state needs no revision. At each earlier row k let
+`(m, P)` be its filtered moments, `(a, B)` the prediction at k+1 and
+`(u, V)` the already smoothed moments at k+1. With transition A, the
+Rauch–Tung–Striebel recurrence is
+
+```text
+solve B J' = A P
+smoothed mean       = m + J (u - a)
+smoothed covariance = P + J (V - B) J'
+```
+
+One Cholesky factorization solves for every column of the transposed gain.
+The implementation averages mirrored covariance entries to remove roundoff.
+If B fails the positive-definiteness check, the query raises
+`EStateSpaceError` and leaves the filter unchanged. A singular final
+filtered covariance alone requires no solve.
+
+The backward pass costs O(T n³) for T rows and n state variables. It
+overwrites filtered rows with the smoothed trajectory and keeps T-1
+predictions. The [preflight and measurements](../../../benchmarks/kalman-smoothing-2.22.md)
+distinguish numeric history from actual heap use. The [reference generator](../../../tools/generate_kalman_smoothing_reference.py)
+conditions the full trajectory on all selected readings in one rational
+elimination. The [tests](../../../tests/TestKalmanSmoothing.pas) check
+the smoothed covariance and the reduction from filtered covariance for
+symmetry and minimum eigenvalue within 1e-11 on the two-state fixtures.
+
 ## Complexity, ownership, and errors
 
 Allocating operations return independent arrays or typed matrices and do not

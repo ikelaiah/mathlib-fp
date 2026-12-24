@@ -873,8 +873,39 @@
       "tests": "tests/TestMaskedKalman.pas",
       "limitations": [
         "Explicit masks only. Selected values must be finite.",
-        "Dense time-invariant linear-Gaussian model without imputation, controls or smoothing",
+        "Dense time-invariant linear-Gaussian model without imputation or controls",
         "Batch results retain every diagnostic. Streaming commits each call independently."
+      ]
+    },
+    {
+      "family": "fixed_interval_kalman_smoothing",
+      "unit": "TimeSeriesLib.StateSpace",
+      "entry_points": [
+        "TMultivariateKalmanFilter",
+        "Smooth",
+        "SmoothMasked",
+        "SmoothingHistoryBytes",
+        "TKalmanSmoothingResult"
+      ],
+      "maturity": "development",
+      "target_release": "2.22.0",
+      "scalars": [
+        "double"
+      ],
+      "shapes": [
+        "dense_complete_or_explicitly_masked_observations",
+        "time_ordered_state_means_and_marginal_covariances"
+      ],
+      "complexity": "Forward filtering plus O(T*n^3) backward work and O(T*n^2) history for T rows and n state components.",
+      "accuracy": "28 states from exact joint conditioning within 1e-11 * max(1, abs(reference)). Exact terminal parity on tested builds.",
+      "docs": "docs/guides/domains/time-series.md",
+      "example": "examples/58_historical_trajectory.pas",
+      "benchmark": "benchmarks/run_kalman_smoothing.py",
+      "tests": "tests/TestKalmanSmoothing.pas",
+      "limitations": [
+        "Dense time-invariant linear-Gaussian models with positive definite predictions for backward solves.",
+        "Fixed interval only. No fixed-lag streaming, imputation or parameter fitting.",
+        "History preflight excludes temporary workspace, matrix handles and allocator overhead."
       ]
     },
     {

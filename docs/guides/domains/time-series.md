@@ -147,6 +147,29 @@ history sizes and numerical failures raise `EStateSpaceError`. A backward
 step requires a positive definite predicted covariance for its Cholesky
 solve. The smoother adds no jitter and returns no partial trajectory.
 
+#### Reconstructing a cart's path
+
+[Example 58](../../../examples/58_historical_trajectory.pas) starts with a
+position reading of 1.2 m at one second. The cart's receiver misses the
+next two samples and reports 5.5 m at four seconds. The example saves a
+three-step forecast before processing any of those rows, then smooths
+and filters the same interval from the state at one second.
+
+| Time (s) | Forecast (m) | Filtered (m) | Smoothed (m) | Filtered SD (m) | Smoothed SD (m) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 2.2000 | 2.2000 | 2.6548 | 0.7550 | 0.3746 |
+| 3 | 3.2625 | 3.2625 | 4.0221 | 1.1713 | 0.4165 |
+| 4 | 4.3250 | 5.3976 | 5.3976 | 0.4777 | 0.4777 |
+
+The single observation channel measures position directly, so its forecast
+mean agrees with the predicted position during the outage. The standard
+deviations describe uncertainty in the state. Only the smoother can use
+the final reading to revise the estimate at three seconds. Using that
+revision to evaluate a live forecast would leak future information.
+
+See the [backward equations](applied-numerics.md#fixed-interval-backward-pass)
+and [Win64 and Linux measurements](../../../benchmarks/kalman-smoothing-2.22.md).
+
 ---
 
 ## Quick Start
