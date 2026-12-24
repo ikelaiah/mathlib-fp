@@ -12,10 +12,10 @@
 
 ## Phase 2. Public API and implementation
 
-- [ ] Finalize complete and masked calls, result ownership, failure policy and memory preflight.
-- [ ] Implement smoothing in the state-space unit and retain bounded streaming state.
-- [ ] Add FPCUnit coverage for fixtures, invalid inputs, singular predictions, aliasing and rollback.
-- [ ] Check compatibility with existing filter and forecast callers and run the full suite.
+- [x] Finalize the [complete and masked calls, ownership, failure policy and memory preflight](spec-2.22.md#public-api).
+- [x] Implement [smoothing](../src/TimeSeriesLib.StateSpace.pas) without adding history to the streaming filter.
+- [x] Add [FPCUnit coverage](../tests/TestKalmanSmoothing.pas) for fixtures, invalid inputs, singular predictions, aliasing and rollback.
+- [x] Check compatibility with existing filter and forecast callers and run the full suite.
 
 ## Phase 3. Engineering
 
@@ -95,3 +95,30 @@ The [Linux workflow](../.github/workflows/kalman-smoothing.yml) on
 same checks at [4081366](https://github.com/ikelaiah/mathlib-fp/commit/4081366b3c1fa4b93942662263275dbffb788558).
 The `kalman-smoothing-linux` artifact contains both numerical logs, the
 checked heap trace and both optimized memory measurements.
+
+## Phase 2 integration results
+
+`Smooth` and `SmoothMasked` reuse the current prediction and Joseph
+correction routines. Each backward step uses one Cholesky factorization
+for the gain. The caller keeps the initial filter and receives independent
+rows. [History preflight](../docs/guides/domains/time-series.md#fixed-interval-kalman-smoothing)
+reports the numeric payload. Tests cover the largest representable interval
+and reject the next size without allocating it.
+
+All nine public tests passed with FPC 3.2.2 on checked Win32 and on checked
+and optimized Win64. Both Win64 profiles passed all 1,142 tests. The checked
+Win32 smoothing run and full Win64 run reported zero unfreed blocks.
+All 13 existing masked-filter mutations were detected. The
+[Linux workflow](../.github/workflows/kalman-smoothing.yml) also runs the
+public suite in both profiles and checks its heap trace separately.
+
+All 28 fixture states met the Phase 1 budgets. Complete and all-present
+queries agreed exactly, and the final moments matched forward filtering.
+Tests verified input and result ownership, a one-dimensional random walk,
+invalid masks, a late nonfinite reading, prediction overflow and a singular
+backward solve. Failed assignments preserved the preceding result.
+
+Comparing current interfaces to the 2.21.0 snapshot preserved all 3,412
+declaration identities, including all 131 compatibility entries. The six
+additions are three methods, one result type and two fields. The release
+snapshot remains frozen until candidate preparation.

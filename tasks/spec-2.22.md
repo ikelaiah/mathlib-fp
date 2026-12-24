@@ -11,8 +11,33 @@ masked readings. Return state means and marginal covariances in time order.
 
 Keep filtering and forecasting unchanged. Exclude imputation, fixed-lag
 streaming, nonlinear models, EM, parameter fitting, persistence and scalar
-API changes. Phase 1 uses only test and benchmark code. Finalize public
-names and the memory reporting interface in Phase 2.
+API changes. Phase 1 used only test and benchmark code. Phase 2 integrates
+the validated backward pass in `TimeSeriesLib.StateSpace`.
+
+## Public API
+
+Call these methods on an initialized `TMultivariateKalmanFilter`.
+
+```pascal
+function Smooth(const Measurements: IDenseDoubleMatrix): TKalmanSmoothingResult;
+function SmoothMasked(const Measurements: IDenseDoubleMatrix;
+  const Masks: TKalmanObservationMasks): TKalmanSmoothingResult;
+function SmoothingHistoryBytes(const StepCount: SizeInt): SizeInt;
+```
+
+For T measurement rows of the configured width and n state components,
+`TKalmanSmoothingResult.StateMeans` is a T by n `IDenseDoubleMatrix`.
+`StateCovariances` is a `TDenseDoubleMatrixArray` of T independent n by n
+matrices, including the terminal filtered covariance when T is positive.
+An empty result has a zero-row matrix with n columns. Assigning a result
+record shares its managed fields under normal Pascal assignment rules.
+Inputs are borrowed for the call. No likelihood or innovations are returned.
+
+`SmoothingHistoryBytes(T)` returns zero for T = 0, otherwise
+`(2*T-1) * (n+n*n) * SizeOf(Double)`. Negative or unrepresentable sizes
+and an uninitialized filter raise `EStateSpaceError`. Both queries perform
+this check before allocating history. Callers can compare the estimate
+with their budget first. It does not reserve memory.
 
 ## Interval contract
 
@@ -103,5 +128,6 @@ fpc -B -FcUTF8 -Fusrc -Fitests "-FU$out" "-FE$out" -Ci -Cr -Co -Ct -Sa -gh -gl b
 For the optimized build use `-O3` in place of the check and trace flags.
 Run the executable without arguments for accuracy and separately with
 `1000` and `10000` for heap measurements. Use the repository's Pascal
-naming and existing dense matrix operations. The public implementation in
-`src/TimeSeriesLib.StateSpace.pas` and its FPCUnit tests follow approval.
+naming and existing dense matrix operations. For the public API, compile
+`tests/TestRunner.lpr` with the same flags and run the executable with
+`--suite=TTestKalmanSmoothing --format=plain`, or `-a` for all suites.

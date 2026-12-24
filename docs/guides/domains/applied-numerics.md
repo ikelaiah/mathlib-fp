@@ -380,8 +380,9 @@ A batch adds O(n^2 + d^2) output per row. Changing a returned snapshot leaves
 the filter and other rows intact. Copies of an individual result record share
 managed fields under Pascal assignment rules.
 
-Both models are time-invariant and linear-Gaussian. Controls, smoothing
-and parameter estimation remain open.
+Both models are time-invariant and linear-Gaussian. The multivariate model
+also supports [fixed-interval smoothing](time-series.md#fixed-interval-kalman-smoothing).
+Controls and parameter estimation remain open.
 
 ## Complexity, ownership, and errors
 

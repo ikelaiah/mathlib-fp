@@ -45,6 +45,7 @@ uses
   , TestGlobalOptimization
   , TestTimeSeriesLib
   , TestMaskedKalman
+  , TestKalmanSmoothing
   , TestMLLib
   , TestGeometryLib
   , TestAppliedNumerics

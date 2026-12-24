@@ -119,6 +119,34 @@ A later failure leaves earlier successful blocks committed.
 compare the two paths on the same masks. Neither call infers missingness
 from NaN, fills gaps with synthetic measurements or smooths earlier states.
 
+### Fixed-interval Kalman smoothing
+
+Use `Filter.Smooth(Data)` for complete observations or
+`Filter.SmoothMasked(Data, Masks)` for the same masks used by
+`ProcessMasked`. Both methods start at the filter's current state, predict
+before the first row and leave the filter unchanged. To compare with
+filtering, smooth first, then call `Process` or `ProcessMasked` from the
+same starting state. Processing the interval first would advance the clock.
+
+The Rauch–Tung–Striebel backward pass uses later observations to refine
+earlier estimates, including those inside an outage. For T rows and n state
+components, `TKalmanSmoothingResult.StateMeans` has T rows and n columns.
+`StateCovariances[k]` is the independent n by n covariance at row k.
+The final state equals the final filtered state. An empty input of the
+configured width returns zero rows. A single row requires no backward solve.
+Inputs are borrowed. Two assignments of the same result share managed fields.
+
+Call `Filter.SmoothingHistoryBytes(T)` before allocating history. For
+positive T it counts `(2*T-1) * (n+n*n) * 8` bytes for output and saved
+predictions. Zero rows need zero bytes. Allow additional space for matrix
+handles, alignment, allocator overhead and temporary work. Splitting the
+data into intervals limits which later measurements can inform earlier rows.
+
+Invalid dimensions, nonfinite observed readings, negative or overflowing
+history sizes and numerical failures raise `EStateSpaceError`. A backward
+step requires a positive definite predicted covariance for its Cholesky
+solve. The smoother adds no jitter and returns no partial trajectory.
+
 ---
 
 ## Quick Start
@@ -532,7 +560,7 @@ No other external libraries required.
 - **Kalman is linear-Gaussian.** `TScalarKalmanFilter` and
   `TMultivariateKalmanFilter` are time-invariant linear-Gaussian baselines.
   Only the multivariate masked calls support missing observations. Controls,
-  smoothing, nonlinear filters and parameter estimation remain out of scope.
+  nonlinear filters and parameter estimation remain out of scope.
 - **History requirements.** `Undifference` requires at least `D` initial
   values, and `ACF` requires `MaxLag < N`.
 - **Mutable filter records.** A filter record is mutable and must not be

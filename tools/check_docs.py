@@ -44,7 +44,12 @@ NEXT_RELEASE = "2.22.0"
 PUBLISHED_STABLE = "2.21.0"
 # The current release snapshot owns every source unit present in this tree.
 UNRELEASED_SOURCE_UNITS: set[str] = set()
-UNRELEASED_INTERFACE_CHANGES: dict[str, dict[str, str]] = {}
+UNRELEASED_INTERFACE_CHANGES: dict[str, dict[str, str]] = {
+    "src/TimeSeriesLib.StateSpace.pas": {
+        "spec": "tasks/spec-2.22.md",
+        "sha256": "8f48e41167d83df9a68f934ef3b5c2d28e64a4ee0900d23f1860132c0d44e91c",
+    },
+}
 API_BASELINE_RELEASE = "1.9.0"
 API_DECISION_RELEASE = "1.9.3"
 CURRENT_SNAPSHOT_PATH = layout_path(
