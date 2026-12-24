@@ -46,7 +46,8 @@ Target qualifications and platform-specific limitations are defined by the
 | Typed data analysis | Stable | Double real dense | PCA, seeded clustering/splits/forests, fitted standardization, binary LDA, and exact low-dimensional KD tree |
 | [Truncated PCA](../guides/domains/machine-learning.md#truncated-pca) | Stable | Double real dense | Opt-in leading components, training means and held-out transform. Insufficient rank or convergence failure raises an error. |
 | Linear-Gaussian state space | Stable | Double real | Scalar and dense multivariate Kalman filtering and forecasting with complete readings |
-| [Masked Kalman filtering](../guides/domains/time-series.md#missing-observations) | Stable (2.21.0) | Double real | Explicit masks for dense multivariate observations. No imputation, controls or smoothing. |
+| [Masked Kalman filtering](../guides/domains/time-series.md#missing-observations) | Stable (2.21.0) | Double real | Explicit masks for dense multivariate observations. No imputation or controls. |
+| [Fixed-interval Kalman smoothing](../guides/domains/time-series.md#fixed-interval-kalman-smoothing) | Development (2.22.0) | Double real | Complete or masked dense observations. Backward solves require positive definite predicted covariances. |
 | Numerical interchange and inspection | Stable | Single/double real/complex and random state | Coordinate double/complex Matrix Market and four-scalar sparse binary; independent nonzero/per-axis dimension caps |
 | Selected model persistence | Stable | Double real | Versioned spline/FIR/standardizer/scalar-Kalman adapters; not arbitrary model graphs |
 | Bounded mathematical expressions | Stable | Double scalar/vector/dense matrix | Explicit resource limits and immutable bindings; no assignment, loops, I/O, process, network, or callbacks |
@@ -64,6 +65,10 @@ Target qualifications and platform-specific limitations are defined by the
 | General model/decomposition persistence | Unsupported | — | Selected adapters are stable; decomposition, forest, graph, and multivariate-state persistence remain open |
 | Opt-in parallel dense multiplication | Stable | Single/double real/complex | Caller-chosen 1–64 workers, bitwise equal to the serial blocked kernel; multiplication only |
 | General automatic parallel/SIMD dispatch | Unsupported | — | No thread pool, global parallel setting, or vector-intrinsic API |
+
+[Example 58](../../examples/58_historical_trajectory.pas) shows how a later
+position reading revises earlier estimates. The [integrated benchmarks](../../benchmarks/kalman-smoothing-2.22.md)
+compare filtering and smoothing time, allocation calls and peak heap.
 
 [Example 57](../../examples/57_sensor_dropout.pas) tracks a two-step
 sensor outage. The [measurements](../../benchmarks/masked-kalman-2.21.md)

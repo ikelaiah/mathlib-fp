@@ -1307,18 +1307,12 @@ rows through recovery. The public tests cover all eight masks for three
 channels, exact complete-data parity and rollback on a failed batch.
 Imputation, nonlinear filters, controls and parameter fitting remain open.
 
-## Next release: 2.22.0 — Scope under review
+## Next release: 2.22.0 — Fixed-interval Kalman smoothing
 
-Review the [deferred workflows](#deferred-workflow-scopes) against
-application needs and the [2.21.0 qualification results](../releases/2.21.0/qualification.md).
-No feature has been selected for 2.22.0.
-
-## Deferred workflow scopes
-
-These scopes were planned as 2.15.0–2.19.0 before the post-2.14 priority
-review. Their designs and gates are retained unchanged. Each may be
-reactivated, in this dependency order, when an issue or workflow demonstrates
-need; none has an assigned version.
+The [public API](../../tasks/spec-2.22.md#public-api) and
+[implementation checklist](../../tasks/todo-2.22.md) build on the 2.21
+sensor-dropout workflow. Once readings resume, later measurements can
+refine earlier position and velocity estimates during the outage.
 
 ### Fixed-interval state smoothing
 
@@ -1336,6 +1330,13 @@ requirements before allocation.
   and smoothing and covers zero/one-step and missing-observation intervals.
 
 No EM estimation, nonlinear smoothing, or fixed-lag streaming smoother.
+
+## Deferred workflow scopes
+
+These scopes were planned as 2.15.0–2.19.0 before the post-2.14 priority
+review. Their designs and gates are retained unchanged. Each may be
+reactivated, in this dependency order, when an issue or workflow demonstrates
+need; none has an assigned version.
 
 ### Windowed low-pass FIR design
 
