@@ -1,13 +1,13 @@
 # Supported platform matrix
 
-## Version 2.22.0 release candidate
+## Version 2.22.0 support for fixed-interval Kalman smoothing
 
 [Fixed-interval smoothing](../releases/2.22.0/workflow-qualification.md)
 uses the dense Double filter with FPC 3.2.2 and requires no build flag.
 The [engineering runs](../../benchmarks/kalman-smoothing-2.22.md) include
 Win64 and Linux x86-64 measurements. Win32 has functional coverage.
-Check [candidate qualification](../releases/2.22.0/qualification.md) for
-outstanding archive and package checks. The published stable release is 2.21.0.
+See the [qualification report](../releases/2.22.0/qualification.md) for
+archive verification, package builds and the Windows timing review.
 
 ## Version 2.21.0 support for masked Kalman filtering
 

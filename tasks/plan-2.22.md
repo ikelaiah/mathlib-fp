@@ -74,29 +74,30 @@ Run normal PR CI and manually dispatch **Release qualification** on the
 candidate branch. The feature branch falls outside the automatic
 `release/*` push trigger. Match the run SHA to the reviewed commit.
 
-- [ ] Verify checksummed archives on network-isolated Linux and on Windows.
+- [x] Verify checksummed archives on network-isolated Linux and on Windows.
   Require passing normal, optimized, runtime-checked, heap-traced and SIMD
   runs, zero leaks, Win32 fallback, and Win32 and Win64 Lazarus 4.8 builds.
   Run a consumer in a fresh profile. Retain the existing regression gates.
-- [ ] Inspect `kalman-smoothing-reference`, `kalman-smoothing-fixture` and
+- [x] Inspect `kalman-smoothing-reference`, `kalman-smoothing-fixture` and
   `kalman-smoothing-mutations` on both platforms. Require a passing control,
   all 17 targeted faults detected, the 28 reference states within the
   specified 1e-11 bounds and exact terminal parity. Verify rollback,
   ownership, singular solves and history overflow.
-- [ ] Run all 59 examples and 40 output contracts at the reviewed scope.
+- [x] Run all 59 examples and 40 output contracts at the reviewed scope.
   Check Example 57 for filtering and 58 for smoothing. Review allocation,
   peak heap and timing evidence separately, including the spectral and
   wavelet/DCT benchmarks that share the counter.
-- [ ] Record the SHA, workflow links, artifact digests, offline documentation
+- [x] Record the SHA, workflow links, artifact digests, offline documentation
   checksums and any timing investigations in the qualification report.
   Hold promotion for missing evidence, API drift or failed correctness
   checks. Fix on the branch and requalify the changed candidate.
 
 ## 3. Approve, publish and verify
 
-- [ ] Obtain review and approval. Finalize the dated changelog, stable
-  badges, download links, version manifest, security support window and
-  roadmap. Leave 2.23.0 scope open. Recheck branch CI before merging.
+- [x] Prepare the dated changelog, badges, download links, version manifest,
+  security support window and roadmap. Leave 2.23.0 scope open.
+- [ ] Obtain review and approval. Confirm the publication date and the
+  corresponding 2.21.x support deadline. Recheck branch CI before merging.
 - [ ] Verify green Linux and Windows CI on the exact merged `main` commit.
   Tag that commit as `v2.22.0` and publish using the
   [release procedure](../RELEASING.md#publish).

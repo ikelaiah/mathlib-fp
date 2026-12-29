@@ -1290,7 +1290,7 @@ cover repeated directions, rank loss and exhaustion. See the
 Sparse/matrix-free inputs, incremental PCA, GPU paths, and automatic solver
 dispatch remain deferred.
 
-## Previous published stable release: 2.21.0 — Masked Kalman filtering
+## Previous release: 2.21.0 — Masked Kalman filtering
 
 [Version 2.21.0](../releases/2.21.0/release-notes.md) extends the dense
 multivariate filter. The [implementation checklist](../../tasks/todo-2.21.md)
@@ -1307,9 +1307,9 @@ rows through recovery. The public tests cover all eight masks for three
 channels, exact complete-data parity and rollback on a failed batch.
 Imputation, nonlinear filters, controls and parameter fitting remain open.
 
-## Release candidate target: 2.22.0 — Fixed-interval Kalman smoothing
+## Previous release: 2.22.0 — Fixed-interval Kalman smoothing
 
-The [candidate](../releases/2.22.0/release-notes.md) builds on the 2.21
+[Version 2.22.0](../releases/2.22.0/release-notes.md) builds on the 2.21
 sensor-dropout workflow. Once readings resume, later measurements can
 refine position and velocity estimates during the outage. See the
 [API contract](../../tasks/spec-2.22.md#public-api),
@@ -1318,20 +1318,22 @@ refine position and velocity estimates during the outage. See the
 
 ### Fixed-interval state smoothing
 
-Add a Rauch–Tung–Striebel backward smoother over a recorded forward-filter
-history, including masked observations from the missing-observation scope.
-Retain only the documented history needed for the fixed interval; report memory
-requirements before allocation.
+Use `Smooth` for complete observations or `SmoothMasked` for explicit
+masks. Both queries leave the live filter unchanged. Call
+`SmoothingHistoryBytes` to estimate the numeric history before allocation.
+The Rauch–Tung–Striebel backward pass uses Cholesky solves and rejects
+a singular predicted covariance when a solve requires it.
 
-- Gate: state means/covariances match independent small-system references;
-  the final smoothed state agrees with the final filtered state.
-- Gate: use linear solves rather than explicit inverses; define singular
-  predicted-covariance failure and test symmetry/positive-semidefinite behavior
-  within published tolerances without silently adding regularization.
-- Gate: a historical trajectory example distinguishes filtering, forecasting,
-  and smoothing and covers zero/one-step and missing-observation intervals.
+[Example 58](../../examples/58_historical_trajectory.pas) compares
+forecasting, filtering and smoothing through an outage. The last smoothed
+state agrees with the filtered state. EM estimation, nonlinear smoothing
+and fixed-lag streaming remain outside this scope.
 
-No EM estimation, nonlinear smoothing, or fixed-lag streaming smoother.
+## Next release: 2.23.0 — Scope under review
+
+Review the [deferred workflows](#deferred-workflow-scopes) against
+application needs and the [2.22.0 qualification results](../releases/2.22.0/qualification.md).
+No feature has been selected for 2.23.0.
 
 ## Deferred workflow scopes
 

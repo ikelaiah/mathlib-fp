@@ -1,4 +1,4 @@
-# mathlib-fp 2.22.0 release candidate
+# mathlib-fp 2.22.0
 
 **Fixed-interval Kalman smoothing** lets you revisit a recorded trajectory
 after sensors recover. [Example 58](../../../examples/58_historical_trajectory.pas)
@@ -31,5 +31,5 @@ streaming, imputation and parameter fitting remain outside this release.
 Existing callers need no changes. The [API reference](../../reference/api/reference-2.22.0.md)
 adds six declarations in one unit. See the [workflow](workflow-qualification.md),
 [measurements](../../../benchmarks/kalman-smoothing-2.22.md) and
-[qualification status](qualification.md). [2.21.0](../2.21.0/release-notes.md)
-remains the published stable release.
+[qualification status](qualification.md). All declarations from
+[2.21.0](../2.21.0/release-notes.md) remain available.

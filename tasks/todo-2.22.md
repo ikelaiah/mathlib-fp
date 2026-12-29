@@ -27,9 +27,12 @@
 
 - [x] Align candidate metadata, [release notes](../docs/releases/2.22.0/release-notes.md) and the [additive API snapshot](../docs/reference/api/public-api-2.22.0.json).
 - [x] Record [local Linux checks](../docs/releases/2.22.0/qualification.md#local-linux-checks) for the [release plan](plan-2.22.md).
-- [ ] Qualify clean archives on Windows and Linux and verify documentation and packages.
+- [x] Qualify [907e0e9](../docs/releases/2.22.0/qualification.md#candidate-results) from clean archives. [183 Linux and 184 Windows checks](https://github.com/ikelaiah/mathlib-fp/actions/runs/52454669949) passed.
+- [x] [Verify the evidence and documentation ZIPs](../docs/releases/2.22.0/qualification.md#artifact-verification), run Example 58 through a clean Win64 Lazarus profile and review the [FFT advisory](../docs/releases/2.22.0/qualification.md#windows-fft-timing-review).
+- [x] Mark [PR #93](https://github.com/ikelaiah/mathlib-fp/pull/93) ready for review, prepare stable metadata and leave [2.23.0 scope open](../docs/project/roadmap.md#next-release-2230--scope-under-review).
+- [ ] Confirm the release date and 2.21.x support deadline before publication.
 - [ ] After approval, merge, verify main, tag and publish from the tested commit.
-- [ ] Verify downloads, checksums, tagged qualification and live documentation. Advance the roadmap.
+- [ ] Verify downloads, checksums, tagged qualification and live documentation.
 
 ## Phase 1 feasibility results
 

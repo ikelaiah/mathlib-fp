@@ -1,6 +1,6 @@
 # Release maintenance view
 
-Counts for the 2.22.0 release candidate.
+Counts for 2.22.0.
 
 Counts describe the current source/API and curated capability inventory.
 They are not a scorecard or a substitute for numerical and platform evidence.

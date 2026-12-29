@@ -1,4 +1,4 @@
-# Reviewing the 2.22.0 candidate
+# Reviewing 2.22.0
 
 [PR #93](https://github.com/ikelaiah/mathlib-fp/pull/93) extends
 `TimeSeriesLib.StateSpace`. Review the [contract](../../../tasks/spec-2.22.md)
@@ -15,5 +15,5 @@ and [release checklist](../../../tasks/todo-2.22.md) together.
 - Review [peak and retained heap](../../../benchmarks/kalman-smoothing-2.22.md)
   separately from numeric history. Check spectral and wavelet/DCT allocation
   results after the [counter extraction](../../../benchmarks/BenchmarkAllocations.pas).
-- Attach candidate archive evidence to the [qualification report](qualification.md)
-  before promotion.
+- Review the [qualification report](qualification.md) for archive digests,
+  platform coverage and the Windows FFT timing advisory.

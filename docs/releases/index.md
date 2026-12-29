@@ -2,7 +2,7 @@
 
 Release notes, qualification records, audits, manifests, and machine-readable evidence are grouped by release.
 
-## 2.22.0 — release candidate
+## 2.22.0 — current stable release
 
 - [Release notes](2.22.0/release-notes.md) and [review notes](2.22.0/pr-notes.md)
 - [Qualification](2.22.0/qualification.md) and [historical trajectory workflow](2.22.0/workflow-qualification.md)
@@ -10,7 +10,7 @@ Release notes, qualification records, audits, manifests, and machine-readable ev
 - [Numerical catalogue](2.22.0/numerical-evidence.json) and [provenance](2.22.0/numerical-evidence-provenance.md)
 - [Performance contract](2.22.0/performance-evidence.json) and [smoothing measurements](../../benchmarks/kalman-smoothing-2.22.md)
 
-## 2.21.0 — current stable release
+## 2.21.0 — Masked Kalman filtering
 
 - [Release notes](2.21.0/release-notes.md) and [review notes](2.21.0/pr-notes.md)
 - [Qualification](2.21.0/qualification.md) and [sensor-dropout workflow](2.21.0/workflow-qualification.md)

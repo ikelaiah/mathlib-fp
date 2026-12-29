@@ -4,6 +4,7 @@
 
 | Version | Supported |
 | ------- | --------- |
+| 2.22.x | :white_check_mark: |
 | 2.21.x | :white_check_mark: |
 | 2.20.x | :white_check_mark: |
 | 2.19.x | :white_check_mark: |
@@ -33,7 +34,9 @@
 
 Each minor release line is supported for security fixes from its release date
 until the earlier of one year or six months after the next minor release line
-is published. The 2.0.x line is supported through the 2.2.0 publication plus
+is published. The 2.21.x line is supported through 2027-06-29, six months
+after the planned 2.22.0 release on 2026-12-29.
+The 2.0.x line is supported through the 2.2.0 publication plus
 six months, and the 2.2.x line through the 2.3.0 publication plus six months.
 The 2.3.x line is supported through 2027-04-08, six months after the 2.4.0
 publication. The 2.4.x line is supported through 2027-04-12, six months after
@@ -48,7 +51,7 @@ Security support for the 1.10.x and 1.9.x lines ended on
 2026-03-21, six months after 2.0.0 was published. Security fixes are published
 as patch releases for every supported affected line with
 regression evidence, as defined in the
-[governance policies](docs/GOVERNANCE.md#security-support-window).
+[governance policies](docs/project/governance.md#security-support-window).
 
 ## Reporting a Vulnerability
 

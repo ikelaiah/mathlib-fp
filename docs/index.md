@@ -12,7 +12,7 @@ Use the [task index](guides/tasks.md), browse [domain guides](guides/domains/ind
 
 ## I need exact behaviour
 
-The 2.22.0 candidate adds [fixed-interval Kalman smoothing](guides/domains/time-series.md#fixed-interval-kalman-smoothing).
+Version 2.22.0 adds [fixed-interval Kalman smoothing](guides/domains/time-series.md#fixed-interval-kalman-smoothing).
 Consult the [2.22.0 API reference](reference/api/reference-2.22.0.md),
 [capability inventory](reference/capabilities.md),
 [support matrix](project/support.md), and
