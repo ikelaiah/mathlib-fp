@@ -208,6 +208,9 @@ vector arithmetic is new public API and belongs to 1.4.0.
 | 2.18.0 | Wavelets and DCT | Multi-level Daubechies transforms and DCT-II/III on reusable spectral plans |
 | 2.19.0 | Opt-in SSE2 Double multiplication | Faster x86-64 dense products where measured, with the portable path as oracle |
 | 2.20.0 | Truncated PCA | Extract leading components with measured resource savings |
+| 2.21.0 | Masked Kalman filtering | Track a state through missing sensor readings |
+| 2.22.0 | Fixed-interval Kalman smoothing | Refine a historical trajectory after readings resume |
+| 2.23.0 | Rational polyphase resampling | Convert a signal in uneven blocks with filtering and a known delay |
 | 3.0.0 (unassigned major gate) | Compatibility review | A deliberate API migration only where previously announced breaking changes are still needed |
 
 The 2.1 and 2.2 scopes shipped in 2.2.0, stiff integration shipped in 2.3.0,
@@ -219,10 +222,10 @@ completed validation and deployment workflows. The post-2.14 priority review
 re-sequenced 2.15.0–2.20.0 toward gaps recorded on the
 [comparison page](../guides/topics/comparison.md): parallel and SIMD execution,
 special-function breadth, exact arbitrary-size arithmetic, wavelets and DCT, and
-truncated decompositions. The state-estimation and sample-rate conversion scopes
-previously planned for 2.15.0–2.19.0 are deferred, not rejected; see
-[deferred workflow scopes](#deferred-workflow-scopes). The 2.15.0 source tree
-includes opt-in parallel dense multiplication. The
+truncated decompositions. Versions 2.21.0 and 2.22.0 delivered the
+previously deferred state-estimation workflows. Sample-rate conversion
+is [included in 2.23.0](../../tasks/plan-2.23.md).
+The 2.15.0 source tree includes opt-in parallel dense multiplication. The
 [release checklist](../../tasks/todo-2.15.md) tracks publication and artifact
 verification. Version 2.16.0 delivers Special Functions III. Later scopes
 may be reordered, split, or deferred based on the activation gates below. The
@@ -1329,25 +1332,41 @@ forecasting, filtering and smoothing through an outage. The last smoothed
 state agrees with the filtered state. EM estimation, nonlinear smoothing
 and fixed-lag streaming remain outside this scope.
 
-## Next release: 2.23.0 — Scope under review
+## Previous release: 2.23.0 — Rational polyphase resampling
 
-Review the [deferred workflows](#deferred-workflow-scopes) against
-application needs and the [2.22.0 qualification results](../releases/2.22.0/qualification.md).
-No feature has been selected for 2.23.0.
+Convert a 48 kHz recording to 32 kHz
+without losing the sampling phase at block boundaries. The
+[baseline experiment](../../tasks/plan-2.23.md#what-happens-with-2220)
+shows how a 20 kHz tone folds into the retained band. The
+[prototype](../../benchmarks/resampling-2.23.md) reused the existing
+windowed FIR designer and matched the independent reference on Linux,
+Win64 and Win32.
+
+[Example 59](../../examples/59_polyphase_resampling.pas) uses the
+[batch and streaming API](../guides/domains/engineering.md#filtered-sample-rate-conversion)
+with explicit delay and final flush. The existing interpolation helpers
+retain their endpoint behavior. The [checklist](../../tasks/todo-2.23.md)
+tracks performance, fault detection and release qualification.
+See the [release notes](../releases/2.23.0/release-notes.md) and
+[qualification evidence](../releases/2.23.0/qualification.md).
+
+## Next release: 2.24.0 — Scope under review
+
+Review feedback on the streaming API and the deferred workflows below
+before selecting the next minor release. No new API or date is committed.
 
 ## Deferred workflow scopes
 
-These scopes were planned as 2.15.0–2.19.0 before the post-2.14 priority
-review. Their designs and gates are retained unchanged. Each may be
-reactivated, in this dependency order, when an issue or workflow demonstrates
-need; none has an assigned version.
+The post-2.14 review deferred these workflows. The 2.23.0 work
+reused the existing FIR designer for the rate converter. A separate FIR
+design API and streaming persistence remain unassigned.
 
 ### Windowed low-pass FIR design
 
-Add a bounded real-double windowed-sinc low-pass designer for the existing FIR
-execution paths, with an explicitly selected window, odd tap count, cutoff,
-sample rate, and DC normalization. Start with one documented window family;
-choose it in the numerical design, not by accumulating options.
+Verify the existing `TSignalKit.DesignFIRLowPass` for the conversion
+workflow. Bound the tap count, convert the cutoff to cycles per intermediate
+sample and select the Hamming window explicitly. Check DC normalization
+before applying the interpolation gain.
 
 - Gate: coefficient symmetry, unit DC gain, frequency normalization, and
   delay of (tap count - 1)/2 samples have independent analytical fixtures.
@@ -1449,7 +1468,7 @@ review; lanes may be reordered or rejected.
 
 Activation requires clear API boundaries, reference evidence, and demonstrated
 workflow value. Daubechies wavelets and DCT-II/III shipped in 2.18.0.
-Windowed FIR design and resampling are deferred workflow scopes.
+Version 2.23.0 uses the existing FIR designer for resampling.
 
 #### Statistics II
 

@@ -124,7 +124,9 @@ reporting.
   and RMS gain.
 - `ResampleLinear` and `ResampleRational` provide deterministic interpolation
   helpers. They are not anti-alias filters; low-pass first when downsampling
-  content above the new Nyquist frequency.
+  content above the new Nyquist frequency. For a fixed rate change with
+  integrated filtering and consistent block boundaries, see the
+  [2.23.0 API](engineering.md#filtered-sample-rate-conversion).
 - `DesignButterworthLowPass` creates a second-order normalized low-pass
   biquad. `TStreamingBiquad` uses transposed direct form II and zero initial
   state.

@@ -2,7 +2,15 @@
 
 Release notes, qualification records, audits, manifests, and machine-readable evidence are grouped by release.
 
-## 2.22.0 — current stable release
+## 2.23.0 — current stable release
+
+- [Release notes](2.23.0/release-notes.md) and [review notes](2.23.0/pr-notes.md)
+- [Qualification](2.23.0/qualification.md) and [sample-rate conversion workflow](2.23.0/workflow-qualification.md)
+- [API reference](../reference/api/reference-2.23.0.md) and [snapshot](../reference/api/public-api-2.23.0.json)
+- [Numerical catalogue](2.23.0/numerical-evidence.json) and [provenance](2.23.0/numerical-evidence-provenance.md)
+- [Performance contract](2.23.0/performance-evidence.json) and [resampling measurements](../../benchmarks/resampling-2.23.md)
+
+## 2.22.0 — Fixed-interval Kalman smoothing
 
 - [Release notes](2.22.0/release-notes.md) and [review notes](2.22.0/pr-notes.md)
 - [Qualification](2.22.0/qualification.md) and [historical trajectory workflow](2.22.0/workflow-qualification.md)

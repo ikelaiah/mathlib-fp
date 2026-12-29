@@ -385,6 +385,18 @@
         "4 | 4.3250 | 5.3976 | 5.3976 | 0.4777 | 0.4777"
       ],
       "final_line": "historical trajectory: success"
+    },
+    {
+      "path": "examples/59_polyphase_resampling.pas",
+      "contains": [
+        "48000 Hz to 32000 Hz",
+        "Delay = 16.0 output samples (0.500 ms)",
+        "Predicted output including tail = 3233",
+        "Before flush = 3201, tail = 32, total = 3233",
+        "12 kHz amplitude = 1.00277585",
+        "20 kHz alias at 12 kHz = 0.00098272"
+      ],
+      "final_line": "polyphase resampling: success"
     }
   ]
 }

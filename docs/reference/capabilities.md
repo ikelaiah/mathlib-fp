@@ -37,6 +37,7 @@ Target qualifications and platform-specific limitations are defined by the
 | Explicit local random state | Stable | UInt64 state; single/double output | Reproducible simulation stream, not cryptographic; mutable instances require caller synchronization |
 | Online and mergeable statistics | Stable | Double real | Constant retained state; moments through variance only |
 | Applied DSP | Stable | Single/double real/complex | Batch/arbitrary/2-D transforms, direct/FFT/overlap convolution, spectra, Haar, and bounded FIR/biquad state |
+| [Rational polyphase resampling](../guides/domains/engineering.md#filtered-sample-rate-conversion) | Stable (2.23.0) | Double real | Fixed rate, reduced factors up to 512. Batch includes delay and tail. Flush once per stream. |
 | Stable SOS IIR filtering | Stable | Double real | Butterworth and Chebyshev Type I in four responses; prototype order 1–12; explicit streaming state and pole/response diagnostics |
 | Reusable spectral plans | Stable | Double real and double complex | Fixed geometry; serial plans reject overlapping use; arbitrary FFT lengths use cached Bluestein workspace; STFT returns full spectra and pads both boundaries |
 | Statistical inference and regression | Stable | Double real | Paired distribution APIs, estimation/tests/corrections, SVD OLS, and binary logistic with identifiability status |
@@ -86,7 +87,7 @@ Version 2.17.0 added exact integer
 and rational arithmetic. The library retains opt-in parallel dense multiplication
 for all four scalar kinds with bitwise agreement with the serial blocked
 kernel. Qualification status is recorded in the
-[release report](../releases/2.22.0/qualification.md). It retains
+[release report](../releases/2.23.0/qualification.md). It retains
 GLM/PLS prediction persistence, frequency-weighted offset/exposure GLMs, grouped and chronological validation,
 PLS1 regression, stable SOS IIR filtering and reusable spectral processing.
 Sparse direct solving now includes a

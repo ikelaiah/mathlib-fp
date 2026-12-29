@@ -754,6 +754,25 @@ def main() -> int:
                  "--work-dir", str(qualification.work / "kalman-smoothing-mutations")],
                 timeout=1800,
             )
+        if tuple(int(part) for part in args.release.split('.')) >= (2, 23, 0):
+            qualification.run(
+                "resampling-reference",
+                [sys.executable, str(ROOT / "tools/test_resampling_reference.py")],
+            )
+            qualification.run(
+                "resampling-evidence",
+                [sys.executable, str(ROOT / "benchmarks/run_resampling_evidence.py"),
+                 "--compiler", args.compiler,
+                 "--work-dir", str(qualification.work / "resampling-evidence")],
+                timeout=900,
+            )
+            qualification.run(
+                "resampling-mutations",
+                [sys.executable, str(ROOT / "tools/check_resampling_mutations.py"),
+                 "--compiler", args.compiler,
+                 "--work-dir", str(qualification.work / "resampling-mutations")],
+                timeout=1800,
+            )
         convergence_gate(qualification)
         portability_gate(qualification, args.compiler)
         if not args.skip_package:
