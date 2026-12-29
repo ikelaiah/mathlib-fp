@@ -47,6 +47,10 @@ Use this checklist for every mathlib-fp release.
   and review [numeric history, peak heap and timing](benchmarks/kalman-smoothing-2.22.md).
   Confirm the spectral and wavelet/DCT runners still pass with the shared
   allocation counter.
+- [ ] From 2.23.0, verify both regenerated resampling fixture digests,
+  22,662 outputs, all eight targeted faults and Example 59 on both
+  archives. Review [timing, heap and frequency response](benchmarks/resampling-2.23.md)
+  separately, including the longer paired FFT runs.
 - [ ] Register `packages/lazarus/mathlib_fp.lpk` as a package link in a clean
   Lazarus profile and compile a small consumer project. This is a runtime-only
   package and is not installed into the IDE.
@@ -195,7 +199,7 @@ lazbuild --build-all packages/lazarus/mathlib_fp.lpk
   tree.
 - [ ] Confirm the archive includes `src/`, `docs/`, `examples/`, package
   metadata, tests, and the license, but no compiler output.
-- [ ] Verify examples 57 and 58 on both published source archives. Review the
+- [ ] Verify examples 57, 58 and 59 on both published source archives. Review the
   masked Kalman and smoothing checks in the tagged workflow.
 - [ ] Register `packages/lazarus/mathlib_fp.lpk` as a package link in a clean
   Lazarus profile, then compile and run a consumer project.

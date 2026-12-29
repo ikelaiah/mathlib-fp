@@ -239,3 +239,62 @@ fpc -B -O3 -FcUTF8 -Fusrc -FU"$out" -FE"$out" benchmarks/ResamplingReferenceChec
 fpc -B -O3 -FcUTF8 -Fusrc -Fubenchmarks -FU"$out" -FE"$out" benchmarks/ResamplingHistory.lpr
 for run in 1 2 3 4 5; do "$out/ResamplingHistory"; done
 ```
+
+## Phase 3 integrated measurements
+
+Run `python3 benchmarks/run_resampling_evidence.py` with FPC 3.2.2.
+The runner uses -O3 and the same fixture digest as Phase 1. It checks
+the public converter against the independent reference and compares
+50 complete 4,801-input conversions with explicit zero insertion,
+full FIR convolution and decimation. Both paths include design and
+the entire tail. Timing is descriptive and varies with host load.
+
+### History cost
+
+On Linux x86-64, the median 192-sample case across three processes
+took 1,351 ms with both checked helpers. Isolating the inner loop in
+temporary builds gave 458 ms with product checks alone, 688 ms
+with addition checks alone and 193 ms with neither. These diagnostic
+builds used only bounded cosine inputs. The production loop now
+uses direct arithmetic when the operand bounds guarantee a product
+at most 1e300 in magnitude and a sum at most 2e300. Other operands
+still take the checked path. Repeat with the history harness above.
+
+The revised converter took 445 ms against 471 ms for the prototype
+(medians of three fresh runs). Individual runs overlapped. The revised
+loop retained the 1,875 versus 6,875 allocation counts. These data do
+not establish a general speed advantage.
+
+### Response and storage
+
+For the 48 to 32 kHz projection, the Linux output amplitudes at 1,
+10, 11, 12, 13, 14 and 15 kHz were 1.002089, 0.999510, 1.002218,
+1.002776, 0.923323, 0.500319 and 0.078123. The aliases for 17, 18,
+19 and 20 kHz measured 0.000767, 0.001118, 0.001084 and 0.000983.
+Maximum interior DC error was 0.000260. The sweep omits the degenerate
+16 kHz sine projection at output Nyquist.
+
+For each stream, the numeric state holds 97 taps and 48 history values
+(1,160 bytes). Each call processes 192 inputs and releases 128 outputs.
+Peak heap is cumulative above the pre-setup baseline. Time is the median
+of three processes in ns for setup, then ns per output for processing
+and flush. Each flush returns 32 samples.
+
+| Platform | Blocks | Retained bytes | Peak bytes | Allocation calls | Median ns |
+| --- | ---: | ---: | --- | --- | --- |
+| Linux x86-64 | 100 | 1,248 | 1664/2336/2336 | 3/100/1 | 77817/1074/2093 |
+| Linux x86-64 | 10,000 | 1,248 | 1664/2336/2336 | 3/10000/1 | 28352/848/1577 |
+
+The Linux direct and polyphase batches agreed exactly at 1,620 and
+696 ns per output respectively. The [paired Windows run](https://github.com/ikelaiah/mathlib-fp/actions/runs/52601823944)
+uses the same program. The release qualification bundles retain the
+measurements in `logs/resampling-evidence.log`.
+
+### FFT advisory
+
+The longer comparison repeats the original 65,536-point input in six
+pairs of 64 warmed calls each. It alternates which path runs first and
+checks the bin-one magnitude difference against 2e-8. The Linux clock
+counts nanoseconds. The Windows program reports the performance counter
+frequency. The existing five-call performance contract and its advisory
+threshold remain in force.

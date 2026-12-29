@@ -17,7 +17,7 @@ end;
 
 procedure Measure(const Mode: string; Blocks: Integer);
 var
-  F: TProbe;
+  F: {$ifdef PUBLIC_API}TPolyphaseResampler{$else}TProbe{$endif};
   X, Y: TDoubleArray;
   I: Integer;
   Frequency, Start, Elapsed: Int64;
@@ -37,7 +37,7 @@ begin
   BeginAllocationCount;
   try
     Start := Tick;
-    F := TProbe.Create(2, 3);
+    F := {$ifdef PUBLIC_API}TPolyphaseResampler{$else}TProbe{$endif}.Create(2, 3);
     Elapsed := Tick - Start;
   finally
     EndAllocationCount;
@@ -46,13 +46,17 @@ begin
   SetupCalls := AllocationCalls;
   Live := GetFPCHeapStatus.CurrHeapUsed;
   SetupPeak := GetFPCHeapStatus.MaxHeapUsed;
+  {$ifdef PUBLIC_API}
+  Check(Live - Baseline <= (97 + 48) * 8 + 256, 'storage bound including allocator overhead');
+  {$else}
   Check(F.Payload = (97 + 48) * 8, 'storage bound');
+  {$endif}
   BeginAllocationCount;
   try
     Start := Tick;
     for I := 1 to Blocks do
     begin
-      Y := F.Process(X);
+      Y := F.{$ifdef PUBLIC_API}ProcessBlock{$else}Process{$endif}(X);
       Check(Length(Y) = 128, 'profile count');
       Y := nil;
     end;
@@ -76,7 +80,7 @@ begin
   FinalPeak := GetFPCHeapStatus.MaxHeapUsed;
   FlushTime := 1e9 * Elapsed / Frequency / Length(Y);
   FlushCalls := AllocationCalls;
-  WriteLn('blocks=', Blocks, ' payload=', F.Payload, ' live=', Live - Baseline,
+  WriteLn('blocks=', Blocks, ' payload=', (97 + 48) * 8, ' live=', Live - Baseline,
     ' peak=', SetupPeak - Baseline, '/', BlockPeak - Baseline, '/', FinalPeak - Baseline,
     ' alloc=', SetupCalls, '/', ProcessCalls, '/', FlushCalls,
     ' ns=', SetupTime:0:1, '/', BlockTime:0:1, '/', FlushTime:0:1);

@@ -2810,7 +2810,13 @@ begin
       if Index < 0 then Inc(Index, Length(FHistory));
       Value := FHistory[Index];
     end;
-    Result := SafeSum(Result, SafeProduct(Value, FTaps[Tap], Operation), Operation);
+    { Below these bounds the product is at most 1e300 and the sum at
+      most 2e300. Keep the full overflow checks for extreme operands. }
+    if (Abs(Value) <= 1e290) and (Abs(FTaps[Tap]) <= 1e10) and
+       (Abs(Result) <= 1e300) then
+      Result := Result + Value * FTaps[Tap]
+    else
+      Result := SafeSum(Result, SafeProduct(Value, FTaps[Tap], Operation), Operation);
     Dec(Sample);
     Inc(Tap, FUp);
   end;
