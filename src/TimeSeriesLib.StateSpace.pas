@@ -3,7 +3,7 @@ unit TimeSeriesLib.StateSpace;
 {-----------------------------------------------------------------------------
  TimeSeriesLib.StateSpace
 
- Scalar and multivariate linear-Gaussian filtering with bounded state.
+ Linear-Gaussian filtering with bounded state and fixed-interval smoothing.
 -----------------------------------------------------------------------------}
 
 {$mode objfpc}{$H+}{$J-}
@@ -109,6 +109,13 @@ type
     LogLikelihood:Double;
   end;
 
+  { One state per measurement row, conditioned on the entire interval.
+    Covariances are independent snapshots in the same order as the means. }
+  TKalmanSmoothingResult = record
+    StateMeans:IDenseDoubleMatrix;
+    StateCovariances:TDenseDoubleMatrixArray;
+  end;
+
   TMultivariateKalmanForecast = record
     ObservationMeans:IDenseDoubleMatrix;
     ObservationCovariances:TDenseDoubleMatrixArray;
@@ -139,6 +146,14 @@ type
       const Mask:TKalmanObservationMask):TMaskedKalmanStep;
     function ProcessMasked(const Measurements:IDenseDoubleMatrix;
       const Masks:TKalmanObservationMasks):TMaskedKalmanSeriesResult;
+    { Numeric payload of output and predictions, excluding transient workspace,
+      matrix handles, alignment and allocator overhead. }
+    function SmoothingHistoryBytes(const StepCount:SizeInt):SizeInt;
+    { Nonmutating queries. Predict before every row as in Process/ProcessMasked.
+      Each backward step requires a positive definite predicted covariance. }
+    function Smooth(const Measurements:IDenseDoubleMatrix):TKalmanSmoothingResult;
+    function SmoothMasked(const Measurements:IDenseDoubleMatrix;
+      const Masks:TKalmanObservationMasks):TKalmanSmoothingResult;
     function Forecast(const StepCount:SizeInt):TMultivariateKalmanForecast;
     function StateMean:TDoubleArray;
     function StateCovariance:IDenseDoubleMatrix;
@@ -796,6 +811,140 @@ begin
     end;
   end;
   Self:=Work;
+end;
+
+function TMultivariateKalmanFilter.SmoothingHistoryBytes(
+  const StepCount:SizeInt):SizeInt;
+var
+  N,PairBytes:SizeInt;
+begin
+  N:=Length(FStateMean);
+  if (N=0) or (StepCount<0) then
+    raise EStateSpaceError.Create(
+      'SmoothingHistoryBytes: initialize the filter and use a nonnegative step count.');
+  if StepCount=0 then Exit(0);
+  if N>(High(SizeInt) div SizeOf(Double)) div (N+1) then
+    raise EStateSpaceError.Create('SmoothingHistoryBytes: state size overflow.');
+  PairBytes:=N*(N+1)*SizeOf(Double);
+  { T output states and T-1 predictions. Check before forming either product. }
+  if StepCount>(High(SizeInt) div PairBytes+1) div 2 then
+    raise EStateSpaceError.Create('SmoothingHistoryBytes: interval too large.');
+  Result:=(2*StepCount-1)*PairBytes;
+end;
+
+type
+  TKalmanPrediction = record
+    Mean:TDoubleArray;
+    Covariance:IDenseDoubleMatrix;
+  end;
+
+procedure SmoothBackward(const Transition:IDenseDoubleMatrix;
+  const Predictions:array of TKalmanPrediction; var History:TKalmanSmoothingResult);
+var
+  I,J,K,N:SizeInt;
+  Gain,Filtered,Delta,P:IDenseDoubleMatrix;
+  Residual,Correction:TDoubleArray;
+  Factor:IDenseDoubleCholesky;
+begin
+  if Length(Predictions)=0 then Exit;
+  N:=Transition.Rows;
+  SetLength(Residual,N);
+  for I:=High(Predictions) downto 0 do
+  begin
+    Filtered:=History.StateCovariances[I];
+    { Solve P_predicted * J' = A * P_filtered for all columns together. }
+    try
+      Factor:=FactorCholesky(Predictions[I].Covariance);
+      Gain:=MatrixTranspose(Factor.Solve(MatrixMultiply(Transition,Filtered)));
+    except
+      on E:EDenseMatrixError do
+        raise EStateSpaceError.CreateFmt('Smooth: backward solve at row %d: %s',
+          [I,E.Message]);
+    end;
+    for J:=0 to N-1 do
+      Residual[J]:=History.StateMeans[I+1,J]-Predictions[I].Mean[J];
+    Correction:=MatrixVector(Gain,Residual);
+    for J:=0 to N-1 do
+    begin
+      History.StateMeans[I,J]:=History.StateMeans[I,J]+Correction[J];
+      RequireFinite(History.StateMeans[I,J],'state mean','Smooth');
+    end;
+    Delta:=MatrixAdd(History.StateCovariances[I+1],Predictions[I].Covariance,-1);
+    P:=MatrixAdd(Filtered,MatrixMultiply(MatrixMultiply(Gain,Delta),MatrixTranspose(Gain)));
+    for J:=0 to N-1 do for K:=J+1 to N-1 do
+    begin
+      P[J,K]:=0.5*P[J,K]+0.5*P[K,J];
+      P[K,J]:=P[J,K];
+    end;
+    History.StateCovariances[I]:=P;
+  end;
+end;
+
+function SmoothInterval(Work:TMultivariateKalmanFilter;
+  const Measurements:IDenseDoubleMatrix; const Masks:TKalmanObservationMasks;
+  Masked:Boolean):TKalmanSmoothingResult;
+var
+  Predictions:array of TKalmanPrediction;
+  History:TKalmanSmoothingResult;
+  Indices:TIntegerArray;
+  Selected:TDoubleArray;
+  Step:TMultivariateKalmanStep;
+  I,J,N,Count:SizeInt;
+begin
+  if (Work.FConfiguration.Observation=nil) or (Measurements=nil) or
+     (Measurements.Cols<>Work.FConfiguration.Observation.Rows) or
+     (Masked and (Length(Masks)<>Measurements.Rows)) then
+    raise EStateSpaceError.Create('Smooth: invalid measurement or mask shape.');
+  Count:=Measurements.Rows;
+  Work.SmoothingHistoryBytes(Count);
+  N:=Length(Work.FStateMean);
+  History.StateMeans:=TDenseDoubleMatrix.Zeros(Count,N);
+  SetLength(History.StateCovariances,Count);
+  if Count>0 then SetLength(Predictions,Count-1);
+  if not Masked then SetLength(Selected,Measurements.Cols);
+  try
+    for I:=0 to Count-1 do
+    begin
+      if Masked then
+      begin
+        Indices:=ObservedChannels(Masks[I],Measurements.Cols);
+        SetLength(Selected,Length(Indices));
+        for J:=0 to High(Selected) do Selected[J]:=Measurements[I,Indices[J]];
+      end
+      else
+        for J:=0 to High(Selected) do Selected[J]:=Measurements[I,J];
+      { Prediction replaces both state fields. The subsequent correction
+        writes the mean in place and replaces the covariance. }
+      Work.PredictInPlace;
+      if I>0 then
+      begin
+        Predictions[I-1].Mean:=Copy(Work.FStateMean);
+        Predictions[I-1].Covariance:=Work.FStateCovariance;
+      end;
+      if Masked then Step:=CorrectObserved(Work,Selected,Indices)
+      else Step:=Work.UpdateInPlace(Selected,Work.FConfiguration.Observation,
+        Work.FConfiguration.MeasurementCovariance);
+      for J:=0 to N-1 do History.StateMeans[I,J]:=Step.StateMean[J];
+      History.StateCovariances[I]:=Step.StateCovariance;
+    end;
+    SmoothBackward(Work.FConfiguration.Transition,Predictions,History);
+  except
+    on E:EMathError do raise EStateSpaceError.Create('Smooth: '+E.Message);
+  end;
+  Result:=History;
+end;
+
+function TMultivariateKalmanFilter.Smooth(
+  const Measurements:IDenseDoubleMatrix):TKalmanSmoothingResult;
+begin
+  Result:=SmoothInterval(Self,Measurements,nil,False);
+end;
+
+function TMultivariateKalmanFilter.SmoothMasked(
+  const Measurements:IDenseDoubleMatrix;
+  const Masks:TKalmanObservationMasks):TKalmanSmoothingResult;
+begin
+  Result:=SmoothInterval(Self,Measurements,Masks,True);
 end;
 
 function TMultivariateKalmanFilter.Forecast(

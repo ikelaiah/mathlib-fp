@@ -70,6 +70,7 @@ closest to your project. For a shorter task-first route, use the
 | `55_wavelet_dct_compression.pas` | EngineeringLib | Compare reconstruction errors after keeping 64 of 1,024 Haar, Daubechies or DCT coefficients |
 | [`56_truncated_pca.pas`](56_truncated_pca.pas) | MLLib | Fit two components on 12 temperature sensors and compare held-out reconstruction with a training-mean baseline |
 | [`57_sensor_dropout.pas`](57_sensor_dropout.pas) | TimeSeriesLib | Track position through partial sensor failures, two prediction-only steps and recovery with correlated readings |
+| [`58_historical_trajectory.pas`](58_historical_trajectory.pas) | TimeSeriesLib | Compare a cart's forecast, online estimate and reconstructed path after two missing readings |
 
 ## Build and run
 

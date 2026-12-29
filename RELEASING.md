@@ -41,6 +41,12 @@ Use this checklist for every mathlib-fp release.
   Verify [example 57](examples/57_sensor_dropout.pas) through recovery.
   Compare [heap and numerical results](benchmarks/masked-kalman-2.21.md)
   on matched Win64 and Linux builds. Review timings separately.
+- [ ] From 2.22.0, require the smoothing reference tests, fixture freshness
+  and all 17 targeted faults with a passing control on both clean archives.
+  Check [Example 58](examples/58_historical_trajectory.pas) through recovery
+  and review [numeric history, peak heap and timing](benchmarks/kalman-smoothing-2.22.md).
+  Confirm the spectral and wavelet/DCT runners still pass with the shared
+  allocation counter.
 - [ ] Register `packages/lazarus/mathlib_fp.lpk` as a package link in a clean
   Lazarus profile and compile a small consumer project. This is a runtime-only
   package and is not installed into the IDE.
@@ -189,7 +195,8 @@ lazbuild --build-all packages/lazarus/mathlib_fp.lpk
   tree.
 - [ ] Confirm the archive includes `src/`, `docs/`, `examples/`, package
   metadata, tests, and the license, but no compiler output.
-- [ ] Verify example 57 on both published source archives and review the masked Kalman checks in the tagged workflow.
+- [ ] Verify examples 57 and 58 on both published source archives. Review the
+  masked Kalman and smoothing checks in the tagged workflow.
 - [ ] Register `packages/lazarus/mathlib_fp.lpk` as a package link in a clean
   Lazarus profile, then compile and run a consumer project.
 - [ ] Download the offline documentation ZIP, verify its adjacent SHA-256, and

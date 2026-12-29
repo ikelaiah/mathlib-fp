@@ -375,6 +375,16 @@
         "Total log likelihood = -7.3451"
       ],
       "final_line": "sensor dropout: success"
+    },
+    {
+      "path": "examples/58_historical_trajectory.pas",
+      "contains": [
+        "Numeric history bytes = 240",
+        "2 | 2.2000 | 2.2000 | 2.6548 | 0.7550 | 0.3746",
+        "3 | 3.2625 | 3.2625 | 4.0221 | 1.1713 | 0.4165",
+        "4 | 4.3250 | 5.3976 | 5.3976 | 0.4777 | 0.4777"
+      ],
+      "final_line": "historical trajectory: success"
     }
   ]
 }

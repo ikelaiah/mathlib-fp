@@ -1307,11 +1307,33 @@ rows through recovery. The public tests cover all eight masks for three
 channels, exact complete-data parity and rollback on a failed batch.
 Imputation, nonlinear filters, controls and parameter fitting remain open.
 
-## Next release: 2.22.0 — Scope under review
+## Previous release: 2.22.0 — Fixed-interval Kalman smoothing
+
+[Version 2.22.0](../releases/2.22.0/release-notes.md) builds on the 2.21
+sensor-dropout workflow. Once readings resume, later measurements can
+refine position and velocity estimates during the outage. See the
+[API contract](../../tasks/spec-2.22.md#public-api),
+[implementation checklist](../../tasks/todo-2.22.md) and
+[qualification status](../releases/2.22.0/qualification.md).
+
+### Fixed-interval state smoothing
+
+Use `Smooth` for complete observations or `SmoothMasked` for explicit
+masks. Both queries leave the live filter unchanged. Call
+`SmoothingHistoryBytes` to estimate the numeric history before allocation.
+The Rauch–Tung–Striebel backward pass uses Cholesky solves and rejects
+a singular predicted covariance when a solve requires it.
+
+[Example 58](../../examples/58_historical_trajectory.pas) compares
+forecasting, filtering and smoothing through an outage. The last smoothed
+state agrees with the filtered state. EM estimation, nonlinear smoothing
+and fixed-lag streaming remain outside this scope.
+
+## Next release: 2.23.0 — Scope under review
 
 Review the [deferred workflows](#deferred-workflow-scopes) against
-application needs and the [2.21.0 qualification results](../releases/2.21.0/qualification.md).
-No feature has been selected for 2.22.0.
+application needs and the [2.22.0 qualification results](../releases/2.22.0/qualification.md).
+No feature has been selected for 2.23.0.
 
 ## Deferred workflow scopes
 
@@ -1319,23 +1341,6 @@ These scopes were planned as 2.15.0–2.19.0 before the post-2.14 priority
 review. Their designs and gates are retained unchanged. Each may be
 reactivated, in this dependency order, when an issue or workflow demonstrates
 need; none has an assigned version.
-
-### Fixed-interval state smoothing
-
-Add a Rauch–Tung–Striebel backward smoother over a recorded forward-filter
-history, including masked observations from the missing-observation scope.
-Retain only the documented history needed for the fixed interval; report memory
-requirements before allocation.
-
-- Gate: state means/covariances match independent small-system references;
-  the final smoothed state agrees with the final filtered state.
-- Gate: use linear solves rather than explicit inverses; define singular
-  predicted-covariance failure and test symmetry/positive-semidefinite behavior
-  within published tolerances without silently adding regularization.
-- Gate: a historical trajectory example distinguishes filtering, forecasting,
-  and smoothing and covers zero/one-step and missing-observation intervals.
-
-No EM estimation, nonlinear smoothing, or fixed-lag streaming smoother.
 
 ### Windowed low-pass FIR design
 

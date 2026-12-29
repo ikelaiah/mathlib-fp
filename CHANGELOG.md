@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [2.22.0] - 2026-12-29
+
+### Added
+
+- Use `TMultivariateKalmanFilter.Smooth` or `SmoothMasked` to refine
+  historical state estimates and covariances with later readings in the
+  same interval. Both queries preserve the live filter. Call
+  `SmoothingHistoryBytes` to estimate numeric storage before allocation. See the
+  [historical trajectory example](examples/58_historical_trajectory.pas).
+
 ## [2.21.0] - 2026-12-24
 
 ### Added
