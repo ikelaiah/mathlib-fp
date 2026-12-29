@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [2.22.0] - Release candidate
+
 ### Added
 
 - Use `TMultivariateKalmanFilter.Smooth` or `SmoothMasked` to refine

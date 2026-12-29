@@ -1290,7 +1290,7 @@ cover repeated directions, rank loss and exhaustion. See the
 Sparse/matrix-free inputs, incremental PCA, GPU paths, and automatic solver
 dispatch remain deferred.
 
-## Previous release: 2.21.0 — Masked Kalman filtering
+## Previous published stable release: 2.21.0 — Masked Kalman filtering
 
 [Version 2.21.0](../releases/2.21.0/release-notes.md) extends the dense
 multivariate filter. The [implementation checklist](../../tasks/todo-2.21.md)
@@ -1307,12 +1307,14 @@ rows through recovery. The public tests cover all eight masks for three
 channels, exact complete-data parity and rollback on a failed batch.
 Imputation, nonlinear filters, controls and parameter fitting remain open.
 
-## Next release: 2.22.0 — Fixed-interval Kalman smoothing
+## Release candidate target: 2.22.0 — Fixed-interval Kalman smoothing
 
-The [public API](../../tasks/spec-2.22.md#public-api) and
-[implementation checklist](../../tasks/todo-2.22.md) build on the 2.21
+The [candidate](../releases/2.22.0/release-notes.md) builds on the 2.21
 sensor-dropout workflow. Once readings resume, later measurements can
-refine earlier position and velocity estimates during the outage.
+refine position and velocity estimates during the outage. See the
+[API contract](../../tasks/spec-2.22.md#public-api),
+[implementation checklist](../../tasks/todo-2.22.md) and
+[qualification status](../releases/2.22.0/qualification.md).
 
 ### Fixed-interval state smoothing
 

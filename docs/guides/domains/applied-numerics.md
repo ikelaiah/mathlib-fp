@@ -449,7 +449,6 @@ binary, network, GUI, or hidden global state.
 
 The stable boundary does not claim equiripple filters, Chebyshev Type II,
 elliptic/Bessel IIR design, automatic filter-order selection, wavelet packets,
-survival/factor analysis, robust covariance families, controlled or smoothed state-space
-models, or parallel/SIMD execution. Logistic regression is the only new
-generalized-linear-model family. See the [capability inventory](../../reference/capabilities.md)
-rather than inferring support from the roadmap.
+survival/factor analysis, robust covariance families, controlled state-space
+models or fixed-lag smoothing. See the [capability inventory](../../reference/capabilities.md)
+for the supported GLM families and opt-in parallel and SIMD kernels.

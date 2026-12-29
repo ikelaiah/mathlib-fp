@@ -23,6 +23,7 @@ Copy and run the [moving-average quick start](#quick-start). It uses one
 | Separate trend/seasonality | `Decompose` | [Decomposition](#decomposition) |
 | Diagnose ARIMA order | differencing, ACF/PACF, then fit | [ARIMA models](#arima-models) |
 | Detect isolated anomalies | `ZScoreAnomalies` / `RollingZScore` | [Detection](#change-point-anomaly-detection) |
+| Reconstruct a past trajectory | `Smooth` or `SmoothMasked` | [Fixed-interval Kalman smoothing](#fixed-interval-kalman-smoothing) |
 | Model evolving uncertainty | scalar/multivariate Kalman filter | [State-space selection](#state-space-selection-in-18) |
 
 ### Advanced route

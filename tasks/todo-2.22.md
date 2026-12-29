@@ -25,7 +25,8 @@
 
 ## Release candidate and publication
 
-- [ ] Align metadata, release notes and the additive API snapshot.
+- [x] Align candidate metadata, [release notes](../docs/releases/2.22.0/release-notes.md) and the [additive API snapshot](../docs/reference/api/public-api-2.22.0.json).
+- [x] Record [local Linux checks](../docs/releases/2.22.0/qualification.md#local-linux-checks) for the [release plan](plan-2.22.md).
 - [ ] Qualify clean archives on Windows and Linux and verify documentation and packages.
 - [ ] After approval, merge, verify main, tag and publish from the tested commit.
 - [ ] Verify downloads, checksums, tagged qualification and live documentation. Advance the roadmap.
