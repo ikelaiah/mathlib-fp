@@ -80,7 +80,7 @@ requires caller synchronization. The portable serial direct and FFT paths are
 the stable oracle. Equiripple and Chebyshev/elliptic/Bessel design, wavelet
 packets, and parallel/SIMD dispatch remain outside 1.8.
 
-For the 2.23.0 development API, see
+For the 2.23.0 API, see
 [filtered sample-rate conversion](#filtered-sample-rate-conversion).
 
 ## Signal compression in 2.18.0
@@ -675,7 +675,7 @@ Carnot η = 0.4000
 
 ## Filtered sample-rate conversion
 
-**In development for 2.23.0.** Use `MathBase.SharedTypes` and
+**New in 2.23.0.** Use `MathBase.SharedTypes` and
 `EngineeringLib.DSP`. Choose the method by the time grid you need.
 
 | Goal | Entry point | What happens at the edges |

@@ -210,7 +210,7 @@ vector arithmetic is new public API and belongs to 1.4.0.
 | 2.20.0 | Truncated PCA | Extract leading components with measured resource savings |
 | 2.21.0 | Masked Kalman filtering | Track a state through missing sensor readings |
 | 2.22.0 | Fixed-interval Kalman smoothing | Refine a historical trajectory after readings resume |
-| 2.23.0 (proposed) | Rational polyphase resampling | Convert a signal in uneven blocks with filtering and a known delay |
+| 2.23.0 (candidate) | Rational polyphase resampling | Convert a signal in uneven blocks with filtering and a known delay |
 | 3.0.0 (unassigned major gate) | Compatibility review | A deliberate API migration only where previously announced breaking changes are still needed |
 
 The 2.1 and 2.2 scopes shipped in 2.2.0, stiff integration shipped in 2.3.0,
@@ -224,7 +224,7 @@ re-sequenced 2.15.0–2.20.0 toward gaps recorded on the
 special-function breadth, exact arbitrary-size arithmetic, wavelets and DCT, and
 truncated decompositions. Versions 2.21.0 and 2.22.0 delivered the
 previously deferred state-estimation workflows. Sample-rate conversion
-is [under evaluation for 2.23.0](../../tasks/plan-2.23.md).
+is [included in 2.23.0](../../tasks/plan-2.23.md).
 The 2.15.0 source tree includes opt-in parallel dense multiplication. The
 [release checklist](../../tasks/todo-2.15.md) tracks publication and artifact
 verification. Version 2.16.0 delivers Special Functions III. Later scopes
@@ -1310,7 +1310,7 @@ rows through recovery. The public tests cover all eight masks for three
 channels, exact complete-data parity and rollback on a failed batch.
 Imputation, nonlinear filters, controls and parameter fitting remain open.
 
-## Previous release: 2.22.0 — Fixed-interval Kalman smoothing
+## Previous published stable release: 2.22.0 — Fixed-interval Kalman smoothing
 
 [Version 2.22.0](../releases/2.22.0/release-notes.md) builds on the 2.21
 sensor-dropout workflow. Once readings resume, later measurements can
@@ -1332,7 +1332,7 @@ forecasting, filtering and smoothing through an outage. The last smoothed
 state agrees with the filtered state. EM estimation, nonlinear smoothing
 and fixed-lag streaming remain outside this scope.
 
-## Next release: 2.23.0 — Rational polyphase resampling
+## Release candidate target: 2.23.0 — Rational polyphase resampling
 
 **API implemented for review.** Convert a 48 kHz recording to 32 kHz
 without losing the sampling phase at block boundaries. The
@@ -1462,7 +1462,7 @@ review; lanes may be reordered or rejected.
 
 Activation requires clear API boundaries, reference evidence, and demonstrated
 workflow value. Daubechies wavelets and DCT-II/III shipped in 2.18.0.
-The 2.23.0 proposal evaluates the existing FIR designer for resampling.
+Version 2.23.0 uses the existing FIR designer for resampling.
 
 #### Statistics II
 

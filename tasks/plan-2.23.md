@@ -1,11 +1,10 @@
 # Release plan for mathlib-fp 2.23.0
 
-**Phase 2 complete.** The [public API](spec-2.23.md#public-api) converts
+**Release candidate.** The [public API](spec-2.23.md#public-api) converts
 a 48 kHz recording to 32 kHz in one call or in uneven incoming blocks
 with identical samples and a known delay. [Integration checks](../benchmarks/resampling-2.23.md#phase-2-integration-results)
-passed on Linux x86-64, Win64 and Win32. Next, measure the integrated
-implementation and check targeted faults. Keep 2.22.0 stable during
-development. The release date remains open.
+passed on Linux x86-64, Win64 and Win32. Review the [engineering evidence](../benchmarks/resampling-2.23.md#phase-3-integrated-measurements)
+and [release checklist](todo-2.23.md) before publication.
 
 ## Why this workflow
 

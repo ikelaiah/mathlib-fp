@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "release": "2.22.0",
+  "release": "2.23.0",
   "support_matrix": "docs/project/support.md",
   "portability_evidence": "docs/releases/1.9.6/portability-evidence.json",
   "migration_rehearsal": "docs/releases/1.9.7/migration-rehearsal.json",
@@ -718,8 +718,7 @@
         "Flush",
         "Reset"
       ],
-      "maturity": "development",
-      "target_release": "2.23.0",
+      "maturity": "stable",
       "scalars": [
         "double"
       ],
@@ -731,7 +730,7 @@
       "accuracy": "Direct decimal convolution within 1e-11 * max(1, abs(reference)) on bounded fixtures. Exact block equivalence on the same build.",
       "docs": "docs/guides/domains/engineering.md",
       "example": "examples/59_polyphase_resampling.pas",
-      "benchmark": "benchmarks/ResamplingReferenceCheck.lpr",
+      "benchmark": "benchmarks/ResamplingEvidence.lpr",
       "tests": "tests/TestPolyphaseResampling.pas",
       "limitations": [
         "Positive fixed ratio with each reduced factor at most 512.",

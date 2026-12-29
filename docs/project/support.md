@@ -1,5 +1,13 @@
 # Supported platform matrix
 
+## Version 2.23.0 release candidate
+
+[Filtered rate conversion](../releases/2.23.0/workflow-qualification.md)
+supports real Double input on a fixed sample grid. Each reduced factor
+must be at most 512. The [measurements](../../benchmarks/resampling-2.23.md)
+describe the tested frequency range and [qualification](../releases/2.23.0/qualification.md)
+records platform coverage.
+
 ## Version 2.22.0 support for fixed-interval Kalman smoothing
 
 [Fixed-interval smoothing](../releases/2.22.0/workflow-qualification.md)
