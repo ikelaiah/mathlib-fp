@@ -1,16 +1,16 @@
 # 2.23.0 execution checklist
 
 Follow the [release plan](plan-2.23.md) and [draft design](spec-2.23.md).
-Only the baseline investigation is complete. Keep version metadata at
-2.22.0 until the candidate stage.
+[Phase 1 passed](../benchmarks/resampling-2.23.md). Proceed to API review.
+Keep version metadata at 2.22.0 until the candidate stage.
 
 ## 1. Demonstrate feasibility
 
 - [x] Review the deferred workflows, existing FIR and interpolation calls, GitHub backlog and [2.22.0 tag qualification](https://github.com/ikelaiah/mathlib-fp/actions/runs/52475408284).
 - [x] Measure the [48 → 32 kHz baseline](plan-2.23.md#what-happens-with-2220) and reproduce the one-sample discrepancy from independent block calls.
-- [ ] Build an independent fixture generator and a test-only Pascal prototype. Verify FIR response and batch/stream agreement with the zero tail first.
-- [ ] Run the [acceptance cases](spec-2.23.md#acceptance-criteria) on Linux x86-64 and Win64 with FPC 3.2.2. Check count and byte arithmetic on Win32. Record actual errors, delay, phase ripple, memory and limits.
-- [ ] Decide whether to proceed. Keep the public API unchanged if the numerical, storage or compatibility requirements fail.
+- [x] Build an [independent fixture generator](../tools/generate_resampling_reference.py) and a [test-only Pascal prototype](../benchmarks/ResamplingPrototype.pas). Verify FIR response and batch/stream agreement with the zero tail first.
+- [x] Run the [acceptance cases](spec-2.23.md#acceptance-criteria) on Linux x86-64 and [Win64 and Win32](https://github.com/ikelaiah/mathlib-fp/actions/runs/52508744144) with FPC 3.2.2. Check count and byte arithmetic on Win32. Record actual errors, delay, phase ripple, memory and limits.
+- [x] [Proceed to design review](../benchmarks/resampling-2.23.md#decision-and-remaining-work). Preserve exact chunk invariance and measure history-copy costs before settling on storage.
 
 ## 2. Integrate the additive API
 

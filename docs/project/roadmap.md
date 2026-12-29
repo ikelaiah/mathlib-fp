@@ -1334,17 +1334,18 @@ and fixed-lag streaming remain outside this scope.
 
 ## Next release: 2.23.0 — Rational polyphase resampling
 
-**Proposed for feasibility review.** Convert a 48 kHz recording to 32 kHz
+**Feasibility passed.** Convert a 48 kHz recording to 32 kHz
 without losing the sampling phase at block boundaries. The
 [baseline experiment](../../tasks/plan-2.23.md#what-happens-with-2220)
-shows how a 20 kHz tone folds into the retained band. Reuse the existing
-windowed FIR designer, then test an opt-in converter with explicit delay
-and final flush. Preserve the existing interpolation helpers.
+shows how a 20 kHz tone folds into the retained band. The
+[prototype](../../benchmarks/resampling-2.23.md) reused the existing
+windowed FIR designer and matched the independent reference on Linux,
+Win64 and Win32.
 
-Follow the [draft design](../../tasks/spec-2.23.md) and
-[checklist](../../tasks/todo-2.23.md). Require independent numerical
-and bounded-storage evidence before adding a public API. Version 2.22.0
-remains the published stable release.
+Review the [draft design](../../tasks/spec-2.23.md) and
+[checklist](../../tasks/todo-2.23.md) before integrating an opt-in
+converter with explicit delay and final flush. Preserve the existing
+interpolation helpers. Version 2.22.0 remains the published stable release.
 
 ## Deferred workflow scopes
 

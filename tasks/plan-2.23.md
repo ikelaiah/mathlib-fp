@@ -3,8 +3,10 @@
 **Recommendation for review.** Add one opt-in, anti-aliased rational
 sample-rate converter for real Double data in `EngineeringLib.DSP`. A user
 should be able to convert a 48 kHz recording to 32 kHz in one call or in
-uneven incoming blocks, with the same samples and a known delay. Start
-with a test-only feasibility study. Keep 2.22.0 stable during development.
+uneven incoming blocks, with the same samples and a known delay. The
+[test-only feasibility study](../benchmarks/resampling-2.23.md) passed on
+Linux x86-64, Win64 and Win32. Review the proposed contract next.
+Keep 2.22.0 stable during development.
 The API, release date and publication remain open.
 
 ## Why this workflow

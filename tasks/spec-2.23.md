@@ -1,7 +1,8 @@
 # 2.23.0 design proposal for rational sample-rate conversion
 
-**Status.** Proposed for feasibility review. [The release plan](plan-2.23.md)
-records the baseline. No public names or signatures are frozen.
+**Status.** [Phase 1 passed](../benchmarks/resampling-2.23.md).
+[The release plan](plan-2.23.md) records the baseline. Public names,
+signatures and the final storage layout remain open for design review.
 
 ## Proposed contract
 
