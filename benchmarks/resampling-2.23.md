@@ -152,8 +152,8 @@ ceiling was 1,152,921,504,606,846,975. Both are arithmetic checks only.
 
 | Platform | Blocks | Live bytes | Peak bytes setup / processing / flush | Setup ns | Processing ns/output | Flush ns/output |
 | --- | ---: | ---: | --- | ---: | ---: | ---: |
-| Linux x86-64 | 100 | 1,248 | 1,664 / 2,752 / 2,752 | 21,633 | 348.9 | 924.5 |
-| Linux x86-64 | 10,000 | 1,248 | 1,664 / 2,752 / 2,752 | 21,823 | 565.9 | 4,101.5 |
+| Local Linux x86-64 | 100 | 1,248 | 1,664 / 2,752 / 2,752 | 21,633 | 348.9 | 924.5 |
+| Local Linux x86-64 | 10,000 | 1,248 | 1,664 / 2,752 / 2,752 | 21,823 | 565.9 | 4,101.5 |
 | Win64 | 100 | 1,248 | 1,664 / 2,752 / 2,752 | 21,000 | 75.4 | 375.0 |
 | Win64 | 10,000 | 1,248 | 1,664 / 2,752 / 2,752 | 22,300 | 76.9 | 793.8 |
 | Win32 | 100 | 1,200 | 1,600 / 2,656 / 2,656 | 17,300 | 674.2 | 775.0 |
@@ -282,10 +282,17 @@ and flush. Each flush returns 32 samples.
 
 | Platform | Blocks | Retained bytes | Peak bytes | Allocation calls | Median ns |
 | --- | ---: | ---: | --- | --- | --- |
-| Linux x86-64 | 100 | 1,248 | 1664/2336/2336 | 3/100/1 | 77817/1074/2093 |
-| Linux x86-64 | 10,000 | 1,248 | 1664/2336/2336 | 3/10000/1 | 28352/848/1577 |
+| Local Linux x86-64 | 100 | 1,248 | 1664/2336/2336 | 3/100/1 | 77817/1074/2093 |
+| Local Linux x86-64 | 10,000 | 1,248 | 1664/2336/2336 | 3/10000/1 | 28352/848/1577 |
+| Hosted Linux x86-64 | 100 | 1,248 | 1664/2336/2336 | 3/100/1 | 17783/159/422 |
+| Hosted Linux x86-64 | 10,000 | 1,248 | 1664/2336/2336 | 3/10000/1 | 18737/158/760 |
+| Hosted Win64 | 100 | 1,248 | 1664/2336/2336 | 3/100/1 | 27100/130/622 |
+| Hosted Win64 | 10,000 | 1,248 | 1664/2336/2336 | 3/10000/1 | 31500/133/894 |
 
-The Linux direct and polyphase batches agreed exactly at 1,620 and
+The [candidate audit](https://github.com/ikelaiah/mathlib-fp/actions/runs/52605800060)
+reported direct and polyphase times of 575.1 and 155.4 ns per output on
+hosted Linux, and 962.2 and 129.5 ns on Win64. Both comparisons had zero
+maximum difference. The local Linux direct and polyphase batches agreed exactly at 1,620 and
 696 ns per output respectively. The [paired Windows run](https://github.com/ikelaiah/mathlib-fp/actions/runs/52601823944)
 uses the same program. The release qualification bundles retain the
 measurements in `logs/resampling-evidence.log`.
@@ -298,3 +305,10 @@ checks the bin-one magnitude difference against 2e-8. The Linux clock
 counts nanoseconds. The Windows program reports the performance counter
 frequency. The existing five-call performance contract and its advisory
 threshold remain in force.
+
+On Win64 the 10 MHz timer counted 100 ns ticks. Across 384 calls per
+path, the copy and in-place baseline averaged 3.175 ms per call and
+the allocating transform averaged 4.528 ms. The mean paired ratio was
+1.43 and the largest was 1.46. Hosted Linux averaged 3.660 and 4.542 ms
+respectively, with a mean paired ratio of 1.24. The earlier 2.13 Windows
+ratio did not recur in this longer comparison. Neither FFT path changed.

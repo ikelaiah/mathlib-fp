@@ -1,6 +1,6 @@
 # Supported platform matrix
 
-## Version 2.23.0 release candidate
+## Version 2.23.0 support for rational polyphase resampling
 
 [Filtered rate conversion](../releases/2.23.0/workflow-qualification.md)
 supports real Double input on a fixed sample grid. Each reduced factor

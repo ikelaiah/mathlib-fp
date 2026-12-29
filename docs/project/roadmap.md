@@ -210,7 +210,7 @@ vector arithmetic is new public API and belongs to 1.4.0.
 | 2.20.0 | Truncated PCA | Extract leading components with measured resource savings |
 | 2.21.0 | Masked Kalman filtering | Track a state through missing sensor readings |
 | 2.22.0 | Fixed-interval Kalman smoothing | Refine a historical trajectory after readings resume |
-| 2.23.0 (candidate) | Rational polyphase resampling | Convert a signal in uneven blocks with filtering and a known delay |
+| 2.23.0 | Rational polyphase resampling | Convert a signal in uneven blocks with filtering and a known delay |
 | 3.0.0 (unassigned major gate) | Compatibility review | A deliberate API migration only where previously announced breaking changes are still needed |
 
 The 2.1 and 2.2 scopes shipped in 2.2.0, stiff integration shipped in 2.3.0,
@@ -1310,7 +1310,7 @@ rows through recovery. The public tests cover all eight masks for three
 channels, exact complete-data parity and rollback on a failed batch.
 Imputation, nonlinear filters, controls and parameter fitting remain open.
 
-## Previous published stable release: 2.22.0 — Fixed-interval Kalman smoothing
+## Previous release: 2.22.0 — Fixed-interval Kalman smoothing
 
 [Version 2.22.0](../releases/2.22.0/release-notes.md) builds on the 2.21
 sensor-dropout workflow. Once readings resume, later measurements can
@@ -1332,9 +1332,9 @@ forecasting, filtering and smoothing through an outage. The last smoothed
 state agrees with the filtered state. EM estimation, nonlinear smoothing
 and fixed-lag streaming remain outside this scope.
 
-## Release candidate target: 2.23.0 — Rational polyphase resampling
+## Previous release: 2.23.0 — Rational polyphase resampling
 
-**API implemented for review.** Convert a 48 kHz recording to 32 kHz
+Convert a 48 kHz recording to 32 kHz
 without losing the sampling phase at block boundaries. The
 [baseline experiment](../../tasks/plan-2.23.md#what-happens-with-2220)
 shows how a 20 kHz tone folds into the retained band. The
@@ -1347,7 +1347,13 @@ Win64 and Win32.
 with explicit delay and final flush. The existing interpolation helpers
 retain their endpoint behavior. The [checklist](../../tasks/todo-2.23.md)
 tracks performance, fault detection and release qualification.
-Version 2.22.0 remains the published stable release.
+See the [release notes](../releases/2.23.0/release-notes.md) and
+[qualification evidence](../releases/2.23.0/qualification.md).
+
+## Next release: 2.24.0 — Scope under review
+
+Review feedback on the streaming API and the deferred workflows below
+before selecting the next minor release. No new API or date is committed.
 
 ## Deferred workflow scopes
 

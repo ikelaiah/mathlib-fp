@@ -2,7 +2,7 @@
 
 Follow the [release plan](plan-2.23.md) and [API contract](spec-2.23.md).
 The [integrated measurements](../benchmarks/resampling-2.23.md#phase-3-integrated-measurements)
-and [qualification report](../docs/releases/2.23.0/qualification.md) track the candidate.
+and [qualification report](../docs/releases/2.23.0/qualification.md) track the release.
 
 ## 1. Demonstrate feasibility
 
@@ -21,14 +21,15 @@ and [qualification report](../docs/releases/2.23.0/qualification.md) track the c
 
 ## 3. Establish engineering evidence
 
-- [ ] Record response sweeps, measured alias rejection, time and memory on matched Linux and Windows builds. Compare direct and polyphase execution with identical boundary conditions. Profile the [192-sample slowdown at 1/512](../benchmarks/resampling-2.23.md#history-updates-at-1512).
-- [ ] Detect each targeted fault with a passing control. Add reference, fixture freshness and mutation checks to release qualification and verify their results in clean archives.
-- [ ] Recheck the Windows FFT advisory with longer paired measurements. Document accuracy, heap and timing separately. Preserve all previous regression checks.
+- [x] Record response sweeps, measured alias rejection, time and memory on matched Linux and Windows builds. Compare direct and polyphase execution with identical boundary conditions. Profile the [192-sample slowdown at 1/512](../benchmarks/resampling-2.23.md#history-updates-at-1512).
+- [x] Detect each targeted fault with a passing control. Add reference, fixture freshness and mutation checks to release qualification and verify their results in clean archives.
+- [x] Recheck the Windows FFT advisory with longer paired measurements. Document accuracy, heap and timing separately. Preserve all previous regression checks.
 
 ## 4. Qualify and publish
 
 - [x] While VERSION is 2.22.0, run `python3 tools/update_api_snapshot.py --next-minor`. Regenerate twice and confirm all 3,418 existing declaration identities and classifications survive. Review additions and retire the temporary DSP interface digest in `tools/check_docs.py` when the new baseline takes over.
 - [x] Align candidate metadata, Lazarus package, changelog, README, versioned docs and release evidence. Keep 2.22.0 as published stable and rebuild its pages from the tag.
-- [ ] Run PR CI and the [release qualification workflow](../.github/workflows/release-qualification.yml) for the reviewed SHA. Dispatch it explicitly outside `release/*`. Verify clean archives, network isolation on Linux, Win32 fallback, both Lazarus package builds, all test profiles, zero leaks, examples, documentation and artifact checksums. Compare the two enclosed documentation ZIPs against an independent build of the reviewed tree after line-ending normalization.
-- [ ] After review, finalize date and support windows. Recheck CI, merge, verify the exact main commit and follow [RELEASING.md](../RELEASING.md#publish).
+- [x] Run PR CI and the [release qualification workflow](../.github/workflows/release-qualification.yml) for the reviewed SHA. Dispatch it explicitly outside `release/*`. Verify clean archives, network isolation on Linux, Win32 fallback, both Lazarus package builds, all test profiles, zero leaks, examples, documentation and artifact checksums. Compare the two enclosed documentation ZIPs against an independent build of the reviewed tree after line-ending normalization.
+- [x] Finalize the date and security support windows.
+- [ ] Recheck CI, merge, verify the exact main commit and follow [RELEASING.md](../RELEASING.md#publish).
 - [ ] Verify tag qualification, both checksummed source archives, Example 59, a clean package consumer, offline ZIP and live site. Record the publication evidence and review the following minor release separately.

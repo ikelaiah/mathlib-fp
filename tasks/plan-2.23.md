@@ -1,6 +1,6 @@
 # Release plan for mathlib-fp 2.23.0
 
-**Release candidate.** The [public API](spec-2.23.md#public-api) converts
+**2.23.0 scope.** The [public API](spec-2.23.md#public-api) converts
 a 48 kHz recording to 32 kHz in one call or in uneven incoming blocks
 with identical samples and a known delay. [Integration checks](../benchmarks/resampling-2.23.md#phase-2-integration-results)
 passed on Linux x86-64, Win64 and Win32. Review the [engineering evidence](../benchmarks/resampling-2.23.md#phase-3-integrated-measurements)
