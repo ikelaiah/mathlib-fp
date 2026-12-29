@@ -1334,7 +1334,7 @@ and fixed-lag streaming remain outside this scope.
 
 ## Next release: 2.23.0 — Rational polyphase resampling
 
-**Feasibility passed.** Convert a 48 kHz recording to 32 kHz
+**API implemented for review.** Convert a 48 kHz recording to 32 kHz
 without losing the sampling phase at block boundaries. The
 [baseline experiment](../../tasks/plan-2.23.md#what-happens-with-2220)
 shows how a 20 kHz tone folds into the retained band. The
@@ -1342,15 +1342,17 @@ shows how a 20 kHz tone folds into the retained band. The
 windowed FIR designer and matched the independent reference on Linux,
 Win64 and Win32.
 
-Review the [draft design](../../tasks/spec-2.23.md) and
-[checklist](../../tasks/todo-2.23.md) before integrating an opt-in
-converter with explicit delay and final flush. Preserve the existing
-interpolation helpers. Version 2.22.0 remains the published stable release.
+[Example 59](../../examples/59_polyphase_resampling.pas) uses the
+[batch and streaming API](../guides/domains/engineering.md#filtered-sample-rate-conversion)
+with explicit delay and final flush. The existing interpolation helpers
+retain their endpoint behavior. The [checklist](../../tasks/todo-2.23.md)
+tracks performance, fault detection and release qualification.
+Version 2.22.0 remains the published stable release.
 
 ## Deferred workflow scopes
 
-The post-2.14 review deferred these workflows. For 2.23.0, evaluate
-the FIR prerequisite first and then the rate converter. A separate FIR
+The post-2.14 review deferred these workflows. The 2.23.0 work
+reused the existing FIR designer for the rate converter. A separate FIR
 design API and streaming persistence remain unassigned.
 
 ### Windowed low-pass FIR design

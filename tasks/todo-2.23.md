@@ -1,7 +1,8 @@
 # 2.23.0 execution checklist
 
-Follow the [release plan](plan-2.23.md) and [draft design](spec-2.23.md).
-[Phase 1 passed](../benchmarks/resampling-2.23.md). Proceed to API review.
+Follow the [release plan](plan-2.23.md) and [API contract](spec-2.23.md).
+[Phase 2 passed](../benchmarks/resampling-2.23.md#phase-2-integration-results).
+The integrated converter is ready for engineering measurements.
 Keep version metadata at 2.22.0 until the candidate stage.
 
 ## 1. Demonstrate feasibility
@@ -14,20 +15,20 @@ Keep version metadata at 2.22.0 until the candidate stage.
 
 ## 2. Integrate the additive API
 
-- [ ] Review exact signatures, return ownership, copied records, count preflight, error handling and filter limits. Record the decision and reference provenance in the spec.
-- [ ] Introduce a single portable polyphase kernel for batch and streaming in the same change as FPCUnit tests, example, API documentation, selection guide and [capability inventory](../docs/reference/capabilities.json).
-- [ ] Demonstrate rate conversion in Example 59. Verify passband and alias amplitudes, delay, before/after flush counts and a final success marker in the output contract.
-- [ ] Lock down existing interpolation results, including endpoint and length behavior. Recheck [Example 24](../examples/24_sensor_pipeline.pas) and existing FIR and SOS callers.
+- [x] Review exact signatures, return ownership, copied records, count preflight, error handling and filter limits. Record the decision and reference provenance in the spec.
+- [x] Introduce a single portable polyphase kernel for batch and streaming in the same change as FPCUnit tests, example, API documentation, selection guide and [capability inventory](../docs/reference/capabilities.json).
+- [x] Demonstrate rate conversion in Example 59. Verify passband and alias amplitudes, delay, before/after flush counts and a final success marker in the output contract.
+- [x] Lock down existing interpolation results, including endpoint and length behavior. Recheck [Example 24](../examples/24_sensor_pipeline.pas) and existing FIR and SOS callers.
 
 ## 3. Establish engineering evidence
 
-- [ ] Record response sweeps, measured alias rejection, time and memory on matched Linux and Windows builds. Compare direct and polyphase execution with identical boundary conditions.
+- [ ] Record response sweeps, measured alias rejection, time and memory on matched Linux and Windows builds. Compare direct and polyphase execution with identical boundary conditions. Profile the [192-sample slowdown at 1/512](../benchmarks/resampling-2.23.md#history-updates-at-1512).
 - [ ] Detect each targeted fault with a passing control. Add reference, fixture freshness and mutation checks to release qualification and verify their results in clean archives.
 - [ ] Recheck the Windows FFT advisory with longer paired measurements. Document accuracy, heap and timing separately. Preserve all previous regression checks.
 
 ## 4. Qualify and publish
 
-- [ ] While VERSION is 2.22.0, run `python3 tools/update_api_snapshot.py --next-minor`. Regenerate twice and confirm all 3,418 existing declaration identities and classifications survive. Review additions.
+- [ ] While VERSION is 2.22.0, run `python3 tools/update_api_snapshot.py --next-minor`. Regenerate twice and confirm all 3,418 existing declaration identities and classifications survive. Review additions and retire the temporary DSP interface digest in `tools/check_docs.py` when the new baseline takes over.
 - [ ] Align candidate metadata, Lazarus package, changelog, README, versioned docs and release evidence. Keep 2.22.0 as published stable and rebuild its pages from the tag.
 - [ ] Run PR CI and the [release qualification workflow](../.github/workflows/release-qualification.yml) for the reviewed SHA. Dispatch it explicitly outside `release/*`. Verify clean archives, network isolation on Linux, Win32 fallback, both Lazarus package builds, all test profiles, zero leaks, examples, documentation and artifact checksums. Compare the two enclosed documentation ZIPs against an independent build of the reviewed tree after line-ending normalization.
 - [ ] After review, finalize date and support windows. Recheck CI, merge, verify the exact main commit and follow [RELEASING.md](../RELEASING.md#publish).

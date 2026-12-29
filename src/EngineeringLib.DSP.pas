@@ -78,6 +78,28 @@ type
     Coherence: TDoubleArray;
   end;
 
+  { Fixed-rate, causal Double resampling. Reduce positive factors to at
+    most 512 each. Copies may advance independently. Flush once for the
+    final tail, then Reset before another stream. }
+  TPolyphaseResampler = record
+  private
+    FUp, FDown, FOffset, FNext: SizeInt;
+    FTaps, FHistory: TDoubleArray;
+    FStarted, FClosed: Boolean;
+    procedure RequireInitialized;
+    function Evaluate(const Input: TDoubleArray; Sample, Tap: SizeInt): Double;
+    function Convert(const Input: TDoubleArray; const Finish: Boolean): TDoubleArray;
+  public
+    class function Create(const UpFactor, DownFactor: SizeInt): TPolyphaseResampler; static;
+    { Output length for the next block, optionally including the pending tail. }
+    function OutputCount(const InputCount: SizeInt;
+      const IncludeTail: Boolean = False): SizeInt;
+    function DelaySamples: Double;  { In output sample periods. }
+    function ProcessBlock(const Input: TDoubleArray): TDoubleArray;
+    function Flush: TDoubleArray;
+    procedure Reset;
+  end;
+
   { Owns a coefficient snapshot and M-1 prior samples. ProcessBlock validates
     the complete block before advancing state. }
   TStreamingFIR = record
@@ -329,6 +351,10 @@ type
     class function ResampleRational(const Input: TDoubleArray;
       const UpFactor, DownFactor: SizeInt): TDoubleArray; static;
 
+    { Filtered conversion including the causal tail. ResampleRational
+      retains its endpoint-interpolation semantics. }
+    class function ResamplePolyphase(const Input: TDoubleArray;
+      const UpFactor, DownFactor: SizeInt): TDoubleArray; static;
     class function GetWindowMetrics(const Window: TDoubleArray):
       TWindowMetrics; static;
     class function Periodogram(const Input: TDoubleArray;
@@ -2676,6 +2702,191 @@ begin
     raise EDSPError.Create('ResampleRational: output length overflow.');
   OutputLength := (Length(Input) * UpFactor + DownFactor - 1) div DownFactor;
   Result := ResampleLinear(Input, OutputLength);
+end;
+
+{ Causal upsample / FIR / decimate, with no zero-stuffed intermediate.
+  See tasks/spec-2.23.md for the output grid and reference construction. }
+class function TPolyphaseResampler.Create(const UpFactor,
+  DownFactor: SizeInt): TPolyphaseResampler;
+var
+  A, B, R, I: SizeInt;
+begin
+  Result := Default(TPolyphaseResampler);
+  if (UpFactor <= 0) or (DownFactor <= 0) then
+    raise EDSPError.Create('TPolyphaseResampler: factors must be positive.');
+  A := UpFactor;
+  B := DownFactor;
+  while B <> 0 do
+  begin
+    R := A mod B;
+    A := B;
+    B := R;
+  end;
+  Result.FUp := UpFactor div A;
+  Result.FDown := DownFactor div A;
+  R := Max(Result.FUp, Result.FDown);
+  if R > 512 then
+    raise EDSPError.Create('TPolyphaseResampler: reduced factors must be at most 512.');
+  if R = 1 then
+    Result.FTaps := TDoubleArray.Create(1.0)
+  else
+  begin
+    { Cutoff in cycles per intermediate sample. Compensate for zero insertion. }
+    Result.FTaps := TSignalKit.DesignFIRLowPass(7 / Double(16 * R), 32 * R, wtHamming);
+    for I := 0 to High(Result.FTaps) do
+      Result.FTaps[I] := Result.FTaps[I] * Result.FUp;
+  end;
+  Result.Reset;
+end;
+
+procedure TPolyphaseResampler.RequireInitialized;
+begin
+  if Length(FTaps) = 0 then
+    raise EDSPError.Create('TPolyphaseResampler: initialize with Create first.');
+end;
+
+procedure TPolyphaseResampler.Reset;
+var
+  Zeros: TDoubleArray;
+begin
+  RequireInitialized;
+  Zeros := nil;
+  SetLength(Zeros, High(FTaps) div FUp);
+  FHistory := Zeros;
+  FNext := 0;
+  FOffset := 0;
+  FStarted := False;
+  FClosed := False;
+end;
+
+function TPolyphaseResampler.DelaySamples: Double;
+begin
+  RequireInitialized;
+  Result := High(FTaps) / Double(2 * FDown);
+end;
+
+function TPolyphaseResampler.OutputCount(const InputCount: SizeInt;
+  const IncludeTail: Boolean): SizeInt;
+const
+  MaxSamples = High(SizeInt) div SizeOf(Double);
+var
+  Groups, Ticks, Extra: SizeInt;
+begin
+  RequireInitialized;
+  if FClosed then
+    raise EDSPError.Create('TPolyphaseResampler: call Reset after Flush.');
+  if (InputCount < 0) or (InputCount > MaxSamples) then
+    raise EDSPError.Create('TPolyphaseResampler: invalid input count.');
+  { Each complete group of FDown inputs yields FUp outputs. Only multiply
+    the bounded remainder. FOffset is in 0..FDown-1, even for empty blocks. }
+  Groups := InputCount div FDown;
+  Ticks := (InputCount mod FDown) * FUp;
+  if IncludeTail and (FStarted or (InputCount > 0)) then
+    Inc(Ticks, Length(FTaps) - FUp);
+  Extra := (Ticks + FDown - 1 - FOffset) div FDown;
+  if Groups > (MaxSamples - Extra) div FUp then
+    raise EDSPError.Create('TPolyphaseResampler: output byte count overflow.');
+  Result := Groups * FUp + Extra;
+end;
+
+function TPolyphaseResampler.Evaluate(const Input: TDoubleArray;
+  Sample, Tap: SizeInt): Double;
+const
+  Operation = 'TPolyphaseResampler';
+var
+  Value: Double;
+  Index: SizeInt;
+begin
+  Result := 0;
+  { Nonzero inputs occur every FUp taps. Negative indices address the
+    original history, whose next write position is the oldest sample. }
+  while Tap < Length(FTaps) do
+  begin
+    if Sample >= 0 then
+      Value := Input[Sample]
+    else
+    begin
+      Index := FNext + Sample;
+      if Index < 0 then Inc(Index, Length(FHistory));
+      Value := FHistory[Index];
+    end;
+    Result := SafeSum(Result, SafeProduct(Value, FTaps[Tap], Operation), Operation);
+    Dec(Sample);
+    Inc(Tap, FUp);
+  end;
+  if IsNan(Result) or IsInfinite(Result) then
+    raise EDSPError.Create('TPolyphaseResampler: nonfinite result.');
+end;
+
+function TPolyphaseResampler.Convert(const Input: TDoubleArray;
+  const Finish: Boolean): TDoubleArray;
+var
+  I, J, Skip, Count: SizeInt;
+begin
+  Result := nil;
+  Count := OutputCount(Length(Input), Finish);
+  RequireFinite(Input, 'TPolyphaseResampler');
+  if FUp = FDown then Exit(Copy(Input));  { Preserve signed zero. }
+  SetLength(Result, Count);
+  Skip := FOffset;
+  J := 0;
+  for I := 0 to High(Input) do
+  begin
+    while Skip < FUp do
+    begin
+      Result[J] := Evaluate(Input, I, Skip);
+      Inc(J);
+      Inc(Skip, FDown);
+    end;
+    Dec(Skip, FUp);
+  end;
+  if Finish then
+  begin
+    { The last real input is now FUp ticks behind the block boundary. }
+    Inc(Skip, FUp);
+    while J < Count do
+    begin
+      Result[J] := Evaluate(Input, High(Input), Skip);
+      Inc(J);
+      Inc(Skip, FDown);
+    end;
+  end
+  else if Length(Input) > 0 then
+  begin
+    { Commit only after validation and all arithmetic succeed. SetLength
+      detaches a shared dynamic array even when its length is unchanged. }
+    SetLength(FHistory, Length(FHistory));
+    for I := Max(0, Length(Input) - Length(FHistory)) to High(Input) do
+    begin
+      FHistory[FNext] := Input[I];
+      Inc(FNext);
+      if FNext = Length(FHistory) then FNext := 0;
+    end;
+    FOffset := Skip;
+    FStarted := True;
+  end;
+end;
+
+function TPolyphaseResampler.ProcessBlock(const Input: TDoubleArray): TDoubleArray;
+begin
+  Result := Convert(Input, False);
+end;
+
+function TPolyphaseResampler.Flush: TDoubleArray;
+begin
+  RequireInitialized;
+  if FClosed then Exit(nil);
+  Result := Convert(nil, True);
+  FClosed := True;
+end;
+
+class function TDSPKit.ResamplePolyphase(const Input: TDoubleArray;
+  const UpFactor, DownFactor: SizeInt): TDoubleArray;
+var
+  Stream: TPolyphaseResampler;
+begin
+  Stream := TPolyphaseResampler.Create(UpFactor, DownFactor);
+  Result := Stream.Convert(Input, True);
 end;
 
 class function TDSPKit.GetWindowMetrics(const Window: TDoubleArray):

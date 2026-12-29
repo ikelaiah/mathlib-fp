@@ -37,6 +37,7 @@ Target qualifications and platform-specific limitations are defined by the
 | Explicit local random state | Stable | UInt64 state; single/double output | Reproducible simulation stream, not cryptographic; mutable instances require caller synchronization |
 | Online and mergeable statistics | Stable | Double real | Constant retained state; moments through variance only |
 | Applied DSP | Stable | Single/double real/complex | Batch/arbitrary/2-D transforms, direct/FFT/overlap convolution, spectra, Haar, and bounded FIR/biquad state |
+| [Rational polyphase resampling](../guides/domains/engineering.md#filtered-sample-rate-conversion) | Development (2.23.0) | Double real | Fixed rate, reduced factors up to 512. Batch includes delay and tail. Flush once per stream. |
 | Stable SOS IIR filtering | Stable | Double real | Butterworth and Chebyshev Type I in four responses; prototype order 1–12; explicit streaming state and pole/response diagnostics |
 | Reusable spectral plans | Stable | Double real and double complex | Fixed geometry; serial plans reject overlapping use; arbitrary FFT lengths use cached Bluestein workspace; STFT returns full spectra and pads both boundaries |
 | Statistical inference and regression | Stable | Double real | Paired distribution APIs, estimation/tests/corrections, SVD OLS, and binary logistic with identifiability status |

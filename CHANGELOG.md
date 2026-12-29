@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- Convert uniformly sampled Double data with anti-alias filtering using
+  `TDSPKit.ResamplePolyphase` or `TPolyphaseResampler`. Preview output
+  counts and delay, process uneven blocks and flush the final tail.
+  See [Example 59](examples/59_polyphase_resampling.pas). Existing
+  interpolation helpers retain their endpoint behavior.
+
 ## [2.22.0] - 2026-12-29
 
 ### Added

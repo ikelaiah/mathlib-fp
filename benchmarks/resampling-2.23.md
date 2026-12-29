@@ -1,6 +1,9 @@
 # Rational resampling feasibility for 2.23.0
 
-**Decision.** Proceed to API review. The numerical, continuity, failure
+[Phase 2 integration results](#phase-2-integration-results) cover the
+public API. The original study below covers the test-only prototype.
+
+**Phase 1 decision.** Proceed to API review. The numerical, continuity, failure
 and storage criteria passed on Linux x86-64, Win64 and Win32. The
 results support a single opt-in converter for the proposed scope.
 
@@ -180,3 +183,59 @@ isolation. At 1/512 a small block may copy 16,384 history values even
 when it emits no sample. Measure this case before making throughput
 claims or choosing the final internal layout. Repeat the fault checks
 on integrated code and qualify clean archives before release.
+
+## Phase 2 integration results
+
+The [public API](../tasks/spec-2.23.md#public-api) uses a circular
+history and one evaluation loop for streaming and batch output. The
+[FPCUnit suite](../tests/TestPolyphaseResampling.pas) adds 12 tests,
+including exact sample comparisons for 1,275 short partitions, ring
+wraparound, copied streams, rollback on a failed flush, near-limit counts
+and regression checks for both interpolation helpers.
+
+| FPC 3.2.2 target | Full suite | Checked heap | Largest absolute output error |
+| --- | --- | --- | ---: |
+| Linux x86-64 | 1,154 passed in normal, optimized and checked builds | Zero unfreed blocks in full suite | 2.44e-15 |
+| [Win64](https://github.com/ikelaiah/mathlib-fp/actions/runs/52511832885/job/162459253609) | 1,154 passed with -O3 | Zero unfreed blocks in focused tests, reference and both examples | 2.89e-15 |
+| [Win32](https://github.com/ikelaiah/mathlib-fp/actions/runs/52511832885/job/162459254154) | 1,154 passed with -O3 | Zero unfreed blocks in focused tests, reference and both examples | 2.44e-15 |
+
+The [reference check](ResamplingReferenceCheck.lpr) compared all 22,662
+outputs against the original 60 decimal fixtures. Uneven blocks plus
+flush matched batch output on each build. Examples 24 and 59 ran on
+all three targets. Linux also passed all 60 examples and 41 output
+contracts. The isolated snapshot preview added eight declarations and
+retained all 3,418 prior identities and classifications.
+
+### History updates at 1/512
+
+The [history comparison](ResamplingHistory.lpr) processes 5,000 calls
+per row, starting from a fresh stream and repeating the same block.
+The original prototype copies 16,384 previous samples per block. The
+integrated implementation updates only the retained suffix and detaches
+shared storage before writing. The table shows allocation calls and
+median elapsed milliseconds for five Linux x86-64 processes with FPC
+3.2.2 and -O3. Construction and flush are outside the counters.
+
+| Samples per call | Outputs | Prototype calls | API calls | Prototype ms | API ms |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 10 | 5,010 | 10 | 127 | 5 |
+| 16 | 157 | 5,157 | 157 | 145 | 75 |
+| 192 | 1,875 | 6,875 | 1,875 | 485 | 1,050 |
+
+The integrated loop eliminated one allocation per block with an unshared
+stream. At 192 samples per call the integrated path took longer despite
+the reduction in allocations. This comparison includes both ring indexing
+and the DSP unit's checked arithmetic helpers. Profile those costs
+separately in Phase 3 before drawing throughput conclusions.
+
+### Reproduce the public checks
+
+```sh
+out=build-temp/resampling-api
+mkdir -p "$out"
+python3 tools/generate_resampling_reference.py "$out/reference.txt"
+fpc -B -O3 -FcUTF8 -Fusrc -FU"$out" -FE"$out" benchmarks/ResamplingReferenceCheck.lpr
+"$out/ResamplingReferenceCheck" "$out/reference.txt"
+fpc -B -O3 -FcUTF8 -Fusrc -Fubenchmarks -FU"$out" -FE"$out" benchmarks/ResamplingHistory.lpr
+for run in 1 2 3 4 5; do "$out/ResamplingHistory"; done
+```

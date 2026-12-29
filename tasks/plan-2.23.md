@@ -1,13 +1,11 @@
 # Release plan for mathlib-fp 2.23.0
 
-**Recommendation for review.** Add one opt-in, anti-aliased rational
-sample-rate converter for real Double data in `EngineeringLib.DSP`. A user
-should be able to convert a 48 kHz recording to 32 kHz in one call or in
-uneven incoming blocks, with the same samples and a known delay. The
-[test-only feasibility study](../benchmarks/resampling-2.23.md) passed on
-Linux x86-64, Win64 and Win32. Review the proposed contract next.
-Keep 2.22.0 stable during development.
-The API, release date and publication remain open.
+**Phase 2 complete.** The [public API](spec-2.23.md#public-api) converts
+a 48 kHz recording to 32 kHz in one call or in uneven incoming blocks
+with identical samples and a known delay. [Integration checks](../benchmarks/resampling-2.23.md#phase-2-integration-results)
+passed on Linux x86-64, Win64 and Win32. Next, measure the integrated
+implementation and check targeted faults. Keep 2.22.0 stable during
+development. The release date remains open.
 
 ## Why this workflow
 
@@ -72,7 +70,7 @@ validate the coefficients, phase and bounded streaming implementation.
 | 4. Candidate | Review an additive snapshot against 2.22.0, update candidate metadata and qualify one identified commit on both hosted targets. |
 | 5. Publication | After review, verify CI on the merged commit, tag that exact commit and check the published downloads, documentation and tagged qualification. |
 
-Use the [draft design](spec-2.23.md), [execution checklist](todo-2.23.md)
+Use the [design](spec-2.23.md), [execution checklist](todo-2.23.md)
 and [contribution gate](../docs/project/governance.md#contribution-gate-for-new-domains).
 If the prototype cannot meet the criteria, document the failing case and
 revisit scope before changing production code or version metadata.

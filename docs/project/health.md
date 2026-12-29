@@ -1,6 +1,9 @@
 # Release maintenance view
 
-Counts for 2.22.0.
+Counts for 2.22.0. The development branch also contains
+[Example 59](../../examples/59_polyphase_resampling.pas) and the
+[2.23.0 resampling API](../guides/domains/engineering.md#filtered-sample-rate-conversion).
+They are excluded from the released counts below.
 
 Counts describe the current source/API and curated capability inventory.
 They are not a scorecard or a substitute for numerical and platform evidence.

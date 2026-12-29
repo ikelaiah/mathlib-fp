@@ -80,6 +80,9 @@ requires caller synchronization. The portable serial direct and FFT paths are
 the stable oracle. Equiripple and Chebyshev/elliptic/Bessel design, wavelet
 packets, and parallel/SIMD dispatch remain outside 1.8.
 
+For the 2.23.0 development API, see
+[filtered sample-rate conversion](#filtered-sample-rate-conversion).
+
 ## Signal compression in 2.18.0
 
 Use `EngineeringLib.DSP` and the existing `TDoubleArray` type. A cosine
@@ -669,6 +672,97 @@ Re = 99700
 Carnot η = 0.4000
 1 m = 3.2808 ft
 ```
+
+## Filtered sample-rate conversion
+
+**In development for 2.23.0.** Use `MathBase.SharedTypes` and
+`EngineeringLib.DSP`. Choose the method by the time grid you need.
+
+| Goal | Entry point | What happens at the edges |
+| --- | --- | --- |
+| Interpolate a specified number of points | `TDSPKit.ResampleLinear` | Maps the first and last input points to the endpoints for lengths above one |
+| Interpolate a ratio-derived length | `TDSPKit.ResampleRational` | Uses the same endpoint rule with the output length rounded up. No anti-alias filtering |
+| Convert a whole uniformly sampled signal | `TDSPKit.ResamplePolyphase` | Starts at rest and returns the complete causal FIR tail |
+| Convert incoming blocks at a fixed ratio | `TPolyphaseResampler` | Keeps phase and history between blocks. Call `Flush` once at the end |
+
+For example, converting 48 kHz to 32 kHz uses the ratio 2/3. A 20 kHz
+component would otherwise appear at 12 kHz in the output. [Example 59](../../../examples/59_polyphase_resampling.pas)
+measures a 12 kHz tone and the unwanted alias separately. With unit inputs
+the amplitudes are about 1.00278 and 0.000983 respectively. The latter
+measurement applies to that tone only. Check the
+[transition response](../../../benchmarks/resampling-2.23.md#filter-and-timing)
+against the bandwidth you need.
+
+```pascal
+uses
+  MathBase.SharedTypes, EngineeringLib.DSP;
+
+var
+  Stream: TPolyphaseResampler;
+  First, Second, Tail: TDoubleArray;
+begin
+  Stream := TPolyphaseResampler.Create(2, 3);
+  Writeln('Delay in output samples = ', Stream.DelaySamples:0:1);
+  Writeln('Total = ', Stream.OutputCount(5, True));
+  First := Stream.ProcessBlock(TDoubleArray.Create(1, 2));
+  Second := Stream.ProcessBlock(TDoubleArray.Create(3, 4, 5));
+  Tail := Stream.Flush;
+  Writeln(Length(First), ' + ', Length(Second), ' + ', Length(Tail));
+end.
+```
+
+Expected output:
+
+```text
+Delay in output samples = 16.0
+Total = 35
+2 + 2 + 31
+```
+
+Concatenating these three arrays gives the same samples as calling
+`TDSPKit.ResamplePolyphase` once on all five inputs. Real streams can
+consume each output block as it arrives. Recreating the stream for each
+block would restart the filter and round each block's length separately.
+
+### API and timing
+
+- `TDSPKit.ResamplePolyphase(const Input: TDoubleArray; const UpFactor, DownFactor: SizeInt): TDoubleArray`
+  and `TPolyphaseResampler.Create(const UpFactor, DownFactor: SizeInt)`
+  use positive factors reduced to P/Q. Both reduced factors must be at
+  most 512. A 1/1 ratio copies the input with zero delay and no tail.
+- `ProcessBlock(const Input: TDoubleArray): TDoubleArray` accepts finite,
+  zero-based Double samples. An empty block leaves the stream alone.
+  A nonempty block can produce no output when downsampling.
+  Each result has its own storage. Record assignment copies the stream
+  position. Advancing or resetting either copy leaves the other intact.
+- `OutputCount(const InputCount: SizeInt; const IncludeTail: Boolean = False): SizeInt`
+  predicts the next block's length without allocating the output or
+  advancing the stream. Pass True to include the final tail. Use
+  `OutputCount(0, True)` for the tail alone. The check guards arithmetic
+  overflow. It cannot guarantee available memory.
+- `Flush: TDoubleArray` emits the remaining samples and closes even an empty
+  stream. Further flushes return empty. Call `Reset` to clear history and
+  reuse the configured ratio before another block or count query.
+- `DelaySamples: Double` returns the group delay in **output** periods,
+  including fractional periods. Divide by the output rate for seconds.
+  At 2/3 the delay is 16 samples, or 0.5 ms at 32 kHz. The output retains
+  this delay. No automatic alignment or trimming occurs.
+- Uninitialized use, invalid factors or counts, blocks or count queries
+  after closure, nonfinite samples and numerical overflow raise
+  `EDSPError`. A rejected call preserves the stream for retry.
+  Synchronize access if sharing one mutable stream between threads.
+
+For R = max(P, Q) above one, the filter has T = 32 R + 1 Hamming-windowed
+sinc taps. Its cutoff is 7/(16 R) cycles per intermediate sample at P
+times the input rate. The taps sum to P. Output index m corresponds to
+intermediate tick mQ, starting at zero. Delay is (T − 1)/(2 Q) output
+periods. For N positive input samples the stream has emitted ceil(NP/Q)
+samples before flush. The final length is 1 + floor(((N − 1)P + T − 1)/Q).
+Empty input produces empty output. For unity use T = 1.
+
+The stream stores T coefficients and floor((T − 1)/P) previous inputs.
+It evaluates only the applicable taps for each output and never builds a
+zero-inserted signal. See the [design and storage analysis](../../../tasks/spec-2.23.md).
 
 ## Unit Aliases
 

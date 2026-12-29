@@ -44,7 +44,12 @@ NEXT_RELEASE = "2.23.0"
 PUBLISHED_STABLE = "2.22.0"
 # The current release snapshot owns every source unit present in this tree.
 UNRELEASED_SOURCE_UNITS: set[str] = set()
-UNRELEASED_INTERFACE_CHANGES: dict[str, dict[str, str]] = {}
+UNRELEASED_INTERFACE_CHANGES: dict[str, dict[str, str]] = {
+    "src/EngineeringLib.DSP.pas": {
+        "spec": "tasks/spec-2.23.md",
+        "sha256": "20d1abeafae3267fb286ecc42b5a6f5378192e4af361269d9fc4652290b556ba",
+    },
+}
 API_BASELINE_RELEASE = "1.9.0"
 API_DECISION_RELEASE = "1.9.3"
 CURRENT_SNAPSHOT_PATH = layout_path(

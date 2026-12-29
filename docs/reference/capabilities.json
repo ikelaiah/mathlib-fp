@@ -706,6 +706,40 @@
       ]
     },
     {
+      "family": "rational_polyphase_resampling",
+      "unit": "EngineeringLib.DSP",
+      "entry_points": [
+        "TDSPKit",
+        "ResamplePolyphase",
+        "TPolyphaseResampler",
+        "OutputCount",
+        "DelaySamples",
+        "ProcessBlock",
+        "Flush",
+        "Reset"
+      ],
+      "maturity": "development",
+      "target_release": "2.23.0",
+      "scalars": [
+        "double"
+      ],
+      "shapes": [
+        "one_dimensional_signal",
+        "bounded_stream_block"
+      ],
+      "complexity": "O(N + M ceil(T/P)) for N inputs and M outputs with T taps and reduced up factor P. O(T) retained storage. Shared history detaches on write.",
+      "accuracy": "Direct decimal convolution within 1e-11 * max(1, abs(reference)) on bounded fixtures. Exact block equivalence on the same build.",
+      "docs": "docs/guides/domains/engineering.md",
+      "example": "examples/59_polyphase_resampling.pas",
+      "benchmark": "benchmarks/ResamplingReferenceCheck.lpr",
+      "tests": "tests/TestPolyphaseResampling.pas",
+      "limitations": [
+        "Positive fixed ratio with each reduced factor at most 512.",
+        "Finite real samples, causal delay and explicit final flush.",
+        "Fixed Hamming-windowed filter. No arbitrary clock changes or automatic delay compensation."
+      ]
+    },
+    {
       "family": "stable_sos_iir_filtering",
       "unit": "EngineeringLib.DSP",
       "entry_points": [
