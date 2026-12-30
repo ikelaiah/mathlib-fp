@@ -30,10 +30,16 @@ Each row runs with rectangular, Hamming, Hann and Blackman windows.
 | 65 | 48,000 | 4,800 | 241 |
 | 16,385 | 512 | 0.4375 | 6 |
 
-The optimized Linux x86-64 build on 2026-12-30 compared 16 filters and
-1,020 complex responses. Maximum absolute coefficient error was 1.11e−16
-against a 1e−12 limit. Maximum magnitude of the complex **difference**
-was 2.547e−13 against 1e−11. This comparison checks phase as well as gain.
+On 2026-12-30, Free Pascal 3.2.2 with `-O3` produced the following
+maximum errors over 16 designs and 1,020 frequency points per target.
+The magnitude of the complex **difference** checks phase as well as gain.
+
+| Target | Absolute coefficient error | Complex response error |
+| --- | ---: | ---: |
+| Linux x86-64 | 1.11e−16 | 2.547e−13 |
+| Win64 | 1.11e−16 | 3.696e−13 |
+| Win32 | 1.11e−16 | 2.547e−13 |
+| Acceptance limit | 1e−12 | 1e−11 |
 
 [Example 61](../examples/61_fir_response.pas) uses the 65-tap Hamming
 design. Its 32-sample delay is independent of the input block length.
@@ -60,10 +66,17 @@ admit a frequency above Nyquist or misclassify a lower frequency as the
 endpoint. Comparing f with Fs − f preserves the boundary.
 
 The [fault check](../tools/check_fir_mutations.py) first runs the selected
-tests unchanged, then changes one expression per build. Linux detected
+tests unchanged, then changes one expression per build. All three targets detected
 all eight changes to frequency scaling, delay, window choice, parity,
 the tap limit, phase sign, Nyquist and coefficient order.
 
 Linux x86-64 passed 1,172 tests in optimized and checked builds.
-The checked heap reported zero unfreed blocks. All 62 example programs
-compiled and 43 output contracts passed.
+The checked heap reported zero unfreed blocks. The [Windows run](https://github.com/ikelaiah/mathlib-fp/actions/runs/52726672934)
+passed 1,172 tests and Example 61 on Win32 and Win64, then built both
+Lazarus 4.8 packages. Linux and Win64 ran all 62 example programs and
+verified 43 output contracts. On Linux, 28 Pascal documentation fragments
+ran across 13 learning routes and 27 output contracts passed.
+
+The tested implementation was `e63623a`. The hosted verification commit
+added only the workflow used to run these checks. This is development
+evidence. Clean-archive release qualification is still pending.

@@ -1,5 +1,9 @@
 # mathlib-fp 2.25.0 development plan
 
+[Development checks](../benchmarks/fir-2.25.md) passed on Linux x86-64,
+Win64 and Win32. Try [Example 61](../examples/61_fir_response.pas) or
+see the [library comparison](../docs/guides/topics/comparison.md#choosing-for-a-sensor-workflow).
+
 ## Select a cutoff in hertz and verify it before filtering
 
 The [roadmap](../docs/project/roadmap.md#windowed-low-pass-fir-design)
