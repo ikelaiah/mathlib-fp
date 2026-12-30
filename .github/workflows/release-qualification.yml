@@ -87,20 +87,12 @@ jobs:
 
       - name: Run Linux qualification offline from extracted archive
         working-directory: ${{ runner.temp }}/qualification/source
+        timeout-minutes: 45
         run: |
-          cleanup() {
-            sudo iptables -D OUTPUT -j MATHLIB_OFFLINE 2>/dev/null || true
-            sudo iptables -F MATHLIB_OFFLINE 2>/dev/null || true
-            sudo iptables -X MATHLIB_OFFLINE 2>/dev/null || true
-          }
-          trap cleanup EXIT
-          sudo iptables -N MATHLIB_OFFLINE
-          sudo iptables -A MATHLIB_OFFLINE -o lo -j RETURN
-          sudo iptables -A MATHLIB_OFFLINE \
-            -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
-          sudo iptables -A MATHLIB_OFFLINE -j REJECT
-          sudo iptables -I OUTPUT 1 -j MATHLIB_OFFLINE
-          python3 tools/qualify_release.py --release "$RELEASE" \
+          # Keep the Actions agent online. Only the verifier and its children
+          # run without network interfaces, under the original runner UID/GID.
+          sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
+            env HOME="$HOME" python3 tools/qualify_release.py --release "$RELEASE" \
             --compiler fpc --skip-package --network-isolated \
             --source-archive \
               "$RUNNER_TEMP/qualification/mathlib-fp-$RELEASE.tar.gz" \

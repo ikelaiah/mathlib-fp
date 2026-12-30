@@ -29,6 +29,15 @@ class ReleaseQualificationWorkflowTests(unittest.TestCase):
         self.assertIn("--source-archive", windows)
         self.assertNotIn("--network-isolated", windows)
 
+    def test_offline_gate_isolates_only_the_qualification_process(self) -> None:
+        step = self.workflow.split("Run Linux qualification offline", 1)[1].split(
+            "Publish Linux qualification evidence", 1
+        )[0]
+        self.assertIn('unshare --net --setgid "$(id -g)" --setuid "$(id -u)"', step)
+        self.assertIn("python3 tools/qualify_release.py", step)
+        self.assertIn("--network-isolated", step)
+        self.assertNotIn("iptables", step)
+
     def test_qualifies_release_branches_on_push(self) -> None:
         self.assertIn("branches: ['release/*']", self.workflow)
         self.assertIn("--source-archive", self.workflow)

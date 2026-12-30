@@ -2,7 +2,15 @@
 
 Release notes, qualification records, audits, manifests, and machine-readable evidence are grouped by release.
 
-## 2.24.0 — current stable release
+## 2.25.0 — current stable release
+
+- [Release notes](2.25.0/release-notes.md) and [review notes](2.25.0/pr-notes.md)
+- [Qualification](2.25.0/qualification.md) and [FIR design and response workflow](2.25.0/workflow-qualification.md)
+- [API reference](../reference/api/reference-2.25.0.md) and [snapshot](../reference/api/public-api-2.25.0.json)
+- [Numerical catalogue](2.25.0/numerical-evidence.json) and [provenance](2.25.0/numerical-evidence-provenance.md)
+- [Performance contract](2.25.0/performance-evidence.json) and [FIR measurements](../../benchmarks/fir-2.25.md)
+
+## 2.24.0 — Streaming DSP checkpoints
 
 - [Release notes](2.24.0/release-notes.md) and [review notes](2.24.0/pr-notes.md)
 - [Qualification](2.24.0/qualification.md) and [streaming DSP checkpoint workflow](2.24.0/workflow-qualification.md)

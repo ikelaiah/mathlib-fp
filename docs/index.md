@@ -13,7 +13,10 @@ Use the [task index](guides/tasks.md), browse [domain guides](guides/domains/ind
 ## I need exact behaviour
 
 Version 2.24.0 adds [streaming DSP checkpoints](guides/domains/interchange.md#streaming-dsp-checkpoints).
-Consult the [2.24.0 API reference](reference/api/reference-2.24.0.md),
+For 2.25.0, see [FIR design in hertz](guides/domains/engineering.md#fir-design-and-response-in-hertz)
+and the [library comparison](guides/topics/comparison.md#choosing-for-a-sensor-workflow).
+
+Consult the [2.25.0 API reference](reference/api/reference-2.25.0.md),
 [capability inventory](reference/capabilities.md),
 [support matrix](project/support.md), and
 [API conventions](reference/api/conventions-2.0.md).

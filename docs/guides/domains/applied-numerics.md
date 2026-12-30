@@ -53,6 +53,7 @@ Kalman filtering without private array conversions.
 | Small convolution | `TDSPKit.Convolve(..., cmDirect)` | Lowest setup cost; exact documented output length |
 | Larger convolution | `TDSPKit.Convolve(..., cmFFT)` | Lower asymptotic cost; small rounding differences are expected |
 | Default convolution | `cmAutomatic` | Fixed `Length(A)*Length(B)` threshold, independent of timing and CPU |
+| Select taps and inspect complex gain (2.25.0) | [`TDSPKit.DesignFIRLowPassHz`](engineering.md#fir-design-and-response-in-hertz) and `EvaluateFIRResponse` | Cutoff and probe points in hertz, delay in samples |
 | Repeated causal FIR blocks | `TStreamingFIR` | State is exactly `tap count - 1` prior samples |
 | Independent FFT batches | `TransformBatch` | One result per input; single- and double-complex overloads |
 | Finite block convolution | `TOverlapAddConvolver` | Returns each block plus a final `Flush` tail |
