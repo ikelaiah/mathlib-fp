@@ -49,22 +49,25 @@ class DocumentationBuildTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.temporary.cleanup()
 
-    def test_landing_page_identifies_current_and_links_older_release(self) -> None:
+    def test_site_root_redirects_to_current_manual_offline(self) -> None:
         versions = load_versions(self.manifest)
         site = self.root / "site"
         (site / "1.9.3").mkdir(parents=True)
         (site / "1.9.3" / "index.html").write_text("current", encoding="utf-8")
-        (site / "1.9.2").mkdir()
-        (site / "1.9.2" / "index.html").write_text("old", encoding="utf-8")
-        (site / "1.9.1").mkdir()
-        (site / "1.9.1" / "index.html").write_text("old", encoding="utf-8")
-        (site / "1.9.0").mkdir()
-        (site / "1.9.0" / "index.html").write_text("old", encoding="utf-8")
         write_site_index(site, versions)
         page = (site / "index.html").read_text(encoding="utf-8")
-        self.assertIn("Current release: 1.9.3", page)
-        self.assertIn('href="1.9.0/index.html"', page)
-        self.assertIn('class="release-list"', page)
+        self.assertIn('<meta http-equiv="refresh" content="0; url=1.9.3/index.html">', page)
+        self.assertIn('href="1.9.3/index.html"', page)
+        self.assertNotIn('class="release-list"', page)
+
+    def test_partial_site_redirects_to_hosted_current_manual(self) -> None:
+        versions = load_versions(self.manifest)
+        site = self.root / "site"
+        write_site_index(site, versions)
+        page = (site / "index.html").read_text(encoding="utf-8")
+        target = str(versions["site_url"]).rstrip("/") + "/1.9.3/index.html"
+        self.assertIn(f'content="0; url={target}"', page)
+        self.assertIn(f'href="{target}"', page)
 
     def test_builds_legacy_flat_release_notes_without_layout_manifest(self) -> None:
         source = self.root / "flat-docs"

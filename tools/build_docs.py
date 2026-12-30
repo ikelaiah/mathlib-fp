@@ -438,41 +438,20 @@ def version_navigation(
 
 def write_site_index(site_root: Path, versions: dict[str, object]) -> None:
     current = str(versions["current"])
-    site_url = str(versions["site_url"]).rstrip("/")
-    items: list[str] = []
-    for entry in versions["versions"]:
-        assert isinstance(entry, dict)
-        release = str(entry["release"])
-        local = site_root / release / "index.html"
-        href = (
-            f"{release}/index.html" if local.is_file()
-            else f"{site_url}/{release}/index.html"
-        )
-        suffix = " — current release" if release == current else ""
-        items.append(
-            f'<li><a href="{html.escape(href, quote=True)}">mathlib-fp '
-            f"{html.escape(release)}</a>{suffix}</li>"
-        )
+    target = f"{current}/index.html"
+    if not (site_root / target).is_file():
+        # A partial build of an archived release may omit the current manual.
+        target = f"{str(versions['site_url']).rstrip('/')}/{target}"
+    href = html.escape(target, quote=True)
     page = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="mathlib-release" content="{html.escape(current, quote=True)}">
-<title>mathlib-fp documentation — current release {html.escape(current)}</title>
-<style>:root{{color-scheme:light;--ink:#172033;--muted:#536178;--line:#d9e0ea;--surface:#fff;
---canvas:#f4f7fb;--accent:#126b8d;--accent-dark:#0d4057}}*{{box-sizing:border-box}}body{{margin:0;
-background:linear-gradient(135deg,#e7f3f7 0,#f4f7fb 45%,#f8fafc 100%);color:var(--ink);
-font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}}main{{max-width:52rem;
-margin:clamp(2rem,8vw,7rem) auto;padding:clamp(1.5rem,5vw,3.5rem);background:var(--surface);border:1px solid var(--line);
-border-radius:.65rem;box-shadow:0 18px 45px #17203316}}h1{{margin:0 0 .6rem;color:#102a43;font-size:clamp(2rem,5vw,3rem);
-letter-spacing:-.03em;line-height:1.1}}p{{max-width:65ch}}.release-current{{color:var(--accent-dark);font-size:1.05rem}}
-.release-list{{margin:1.75rem 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}}.release-list li{{border-bottom:1px solid var(--line)}}
-.release-list a{{display:block;padding:.85rem .25rem;color:var(--accent);font-weight:650;text-decoration-thickness:.08em;text-underline-offset:.14em}}
-.release-list a:hover{{color:#074e6b;background:#f3f8fa}}@media(max-width:640px){{main{{margin:1.5rem 1rem;padding:1.5rem}}}}</style>
-</head><body><main><h1>mathlib-fp documentation</h1>
-<p class="release-current"><strong>Current release: {html.escape(current)}</strong></p>
-<p>Choose a release below. Each version keeps the content generated from that
-release's tagged documentation; publishing a newer release does not replace it.</p>
-<ul class="release-list">{''.join(items)}</ul></main></body></html>"""
+<meta http-equiv="refresh" content="0; url={href}">
+<title>mathlib-fp documentation</title>
+</head><body><main>
+<a href="{href}">Open mathlib-fp {html.escape(current)} documentation</a>
+</main></body></html>"""
     site_root.mkdir(parents=True, exist_ok=True)
     (site_root / "index.html").write_text(page, encoding="utf-8")
     (site_root / ".nojekyll").write_text("", encoding="utf-8")
