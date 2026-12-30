@@ -100,6 +100,8 @@ def check_search_index(
         return [f"{path}: missing search index"]
     try:
         entries = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(entries, dict):
+            entries = entries["entries"]
         if not isinstance(entries, list) or not entries:
             raise ValueError("search index must be a non-empty list")
         for entry in entries:
@@ -124,6 +126,8 @@ def check_redirects(directory: Path, aliases: dict[str, str]) -> list[str]:
     errors: list[str] = []
     try:
         entries = json.loads((directory / "search-index.json").read_text(encoding="utf-8"))
+        if isinstance(entries, dict):
+            entries = entries["entries"]
         indexed = {entry["url"] for entry in entries}
     except (OSError, KeyError, TypeError, json.JSONDecodeError) as exc:
         return [f"{directory}: cannot validate redirects without search index: {exc}"]

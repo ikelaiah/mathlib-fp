@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "mathlib-fp",
+    "description": "Numerical computing for Free Pascal.",
+    "repository_url": "https://github.com/ikelaiah/mathlib-fp",
+    "site_url": "https://ikelaiah.github.io/mathlib-fp/"
+  },
+  "theme": {
+    "style": "classic",
+    "style_picker": true,
+    "accent": "#087b9f"
+  },
+  "banner": {
+    "path": "docs/assets/mathlib-fp-banner-v2.svg",
+    "alt": "mathlib-fp for Free Pascal"
+  },
+  "homepage": {
+    "sections": {
+      "capabilities": false
+    }
+  },
+  "identity": {
+    "logo": "docs/assets/mathlib-fp-logo.svg"
+  }
+}
