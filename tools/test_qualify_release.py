@@ -12,6 +12,7 @@ from unittest.mock import MagicMock, patch
 
 from qualify_release import (
     checkpoint_gates,
+    fir_gates,
     output_tail,
     simd_gates,
     validate_source_qualification,
@@ -20,6 +21,18 @@ from qualify_release import (
     verify_network_isolated,
     verify_offline_documentation_archive,
 )
+
+
+class FIRGateTests(unittest.TestCase):
+    def test_reference_and_mutations_use_selected_compiler(self) -> None:
+        gate = MagicMock(work=Path("build-temp"))
+        fir_gates(gate, "selected-fpc")
+        calls = gate.run.call_args_list
+        self.assertEqual([c.args[0] for c in calls], ["fir-response", "fir-mutations"])
+        for call in calls:
+            args = call.args[1]
+            self.assertEqual(args[args.index("--compiler") + 1], "selected-fpc")
+            self.assertEqual(Path(args[-1]), gate.work / call.args[0])
 
 
 class CheckpointGateTests(unittest.TestCase):

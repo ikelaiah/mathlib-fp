@@ -1,25 +1,24 @@
 # Choosing a Pascal numerical library
 
-Reviewed 3 October 2026. This is a representative shortlist of Pascal math
-libraries and Pascal-facing numerical packages, not a benchmark or a claim of
-complete compatibility across every compiler and platform. The mathlib-fp
-entry covers the 2.24.0 release. The
-other entries keep their October review. The GitHub-hosted
-projects are listed first; established projects distributed through other
-upstream channels follow. Check each upstream project for its current release,
-compiler support, and license when evaluating it for a project.
+**Reviewed 30 December 2026** for mathlib-fp, mrMath and numerik.
+The other entries retain their 3 October 2026 review. This shortlist
+compares documented workflows, compiler support and licensing.
+The [published mathlib-fp API](../../reference/api/reference-2.24.0.md)
+is 2.24.0. Features marked **2.25.0 development** require a development
+checkout. See [how to choose for sensor data](#choosing-for-a-sensor-workflow)
+for a worked comparison.
 
 ## GitHub-hosted projects
 
 | Project | License and compiler | Areas of strength | Notes |
 | ------- | ------------------- | ---------- | ----------------- |
-| [mrMath](https://github.com/mikerabat/mrmath) | Apache-2.0; Delphi and Free Pascal source | Dense linear algebra (LU, QR, Cholesky, SVD), statistics, dimensionality reduction, wavelets, and threaded matrix operations | A broad matrix and machine-learning toolkit, with hand-optimized assembly, AVX, and FMA paths. Its documentation describes target-specific builds and setup. |
-| [numerik](https://github.com/ariaghora/numerik) | MIT; Object Pascal with a Lazarus package | NumPy-like `TMultiArray`, broadcasting, slicing, array operations, matrix multiplication, and SVD | Brings multidimensional-array semantics to Object Pascal; can use OpenBLAS/LAPACK for BLAS acceleration. |
+| [mrMath](https://github.com/mikerabat/mrmath) | Apache-2.0; Delphi and Free Pascal source | Dense linear algebra (LU, QR, Cholesky, SVD), statistics, dimensionality reduction, wavelets, singular spectrum analysis and threaded matrix operations | A broad matrix and machine-learning toolkit, with hand-optimized assembly, AVX, and FMA paths. Its documentation describes target-specific builds and setup. |
+| [numerik](https://github.com/ariaghora/numerik) | MIT; Object Pascal with a Lazarus package | Single-precision `TMultiArray`, broadcasting, slicing, array operations, matrix multiplication, and SVD | Brings multidimensional-array semantics to Object Pascal; can use OpenBLAS/LAPACK for BLAS acceleration. |
 | [pas-core-math](https://github.com/joaopauloschuler/pas-core-math) | MIT; Free Pascal 3.2.2+ | CORE-MATH scalar functions for binary32 and binary64, with correctly-rounded results as the design goal | A specialist project for high-quality scalar math, with an x86-64 Linux focus. |
 | [FastMath](https://github.com/neslib/FastMath) | Simplified BSD; Delphi | Single-precision scalar operations, 2D/3D/4D vectors, small matrices, and quaternions | Designed for graphics and SIMD workloads. Its `Fast*` routines make speed-oriented approximations available as a distinct choice. |
 | [CAI Neural API](https://github.com/joaopauloschuler/neural-api) | LGPL-2.1 with a custom linking exception; current master targets Free Pascal/Lazarus, and Delphi users are directed to tag v2.0.0 | Neural-network training and inference, with AVX/AVX2/AVX512 CPU paths and optional OpenCL | A dedicated machine-learning API with CPU and GPU acceleration paths; the project provides a Delphi-compatible release tag alongside its current FPC branch. |
 | [MPArith](https://github.com/JulStrat/MPArith) | Free Pascal and Delphi source; terms are in [`copying_we.txt`](https://github.com/JulStrat/MPArith/blob/master/copying_we.txt) | Arbitrary-precision integer, rational, real, and complex arithmetic | A multiprecision collection with test programs, demos, and calculator examples alongside its numeric units. |
-| [mathlib-fp 2.24.0](https://github.com/ikelaiah/mathlib-fp) | MIT, native Free Pascal source (FPC 3.2.2+) | 13 domains including exact arithmetic, dense and sparse algebra, special functions, engineering, statistics, numerical methods and machine learning | Portable Pascal with no mandatory third-party numerical runtime. [Optional SSE2](../domains/portable-performance.md#opt-in-sse2-double-multiplication) accelerates eligible Double products. [Truncated PCA](../domains/machine-learning.md#truncated-pca) fits leading components for repeated projection. [Explicit masks](../domains/time-series.md#missing-observations) retain partial sensor readings. [Fixed-interval smoothing](../domains/time-series.md#fixed-interval-kalman-smoothing) revises earlier estimates after a gap. [Filtered rate conversion](../domains/engineering.md#filtered-sample-rate-conversion) keeps phase across blocks. DSP includes reusable FFT and STFT plans and full-depth Haar. [Version 2.18.0](../domains/applied-numerics.md#cosine-and-wavelet-transforms) adds orthonormal DCT-II/III and periodic multilevel Haar, Db2, Db4 and Db8. |
+| [mathlib-fp](https://github.com/ikelaiah/mathlib-fp) | MIT, native Free Pascal 3.2.2+ | 13 domains including exact arithmetic, linear algebra, DSP, statistics, time series and machine learning | 2.24.0 supports [filtered rate conversion](../domains/engineering.md#filtered-sample-rate-conversion) and [streaming checkpoints](../domains/interchange.md#streaming-dsp-checkpoints). 2.25.0 development adds [low-pass design and complex FIR response in hertz](../domains/engineering.md#fir-design-and-response-in-hertz). No mandatory third-party numerical runtime. |
 
 ## Specialized GitHub projects
 
@@ -50,6 +49,32 @@ the upstream collection.
 | [MtxVec Core Edition](https://www.dewresearch.com/products/mtxvec/core/) | Commercial; full-source Delphi edition, with separate C++/.NET products | Dense vector/matrix numerics, statistics, and signal processing | A supported commercial Delphi option; Core Edition can be built without external DLLs. |
 | [ALGLIB for Delphi](https://www.alglib.net/download.php) | Free Delphi/FPC edition is for personal and academic use; commercial edition is available | Broad optimization, interpolation, linear algebra, FFT, statistics, and data-analysis algorithms | A wide algorithm catalog with Pascal interfaces to a C core; the free Delphi edition includes precompiled binaries. |
 
+## Choosing for a sensor workflow
+
+Suppose a recorder samples at 48 kHz. You want to keep a 2.4 kHz
+component, suppress a 9.6 kHz component and preserve delay across blocks.
+The choice depends on which part of that job you need the library to own.
+
+| Need | Where to start | What to check |
+| --- | --- | --- |
+| Filter a live channel in Free Pascal using a released version | [mathlib-fp 2.24.0](https://github.com/ikelaiah/mathlib-fp/releases/tag/v2.24.0) | `TSignalKit.DesignFIRLowPass(0.1, 64, wtHamming)` uses cycles per sample and **order**. Use `TStreamingFIR` across blocks. For SOS filters and resamplers, [Example 60](../../../examples/60_streaming_dsp_checkpoints.pas) shows restart in another process. |
+| Specify the same design in Hz and measure the response | [mathlib-fp 2.25.0 development](../domains/engineering.md#fir-design-and-response-in-hertz) | `TDSPKit.DesignFIRLowPassHz(65, 48000, 4800)` takes **tap count**, returns 32 samples of delay and defaults to Hamming. `EvaluateFIRResponse` returns complex gain at requested frequencies. |
+| Analyze many recordings as matrices using Delphi or FPC | [mrMath feature list](https://github.com/mikerabat/mrmath/blob/87059cc10d243662bf4ef2f52e0d5213a6579766/Readme.md) | Look at its singular spectrum analysis, wavelets, incremental PCA and threaded matrix operations. Check compiler and CPU support for the selected kernels. |
+| Slice a channels × samples × trials array and broadcast calibration factors | [numerik examples](https://github.com/ariaghora/numerik/blob/f687102ac26d36391813bc52157af415877b36ec/README.md) | The documented multidimensional array uses single precision. Check the optional BLAS dependencies and the precision needed by your filter. |
+
+[Example 61](../../../examples/61_fir_response.pas) measures gains of
+0.99989675 and 0.00002029 at those two frequencies. The [wider sweep](../../../benchmarks/fir-2.25.md)
+found a stopband gain as high as 0.00182743 on a 100 Hz grid.
+If you need a guaranteed attenuation over an entire band, verify the
+specification separately. The example compares two ways of using
+mathlib-fp. No other library was timed or tested for that example.
+
+For later stages in the same pipeline, mathlib-fp supports
+[partial sensor readings](../domains/time-series.md#missing-observations),
+[fixed-interval smoothing](../domains/time-series.md#fixed-interval-kalman-smoothing),
+[truncated PCA](../domains/machine-learning.md#truncated-pca) and
+[cosine and wavelet transforms](../domains/applied-numerics.md#cosine-and-wavelet-transforms).
+
 ## Position
 
 mathlib-fp is intended as a general-purpose numerical library for Free Pascal
@@ -71,7 +96,7 @@ These are the boundaries of the current source. The
   Delphi compatibility is not claimed.
 - Dense matrix multiplication supports explicit workers. Contiguous Double
   products can also use SSE2 on Windows and Linux x86-64 when enabled at
-  build time. Factorizations and FFTs remain serial. The library provides
+  build time. See [SSE2 selection](../domains/portable-performance.md#opt-in-sse2-double-multiplication). Factorizations and FFTs remain serial. The library provides
   no thread pool, automatic worker dispatch, GPU or distributed backend.
 - **Precision and algorithms:** typed dense kernels cover single and double
   real and complex values, while many higher-level workflows are double-only.

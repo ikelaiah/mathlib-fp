@@ -33,6 +33,11 @@
 > [restart guide](docs/guides/domains/interchange.md#streaming-dsp-checkpoints)
 > and the [release notes](docs/releases/2.24.0/release-notes.md).
 
+**In development for 2.25.0** — [Design and measure a low-pass FIR filter](docs/guides/domains/engineering.md#fir-design-and-response-in-hertz)
+in hertz. [Example 61](examples/61_fir_response.pas) checks two tones and
+compares batch and streaming output. See the [Pascal library comparison](docs/guides/topics/comparison.md#choosing-for-a-sensor-workflow)
+for guidance on choosing a toolkit. The downloads below are for 2.24.0.
+
 ## 🚀 Quick start
 
 See the [cheatsheet](docs/start/cheatsheet.md) for one canonical entry point per

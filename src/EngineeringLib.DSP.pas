@@ -116,6 +116,11 @@ type
     procedure Reset;
   end;
 
+  TFIRLowPassDesign = record
+    Coefficients: TDoubleArray;
+    DelaySamples: SizeInt;
+  end;
+
   { Owns a coefficient snapshot and M-1 prior samples. ProcessBlock validates
     the complete block before advancing state. }
   TStreamingFIR = record
@@ -390,6 +395,15 @@ type
       const WindowType: TWindowType = wtHann): TCrossSpectralEstimate; static;
     class function HaarTransform(const Input:TDoubleArray;
       const Inverse:Boolean=False):TDoubleArray; static;
+
+    { Exact odd length, 3..16385 taps. Cutoff is in hertz, below Nyquist. }
+    class function DesignFIRLowPassHz(const TapCount: SizeInt;
+      const SampleRateHz, CutoffHz: Double;
+      const WindowType: TWindowType = wtHamming): TFIRLowPassDesign; static;
+    { Complex causal response in input grid order, from DC through Nyquist. }
+    class function EvaluateFIRResponse(const Coefficients: TDoubleArray;
+      const SampleRateHz: Double; const FrequenciesHz: TDoubleArray):
+      TComplexArray; static;
 
     class function DesignButterworthLowPass(const NormalizedCutoff: Double):
       TBiquadCoefficients; static;
@@ -3309,6 +3323,90 @@ begin
       for I:=0 to 2*Active-1 do Result[I]:=Work[I];
       Active:=2*Active;
     end;
+  end;
+end;
+
+procedure RequireFIRRate(const SampleRateHz: Double; const Operation: string);
+begin
+  if IsNan(SampleRateHz) or IsInfinite(SampleRateHz) or (SampleRateHz <= 0) then
+    raise EDSPError.Create(Operation + ': sample rate must be finite and positive.');
+end;
+
+class function TDSPKit.DesignFIRLowPassHz(const TapCount: SizeInt;
+  const SampleRateHz, CutoffHz: Double; const WindowType: TWindowType):
+  TFIRLowPassDesign;
+const
+  Operation = 'DesignFIRLowPassHz';
+  MaxTaps = 16385;
+var
+  Cutoff: Double;
+begin
+  RequireFIRRate(SampleRateHz, Operation);
+  if (TapCount < 3) or (TapCount > MaxTaps) or not Odd(TapCount) then
+    raise EDSPError.Create(Operation + ': expected an odd tap count from 3 to 16385.');
+  if not (WindowType in [wtRectangular, wtHamming, wtHann, wtBlackman]) then
+    raise EDSPError.Create(Operation + ': unsupported window.');
+  if IsNan(CutoffHz) or IsInfinite(CutoffHz) or (CutoffHz <= 0) or
+     (CutoffHz >= SampleRateHz) then
+    raise EDSPError.Create(Operation + ': cutoff must lie between DC and Nyquist.');
+  Cutoff := CutoffHz / SampleRateHz;
+  { The shared sinc kernel skips DC normalization for sums below 1e-300. }
+  if (Cutoff < 1E-300) or (Cutoff >= 0.5) then
+    raise EDSPError.Create(Operation + ': normalized cutoff must lie in [1e-300, 0.5).');
+  Result.DelaySamples := TapCount div 2;
+  Result.Coefficients := TSignalKit.DesignFIRLowPass(Cutoff, TapCount - 1, WindowType);
+end;
+
+class function TDSPKit.EvaluateFIRResponse(const Coefficients: TDoubleArray;
+  const SampleRateHz: Double; const FrequenciesHz: TDoubleArray): TComplexArray;
+const
+  Operation = 'EvaluateFIRResponse';
+var
+  I, K: SizeInt;
+  Angle, ZRe, ZIm, Re, Im, NextRe: Double;
+begin
+  Result := nil;
+  RequireFIRRate(SampleRateHz, Operation);
+  if (Length(Coefficients) = 0) or (Length(FrequenciesHz) = 0) then
+    raise EDSPError.Create(Operation + ': coefficients and frequencies must be nonempty.');
+  RequireFinite(Coefficients, Operation);
+  RequireFinite(FrequenciesHz, Operation);
+  for I := 0 to High(FrequenciesHz) do
+    if (FrequenciesHz[I] < 0) or (FrequenciesHz[I] > SampleRateHz * 0.5) then
+      raise EDSPError.CreateFmt(
+        'EvaluateFIRResponse: frequency %d must lie in [0, Nyquist].', [I]);
+
+  CheckedArrayBytes(Length(FrequenciesHz), SizeOf(TComplex), Operation);
+  SetLength(Result, Length(FrequenciesHz));
+  for I := 0 to High(FrequenciesHz) do
+  begin
+    if FrequenciesHz[I] = 0 then
+    begin
+      ZRe := 1;
+      ZIm := 0;
+    end
+    else if FrequenciesHz[I] = SampleRateHz * 0.5 then
+    begin
+      ZRe := -1;
+      ZIm := 0;
+    end
+    else
+    begin
+      Angle := 2 * DSP_PI * (FrequenciesHz[I] / SampleRateHz);
+      ZRe := Cos(Angle);
+      ZIm := -Sin(Angle);
+    end;
+
+    { Horner evaluation in z^-1. Each multiplier has magnitude at most one. }
+    Re := Coefficients[High(Coefficients)];
+    Im := 0;
+    for K := High(Coefficients) - 1 downto 0 do
+    begin
+      NextRe := SafeSum(Re * ZRe, -Im * ZIm, Operation);
+      Im := SafeSum(Im * ZRe, Re * ZIm, Operation);
+      Re := SafeSum(NextRe, Coefficients[K], Operation);
+    end;
+    Result[I] := TComplex.Create(Re, Im);
   end;
 end;
 

@@ -438,7 +438,7 @@ signal code easier to compose with `MathBase.Complex` and `AlgebraLib.Vectors`.
 
 ### FIR Filter Design (windowed-sinc)
 
-All cutoff frequencies are **normalised**: 0 < fc < 0.5, where 0.5 = Nyquist frequency.
+The `TSignalKit` designers below take **cycles per sample**, 0 < fc < 0.5, where 0.5 = Nyquist frequency.
 All designs produce **symmetric (linear-phase)** coefficients. `Order` must be
 at least 2. An odd order is incremented to the next even value, so the returned
 coefficient count is `adjusted order + 1`.
@@ -475,11 +475,61 @@ var
 begin
   Signal := TDoubleArray.Create(1, 1, 1, 1, 1, 1, 1, 1, 1, 1);
 
-  // Normalised cutoff 0.2 (20% of Nyquist), order 32, Hamming window
+  // Normalised cutoff 0.2 (40% of Nyquist), order 32, Hamming window
   Coeffs   := TSignalKit.DesignFIRLowPass(0.2, 32, wtHamming);
   Filtered := TSignalKit.ApplyFIRFilter(Signal, Coeffs);
 end.
 ```
+
+### FIR design and response in hertz
+
+**2.25.0 development.** A 48 kHz sensor has a Nyquist frequency of
+24 kHz. For a cutoff at 20% of Nyquist, pass `4800` Hz to
+`DesignFIRLowPassHz`. For the [older designer](#fir-filter-design-windowed-sinc)
+pass `4800 / 48000 = 0.1` cycles per sample and an order of 64 for
+65 taps. Passing 0.2 would move the cutoff to 9,600 Hz.
+
+`EngineeringLib.DSP` provides these allocating methods on `TDSPKit`.
+
+```pascal
+class function DesignFIRLowPassHz(const TapCount: SizeInt;
+  const SampleRateHz, CutoffHz: Double;
+  const WindowType: TWindowType = wtHamming): TFIRLowPassDesign;
+class function EvaluateFIRResponse(const Coefficients: TDoubleArray;
+  const SampleRateHz: Double; const FrequenciesHz: TDoubleArray): TComplexArray;
+```
+
+1. Choose an **odd** tap count from 3 through 16,385. For a desired
+   integer delay D, request 2D + 1 taps. The windowed-sinc design
+   accepts `wtRectangular`, `wtHamming`, `wtHann` or `wtBlackman` from
+   `EngineeringLib.Signal`. Require 1e−300 ≤ CutoffHz / SampleRateHz < 0.5.
+   The result holds unit-DC `Coefficients` in causal lag order and
+   `DelaySamples`. In the example, 32 samples correspond to 0.667 ms.
+   Group delay is undefined at response zeros.
+2. Pass any nonempty finite real FIR vector and a nonempty grid in
+   [0, SampleRateHz/2]. Repeated and unsorted points are allowed.
+   Element i is the complex sum of h[k] exp(−2πi k f / Fs) over
+   zero-based lags at frequency f = FrequenciesHz[i]. Read `.Re`,
+   `.Im` or `.Magnitude` from the result (`MathBase.Complex`).
+   Evaluate asymmetric or even-length filters the same way.
+3. Feed the coefficients to `TStreamingFIR.Create`. It takes a copy.
+   Supply M−1 zeros **once** at the end of a finite stream to recover
+   the tail returned by `TSignalKit.ApplyFIRFilter`. Keep the filter
+   live across ordinary block boundaries.
+
+Both calls require a finite positive sample rate and leave inputs
+unchanged. Invalid arguments, size overflow and response arithmetic
+overflow raise `EDSPError`. Each call returns fresh arrays. Assigning
+a design record shares its coefficient array, so use `Copy` before
+editing a duplicate. Design costs O(M) time and space. Response
+evaluation takes O(MK) time for M taps and K probes with O(K) output.
+
+[Example 61](../../../examples/61_fir_response.pas) measures linear gain
+0.99989675 at 2,400 Hz and 0.00002029 at 9,600 Hz. Those readings
+describe two points. The [100 Hz grid](../../../benchmarks/fir-2.25.md)
+finds larger stopband values between them. Choose the order explicitly
+and check the bands your application needs. The resampler continues
+to use its own fixed filter.
 
 ### Signal Properties
 

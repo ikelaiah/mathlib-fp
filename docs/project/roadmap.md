@@ -212,6 +212,7 @@ vector arithmetic is new public API and belongs to 1.4.0.
 | 2.22.0 | Fixed-interval Kalman smoothing | Refine a historical trajectory after readings resume |
 | 2.23.0 | Rational polyphase resampling | Convert a signal in uneven blocks with filtering and a known delay |
 | 2.24.0 | Streaming DSP checkpoints | Resume filtering and rate conversion across a process restart |
+| 2.25.0 (in development) | FIR design and response in hertz | Choose a delay and measure gain and phase at selected frequencies |
 | 3.0.0 (unassigned major gate) | Compatibility review | A deliberate API migration only where previously announced breaking changes are still needed |
 
 The 2.1 and 2.2 scopes shipped in 2.2.0, stiff integration shipped in 2.3.0,
@@ -1373,21 +1374,25 @@ show exact local restart, bounded storage and a maximum scaled error
 of 1.234e−15 across targets. See the [release notes](../releases/2.24.0/release-notes.md)
 and [qualification evidence](../releases/2.24.0/qualification.md).
 
-## Next release: 2.25.0 — Scope under review
+## Next release: 2.25.0 — FIR design and response in hertz
 
-Review feedback on checkpoint use and the deferred workflows below
-before choosing the next minor release. Scope and timing remain open.
+The [development plan](../../tasks/plan-2.25.md) addresses a cutoff-unit
+ambiguity. [Example 61](../../examples/61_fir_response.pas) designs a
+low-pass filter with an exact delay, measures two tones and verifies
+the streaming tail. See the [API contract](../../tasks/spec-2.25.md),
+[measurements](../../benchmarks/fir-2.25.md) and
+[remaining checks](../../tasks/todo-2.25.md). Version 2.24.0 remains stable.
 
 ## Deferred workflow scopes
 
 The post-2.14 review identified these workflows. Version 2.23.0 used
 the existing FIR designer for [rational resampling](../releases/2.23.0/release-notes.md).
-A separate FIR design API remains unassigned. Streaming persistence is
+A hertz-based FIR interface is in development for 2.25.0. Streaming persistence is
 included in 2.24.0.
 
 ### Windowed low-pass FIR design
 
-Verify the existing `TSignalKit.DesignFIRLowPass` for the conversion
+The 2.23.0 implementation uses `TSignalKit.DesignFIRLowPass` for the conversion
 workflow. Bound the tap count, convert the cutoff to cycles per intermediate
 sample and select the Hamming window explicitly. Check DC normalization
 before applying the interpolation gain.

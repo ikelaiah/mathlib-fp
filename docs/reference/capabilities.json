@@ -1144,6 +1144,33 @@
       ]
     },
     {
+      "family": "fir_design_and_response_hz",
+      "unit": "EngineeringLib.DSP",
+      "entry_points": [
+        "TFIRLowPassDesign",
+        "TDSPKit.DesignFIRLowPassHz",
+        "TDSPKit.EvaluateFIRResponse"
+      ],
+      "maturity": "unreleased",
+      "target_release": "2.25.0",
+      "scalars": [
+        "double"
+      ],
+      "shapes": [
+        "vector"
+      ],
+      "complexity": "O(M) design, O(MK) time and O(K) output for M taps and K frequencies.",
+      "accuracy": "Absolute tap error up to 1e-12 and complex response error up to 1e-11 on independent fixtures.",
+      "docs": "docs/guides/domains/engineering.md",
+      "example": "examples/61_fir_response.pas",
+      "benchmark": "benchmarks/run_fir_evidence.py",
+      "tests": "tests/TestFIRResponse.pas",
+      "limitations": [
+        "Design requires 3 to 16385 odd taps and one low-pass cutoff in hertz.",
+        "Response is measured at selected frequencies. No continuous-band guarantee."
+      ]
+    },
+    {
       "family": "streaming_dsp_checkpoints",
       "unit": "InterchangeLib.Models",
       "entry_points": [

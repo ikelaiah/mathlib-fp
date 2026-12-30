@@ -408,6 +408,16 @@
         "Bitwise replay = exact"
       ],
       "final_line": "streaming DSP checkpoints: success"
+    },
+    {
+      "path": "examples/61_fir_response.pas",
+      "contains": [
+        "Taps = 65, delay = 32 samples",
+        "Gain at 2400 Hz = 0.99989675",
+        "Gain at 9600 Hz = 0.00002029",
+        "Outputs including tail = 545"
+      ],
+      "final_line": "FIR response: success"
     }
   ]
 }

@@ -1,6 +1,7 @@
 # Release maintenance view
 
-Counts describe the current source/API and curated capability inventory.
+API and stable family counts use the 2.24.0 baseline. Example counts include
+[Example 61](../../examples/61_fir_response.pas) in development for 2.25.0.
 They are not a scorecard or a substitute for numerical and platform evidence.
 
 - Units and declaration rows come from the [current API snapshot](../reference/api/public-api-2.24.0.json).
@@ -12,7 +13,7 @@ They are not a scorecard or a substitute for numerical and platform evidence.
 | --- | ---: | ---: | ---: | ---: | --- |
 | AlgebraLib | 14 | 14 | 1217 | 14 | Optional SSE2 for contiguous Double products on Windows and Linux x86-64. Sparse fill is data dependent. Partial eigensystems target largest magnitude |
 | CombinatoricsLib | 0 | 1 | 45 | 2 | Exact factorial and binomial coefficients capped at 131,072 bits |
-| EngineeringLib | 5 | 8 | 526 | 9 | Resampling ratios reduce to at most 512 per factor. Periodic Haar, Db2, Db4 and Db8 only. DCT-II/III and wavelets use one-dimensional double arrays |
+| EngineeringLib | 5 | 8 | 526 | 10 | Resampling ratios reduce to at most 512 per factor. Periodic Haar, Db2, Db4 and Db8 only. DCT-II/III and wavelets use one-dimensional double arrays |
 | FinanceLib | 0 | 3 | 71 | 2 | Documented rate/time conventions and bounded numerical models |
 | GeometryLib | 0 | 1 | 133 | 1 | Zero/non-finite normalization and degenerate constructions follow explicit contracts |
 | InterchangeLib | 3 | 1 | 22 | 3 | Selected adapters including streaming DSP and GLM/PLS prediction; no arbitrary model/decomposition graphs |
@@ -25,7 +26,7 @@ They are not a scorecard or a substitute for numerical and platform evidence.
 | TimeSeriesLib | 3 | 2 | 133 | 6 | Fixed-interval smoothing requires dense observations and positive definite predictions for backward solves. No imputation |
 
 The snapshot contains 56 units and 3,443 declarations. The example catalogue
-contains 61 programs.
+contains 62 programs.
 Declarations include advanced, compatibility and specialization support; they
 are not a count of recommended application entry points.
 

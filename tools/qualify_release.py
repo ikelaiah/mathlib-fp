@@ -341,6 +341,19 @@ def build_and_run_examples(
     )
 
 
+def fir_gates(qualification: Qualification, compiler: str) -> None:
+    """Check the windowed-sinc design and complex response independently."""
+    for name, script in (
+        ("fir-response", "benchmarks/run_fir_evidence.py"),
+        ("fir-mutations", "tools/check_fir_mutations.py"),
+    ):
+        qualification.run(
+            name, [sys.executable, str(ROOT / script), "--compiler", compiler,
+                   "--work-dir", str(qualification.work / name)],
+            timeout=1200,
+        )
+
+
 def checkpoint_gates(qualification: Qualification, compiler: str) -> None:
     """Exercise the archive's own fixtures, legacy reader and DSP checkpoint code."""
     probe = ROOT / "benchmarks" / "checkpoints"
@@ -794,6 +807,7 @@ def main() -> int:
                 timeout=1800,
             )
         checkpoint_gates(qualification, args.compiler)
+        fir_gates(qualification, args.compiler)
         convergence_gate(qualification)
         portability_gate(qualification, args.compiler)
         if not args.skip_package:
