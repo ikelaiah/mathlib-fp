@@ -57,18 +57,15 @@ class DocumentationWorkflowTests(unittest.TestCase):
         self.assertIn("python3 current/tools/release_tags.py", self.workflow)
 
     def test_builds_the_published_stable_documentation_path(self) -> None:
-        self.assertIn("ref: v2.0.0", self.workflow)
-        self.assertIn("path: historical-2.0.0", self.workflow)
-        self.assertIn("--source historical-2.0.0/docs", self.workflow)
-        self.assertIn("--release 2.0.0 --output site/2.0.0", self.workflow)
-        self.assertIn('site/2.0.0/release.json', self.workflow)
-        self.assertIn("'2.0.0/index.html'", self.workflow)
-        self.assertIn("ref: v1.10.0", self.workflow)
-        self.assertIn("path: historical-1.10.0", self.workflow)
-        self.assertIn("--source historical-1.10.0/docs", self.workflow)
-        self.assertIn("--release 1.10.0 --output site/1.10.0", self.workflow)
-        self.assertIn('site/1.10.0/release.json', self.workflow)
-        self.assertIn("'1.10.0/index.html'", self.workflow)
+        self.assertIn("fetch-depth: 0", self.workflow)
+        self.assertIn("current/tools/publish_docs.py", self.workflow)
+        self.assertIn("current/tools/check_built_docs.py --site site", self.workflow)
+        self.assertIn("sha256sum -c", self.workflow)
+        import json
+        releases = json.loads((ROOT / "docs/versions.json").read_text())["versions"]
+        refs = {r["release"]: r["source_ref"] for r in releases}
+        for release in ("1.10.0", "2.0.0"):
+            self.assertEqual(refs[release], "v" + release)
 
     def test_manual_tag_rebuild_attaches_stable_offline_docs(self) -> None:
         self.assertIn('elif [[ "$INPUT_RELEASE_REF" =~ ^v', self.workflow)
