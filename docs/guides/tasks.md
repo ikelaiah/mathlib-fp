@@ -150,4 +150,5 @@ If a task is not supported by a documented entry point, it is marked
 | Save and replay local RNG state | `MathBase.Interchange` | `SaveRandomStateBinary(Stream, State)`; `LoadRandomStateBinary` | [`20_interchange_replay.pas`](../../examples/20_interchange_replay.pas) |
 | Sparse Matrix Market exchange | `MathBase.Interchange` | `WriteSparseMatrixMarket`; `ReadSparseMatrixMarketDouble` | [`22_sparse_end_to_end.pas`](../../examples/22_sparse_end_to_end.pas) |
 | Persist a selected fitted/stateful model | `InterchangeLib.Models` | `SaveCubicSpline`/`LoadCubicSpline` and sibling adapters | [`21_release_1_8_workflows.pas`](../../examples/21_release_1_8_workflows.pas) |
+| Restart an SOS filter and a resampler | `InterchangeLib.Models` | `SaveStreamingSOS` / `LoadStreamingSOS` and `SavePolyphaseResampler` / `LoadPolyphaseResampler` | [Example 60](../../examples/60_streaming_dsp_checkpoints.pas) |
 | Evaluate a bounded mathematical expression | `MathBase.Expressions` | `TExpressionEvaluator.Evaluate(Text, Symbols, Limits)` | [`21_release_1_8_workflows.pas`](../../examples/21_release_1_8_workflows.pas) |

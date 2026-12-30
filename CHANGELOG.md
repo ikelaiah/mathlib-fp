@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [2.24.0] - Release candidate
+
+### Added
+
+- Resume a streaming SOS filter and a polyphase resampler after a process
+  restart. Save both stages with the optional `InterchangeLib.Models`
+  adapters, then process only unread inputs. See
+  [Example 60](examples/60_streaming_dsp_checkpoints.pas).
+- Export and restore detached resampler state in `EngineeringLib.DSP`
+  without a serialization dependency.
+
 ## [2.23.0] - 2026-12-29
 
 ### Added

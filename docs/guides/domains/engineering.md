@@ -766,7 +766,7 @@ zero-inserted signal. See the [design and storage analysis](../../../tasks/spec-
 
 ### Checkpoint a resampler
 
-Available in 2.24.0 development. Use record assignment to branch a live
+Available in the 2.24.0 candidate. Use record assignment to branch a live
 stream in memory. Use `ExportState: TPolyphaseResamplerState` to obtain
 a detached snapshot for inspection or transport. Rebuild a separate
 stream with `TPolyphaseResampler.FromState(const State: TPolyphaseResamplerState)`.

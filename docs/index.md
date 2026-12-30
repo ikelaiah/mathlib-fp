@@ -12,8 +12,8 @@ Use the [task index](guides/tasks.md), browse [domain guides](guides/domains/ind
 
 ## I need exact behaviour
 
-Version 2.23.0 adds [filtered sample-rate conversion](guides/domains/engineering.md#filtered-sample-rate-conversion).
-Consult the [2.23.0 API reference](reference/api/reference-2.23.0.md),
+The 2.24.0 candidate adds [streaming DSP checkpoints](guides/domains/interchange.md#streaming-dsp-checkpoints).
+Consult the [2.24.0 API reference](reference/api/reference-2.24.0.md),
 [capability inventory](reference/capabilities.md),
 [support matrix](project/support.md), and
 [API conventions](reference/api/conventions-2.0.md).

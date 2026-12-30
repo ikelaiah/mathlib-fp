@@ -211,7 +211,7 @@ vector arithmetic is new public API and belongs to 1.4.0.
 | 2.21.0 | Masked Kalman filtering | Track a state through missing sensor readings |
 | 2.22.0 | Fixed-interval Kalman smoothing | Refine a historical trajectory after readings resume |
 | 2.23.0 | Rational polyphase resampling | Convert a signal in uneven blocks with filtering and a known delay |
-| 2.24.0 (in development) | Streaming DSP checkpoints | Resume filtering and rate conversion across a process restart |
+| 2.24.0 (candidate) | Streaming DSP checkpoints | Resume filtering and rate conversion across a process restart |
 | 3.0.0 (unassigned major gate) | Compatibility review | A deliberate API migration only where previously announced breaking changes are still needed |
 
 The 2.1 and 2.2 scopes shipped in 2.2.0, stiff integration shipped in 2.3.0,
@@ -1333,7 +1333,7 @@ forecasting, filtering and smoothing through an outage. The last smoothed
 state agrees with the filtered state. EM estimation, nonlinear smoothing
 and fixed-lag streaming remain outside this scope.
 
-## Previous release: 2.23.0 — Rational polyphase resampling
+## Previous published stable release: 2.23.0 — Rational polyphase resampling
 
 Convert a 48 kHz recording to 32 kHz
 without losing the sampling phase at block boundaries. The
@@ -1351,7 +1351,7 @@ tracks performance, fault detection and release qualification.
 See the [release notes](../releases/2.23.0/release-notes.md) and
 [qualification evidence](../releases/2.23.0/qualification.md).
 
-## Next release: 2.24.0 — Streaming DSP checkpoints in development
+## Release candidate target: 2.24.0 — Streaming DSP checkpoints
 
 The [release plan](../../tasks/plan-2.24.md) covers saving and restoring
 a streaming SOS filter and a rational resampler between blocks. In the
@@ -1371,14 +1371,14 @@ the integrated [checkpoint adapters](../guides/domains/interchange.md#streaming-
 The [engineering results](../../benchmarks/checkpoints-2.24.md#phase-3-engineering-evidence)
 show exact local restart, bounded storage and a maximum scaled error
 of 1.234e−15 across targets. The [next step](../../tasks/todo-2.24.md#4-qualify-and-publish)
-is candidate preparation. Version 2.23.0 remains stable.
+is hosted candidate qualification. Version 2.23.0 remains stable.
 
 ## Deferred workflow scopes
 
 The post-2.14 review identified these workflows. Version 2.23.0 used
 the existing FIR designer for [rational resampling](../releases/2.23.0/release-notes.md).
 A separate FIR design API remains unassigned. Streaming persistence is
-in development for 2.24.0.
+included in the 2.24.0 candidate.
 
 ### Windowed low-pass FIR design
 

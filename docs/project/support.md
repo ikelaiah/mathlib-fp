@@ -1,5 +1,13 @@
 # Supported platform matrix
 
+## Version 2.24.0 release candidate
+
+[Streaming DSP checkpoints](../releases/2.24.0/workflow-qualification.md)
+cover SOS cascades and fixed-ratio polyphase resampling. Preserve the
+input position and committed output separately. See the [measurements](../../benchmarks/checkpoints-2.24.md)
+for storage bounds and cross-target drift, and the
+[qualification report](../releases/2.24.0/qualification.md) for platform coverage.
+
 ## Version 2.23.0 support for rational polyphase resampling
 
 [Filtered rate conversion](../releases/2.23.0/workflow-qualification.md)

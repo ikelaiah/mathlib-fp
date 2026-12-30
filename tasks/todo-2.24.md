@@ -4,8 +4,8 @@ The [release plan](plan-2.24.md) covers streaming DSP checkpoints.
 [Phase 1 passed](../benchmarks/checkpoints-2.24.md) on all three targets.
 [Phase 2](../benchmarks/checkpoints-2.24.md#phase-2-integration) implements
 the [contract](spec-2.24.md). [Phase 3 evidence](../benchmarks/checkpoints-2.24.md#phase-3-engineering-evidence)
-is complete. **Phase 4 begins with candidate preparation.**
-Keep version metadata and the published API baseline at 2.23.0 during development.
+is complete. **Phase 4 is in progress.** The candidate API baseline is 2.24.0.
+Version 2.23.0 remains the published stable release.
 
 ## Planning evidence
 
@@ -40,8 +40,8 @@ for the variable dense multiplication timing advisory.
 
 - [ ] Recheck the automatic/portable dense multiplication ratio on candidate runners. Retain the existing 1.50 advisory threshold.
 
-- [ ] With VERSION still at 2.23.0, run `python3 tools/update_api_snapshot.py --next-minor` twice. Verify identical output and preserve all 3,426 [declaration identities and classifications](../docs/reference/api/public-api-2.23.0.json).
-- [ ] Retire the two temporary interface digests in `tools/check_docs.py` when the 2.24.0 snapshot takes over. Promote the unreleased inventory entry with its numerical evidence. Align candidate metadata, package, README, changelog, guides and release evidence. Rebuild prior documentation from tags. Preserve 2.23.0 as published stable.
+- [x] With VERSION still at 2.23.0, run `python3 tools/update_api_snapshot.py --next-minor` twice. Verify identical output and preserve all 3,426 [declaration identities and classifications](../docs/reference/api/public-api-2.23.0.json).
+- [x] Retire the two temporary interface digests in `tools/check_docs.py` when the 2.24.0 snapshot takes over. Promote the unreleased inventory entry with its numerical evidence. Align candidate metadata, package, README, changelog, guides and release evidence. Rebuild prior documentation from tags. Preserve 2.23.0 as published stable.
 - [ ] Run PR CI and [release qualification](../.github/workflows/release-qualification.yml) for the reviewed commit. Verify source receipts, Linux network isolation, Windows packages, Win32 fallback, full profiles, zero leaks, examples and evidence checksums. Compare both enclosed documentation ZIPs with an independent build.
 - [ ] After review finalize date and security windows. Verify final branch checks, merge and verify CI on the exact main commit before following [RELEASING.md](../RELEASING.md#publish).
 - [ ] Audit tagged qualification and all downloads. Run the quick start, the restart workflow and a clean package consumer from released sources. Verify the offline ZIP and live site before closing the checklist.

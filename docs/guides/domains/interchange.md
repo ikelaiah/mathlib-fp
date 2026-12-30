@@ -176,8 +176,8 @@ rename it after success.
 | `TScalarKalmanFilter` | `SaveScalarKalman` / `LoadScalarKalman` | configuration, current estimate, and covariance |
 | `TGLMPredictionModel` | `SaveGLMPrediction` / `LoadGLMPrediction` | family/link, design coefficients, required offset/exposure kinds |
 | `TPLSPredictionModel` | `SavePLSPrediction` / `LoadPLSPrediction` | original-unit coefficients and separate intercept |
-| `TStreamingSOSFilter` (2.24 development) | `SaveStreamingSOS` / `LoadStreamingSOS` | Ordered coefficients and two delays per section |
-| `TPolyphaseResampler` (2.24 development) | `SavePolyphaseResampler` / `LoadPolyphaseResampler` | Revision, reduced ratio, phase, history and lifecycle |
+| `TStreamingSOSFilter` (2.24.0 candidate) | `SaveStreamingSOS` / `LoadStreamingSOS` | Ordered coefficients and two delays per section |
+| `TPolyphaseResampler` (2.24.0 candidate) | `SavePolyphaseResampler` / `LoadPolyphaseResampler` | Revision, reduced ratio, phase, history and lifecycle |
 
 The model envelope is version 1, little endian, kind tagged, and CRC-32
 protected. Loaders enforce payload/element caps, validate the complete object,
@@ -224,7 +224,7 @@ training rows, scores, standard errors or executable objects.
 
 ## Streaming DSP checkpoints
 
-Available in 2.24.0 development. Choose the SOS adapter for a cascade of
+Available in the 2.24.0 candidate. Choose the SOS adapter for a cascade of
 second-order sections and the [resampler adapter](engineering.md#checkpoint-a-resampler)
 for fixed-rate conversion. A recorder that uses both must save them at
 the same boundary. Stop after a completed block, before calling `Flush`.

@@ -1,6 +1,6 @@
 # ADR 0005 — Streaming DSP checkpoints
 
-Accepted for 2.24.0 development. Version 2.23.0 remains the published baseline.
+Accepted for the 2.24.0 candidate. Version 2.23.0 remains the published baseline.
 
 An acquisition program must resume both stages at the next unread input.
 [Restart tests](../../benchmarks/checkpoints-2.24.md#negative-controls)
