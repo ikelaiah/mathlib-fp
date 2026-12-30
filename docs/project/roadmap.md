@@ -211,7 +211,7 @@ vector arithmetic is new public API and belongs to 1.4.0.
 | 2.21.0 | Masked Kalman filtering | Track a state through missing sensor readings |
 | 2.22.0 | Fixed-interval Kalman smoothing | Refine a historical trajectory after readings resume |
 | 2.23.0 | Rational polyphase resampling | Convert a signal in uneven blocks with filtering and a known delay |
-| 2.24.0 (proposed) | Streaming DSP checkpoints | Resume filtering and rate conversion across a process restart |
+| 2.24.0 (in development) | Streaming DSP checkpoints | Resume filtering and rate conversion across a process restart |
 | 3.0.0 (unassigned major gate) | Compatibility review | A deliberate API migration only where previously announced breaking changes are still needed |
 
 The 2.1 and 2.2 scopes shipped in 2.2.0, stiff integration shipped in 2.3.0,
@@ -1351,9 +1351,9 @@ tracks performance, fault detection and release qualification.
 See the [release notes](../releases/2.23.0/release-notes.md) and
 [qualification evidence](../releases/2.23.0/qualification.md).
 
-## Next release: 2.24.0 — Streaming DSP checkpoints under review
+## Next release: 2.24.0 — Streaming DSP checkpoints in development
 
-The [release plan](../../tasks/plan-2.24.md) proposes saving and restoring
+The [release plan](../../tasks/plan-2.24.md) covers saving and restoring
 a streaming SOS filter and a rational resampler between blocks. In the
 [2.23.0 restart experiment](../../tasks/plan-2.24.md#restart-baseline-on-2230),
 a fresh converter returned the expected 3,233 samples but changed the
@@ -1364,16 +1364,19 @@ The [Phase 1 prototype](../../benchmarks/checkpoints-2.24.md) resumed
 both stages bit for bit in a second process on the same build. All six
 directions of exchange between Linux x86-64, Win64 and Win32 passed.
 The 2/3 converter and two-section filter used 586 bytes together at
-both recording lengths. Next, review the [draft contract](../../tasks/spec-2.24.md)
-and [implementation checklist](../../tasks/todo-2.24.md#2-freeze-and-implement-the-api).
-Version 2.23.0 remains stable.
+both recording lengths.
+
+[Example 60](../../examples/60_streaming_dsp_checkpoints.pas) exercises
+the integrated [checkpoint adapters](../guides/domains/interchange.md#streaming-dsp-checkpoints).
+[Engineering evidence](../../tasks/todo-2.24.md#3-establish-engineering-evidence)
+is next. Version 2.23.0 remains stable.
 
 ## Deferred workflow scopes
 
 The post-2.14 review identified these workflows. Version 2.23.0 used
 the existing FIR designer for [rational resampling](../releases/2.23.0/release-notes.md).
 A separate FIR design API remains unassigned. Streaming persistence is
-the proposed 2.24.0 scope.
+in development for 2.24.0.
 
 ### Windowed low-pass FIR design
 
@@ -1412,10 +1415,10 @@ scheduling framework.
 
 ### Streaming DSP persistence
 
-Add versioned selected-state adapters for SOS filters and the rational
-resampler, including coefficients/configuration, delay elements, phase, and
-flush state. Reuse the interchange envelope after checking that its limits fit
-these models.
+The [2.24.0 contract](../../tasks/spec-2.24.md) covers SOS coefficients,
+delays and resampler configuration, history, phase and flush state.
+[ADR 0005](../decisions/0005-streaming-dsp-checkpoints.md) defines
+the payloads and bounds in the existing envelope.
 
 - Gate: uninterrupted processing matches save/reload/continue at arbitrary
   chunk boundaries on the same qualified execution profile.

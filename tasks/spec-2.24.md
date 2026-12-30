@@ -1,14 +1,33 @@
-# 2.24.0 streaming DSP checkpoint proposal
+# 2.24.0 streaming DSP checkpoint contract
 
-**Draft for API review.** The [Phase 1 study](../benchmarks/checkpoints-2.24.md)
-met the [restart goal](plan-2.24.md#restart-baseline-on-2230) with
-regenerated taps on three targets. Public names, format identifiers,
-revision policy, limits and tolerance remain open for Phase 2.
+**Phase 2 decision.** Keep both stages and the revision 1 recipe tested
+in the [feasibility study](../benchmarks/checkpoints-2.24.md). The
+[format decision](../docs/decisions/0005-streaming-dsp-checkpoints.md)
+fixes kinds 7 and 8. These are development APIs pending qualification.
 
 ## Public API
 
-Use the [selected model adapter](../src/InterchangeLib.Models.pas)
-conventions. Proposed signatures in `InterchangeLib.Models` follow.
+[EngineeringLib.DSP](../src/EngineeringLib.DSP.pas) exposes a detached
+state record and two methods on `TPolyphaseResampler`.
+
+```pascal
+type
+  TResamplerLifecycle = (rlFresh, rlStarted, rlClosed);
+  TPolyphaseResamplerState = record
+    FilterRevision: Byte;
+    Lifecycle: TResamplerLifecycle;
+    UpFactor, DownFactor, Offset: SizeInt;
+    History: TDoubleArray;
+  end;
+
+  { In TPolyphaseResampler }
+  function ExportState: TPolyphaseResamplerState;
+  class function FromState(const State: TPolyphaseResamplerState):
+    TPolyphaseResampler; static;
+```
+
+[InterchangeLib.Models](../src/InterchangeLib.Models.pas) provides the
+optional stream adapters.
 
 ```pascal
 procedure SaveStreamingSOS(const Stream: TStream;
@@ -24,9 +43,9 @@ function LoadPolyphaseResampler(const Stream: TStream;
 - Save the current state at a completed block boundary. Saving must
   never process samples, flush, reset or change the source. To save a
   fresh configuration, reset an independent copy first.
-- Reuse the SOS accessors and strict constructor. For the resampler,
-  evaluate a small typed state record with an exporting method and
-  a validated factory in [EngineeringLib.DSP](../src/EngineeringLib.DSP.pas).
+- Reuse the SOS accessors and strict constructor. The resampler's
+  `FromState` validates the reduced ratio, revision, lifecycle, offset
+  and history, then returns an independent converter.
   Copy history on both boundaries. Keep stream I/O out of the DSP unit.
   Exclude tap setters, raw memory dumps, ring indices and lifetime counters.
 - Load into a new independent record only after complete validation.
@@ -40,12 +59,12 @@ function LoadPolyphaseResampler(const Stream: TStream;
   stream or leave partial bytes. Callers own synchronization, atomic file
   replacement and a consistent input/output cursor.
 
-## Proposed encoding
+## Encoding
 
 Reuse the 24-byte model header. It begins with the seven ASCII bytes
 `MFPMOD1` and a NUL byte, then version 1 (u16), kind (u8), a zero reserved byte,
 payload byte length (u64) and payload CRC-32 (u32). Preserve
-kinds 1–6 and their bytes. Trial kinds 7 and 8 extend this envelope.
+kinds 1–6 and their bytes. Kinds 7 and 8 extend this envelope.
 Use little-endian unsigned 64-bit counts and IEEE binary64 values.
 Magic, version, kind and reserved byte are checked separately from CRC.
 A valid checksum does not establish semantic validity or authenticity.
@@ -75,8 +94,7 @@ remainders in the test oracle. No input counter is needed on disk.
 - Revision 1 fixes the [2.23 filter recipe](spec-2.23.md#filter-prerequisite).
   Recreate taps from that revision and the reduced, coprime P and Q
   in 1 through 512. New designs need a new revision. Reject unknown
-  revisions. If exact same-profile reproduction fails, revisit this
-  decision before integration.
+  revisions. Keep the revision 1 factory available when updating defaults.
 - For nonunity ratios H = floor(32 × max(P,Q) / P). Require finite
   history and precisely H samples. For 1/1 require H = 0 and offset 0.
 - Code 0 means fresh, with zero offset and positive-zero history. Code 1
@@ -117,12 +135,12 @@ envelopes. No size may depend on elapsed recording time.
 
 ## Acceptance criteria
 
-| Check | Proposed gate |
+| Check | Gate |
 | --- | --- |
 | Same execution profile | Use identical input bits, compiler, flags, target and floating-point mode. Require bitwise equality against uninterrupted output, including signed zero, every count, delay and tail. Compare each stage separately and then the cascade. |
 | Separate processes | Example 60 writes both objects at a known boundary and exits. A fresh process loads them and consumes only the suffix. Compare the joined output with a separate uninterrupted control. Keep a no-argument demonstration for the existing example runner. |
 | Boundary coverage | Test all split points for short inputs, then seeded uneven blocks, empty and singleton input, multiple saves, ring wrap, each phase, reset, rejected blocks, before and after flush. Include 1/1, 6/9, 2/3, 3/2, 147/160, 160/147, 1/512 and 512/1. |
-| Cross-target replay | Transfer the same input bytes and saved state across Linux x86-64, Win64 and Win32. Compare counts and lifecycle exactly. Start with absolute error ≤ 1e-11 × max(1, abs(reference)) per output on bounded fixtures. Review measured drift before freezing the tolerance. |
+| Cross-target replay | Transfer the same input bytes and saved state across Linux x86-64, Win64 and Win32. Compare counts and lifecycle exactly. Require absolute error ≤ 1e-11 × max(1, abs(reference)) per output on bounded fixtures. |
 | Format compatibility | Independently encode fixtures, require exact canonical bytes on re-save and preserve old kinds 1–6. Exercise mixed concatenated objects, wrong loader, partial reads, truncated fields, unsupported revision, nonfinite data, instability, impossible dimensions and valid-CRC malformed payloads. |
 | Resources and errors | Try exact cap, one below, zero, very large limits and oversized declared payloads using counting streams. Confirm rejection before large reads or allocation, no aliasing and zero leaks. Compare save/load peak heap, bytes, allocations and latency for short and long recordings. |
 | Fault detection | A passing control must precede isolated faults for swapped SOS delays, changed section order, lost history, rotated history, reset phase, lost started or closed state, skipped stability checks, missing length caps and skipped checksum validation. Require the intended assertion for each fault. |

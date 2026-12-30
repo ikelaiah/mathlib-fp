@@ -1,5 +1,8 @@
 # Streaming DSP checkpoint feasibility for 2.24.0
 
+[Phase 2 integration](#phase-2-integration) uses the library directly.
+The original study below records the results for the isolated prototype.
+
 **Phase 1 decision.** Proceed to API review for both stages. Restarts
 matched uninterrupted processing bit for bit on the same build. The
 largest scaled error across targets was 1.234e−15. Checkpoint size and
@@ -13,12 +16,10 @@ samples and [2.23.0 sources](https://github.com/ikelaiah/mathlib-fp/tree/v2.23.0
 
 ## Representation under test
 
-[The build script](checkpoints/build.py) stages temporary copies of
-`EngineeringLib.DSP` and `InterchangeLib.Models`. It adds a
-[state exporter and factory](checkpoints/CheckpointState.inc) and
-[two model adapters](checkpoints/CheckpointModels.inc) to those copies.
-All sample processing, tap design and model framing use the released code.
-The [proposed encoding](../tasks/spec-2.24.md#proposed-encoding) is experimental.
+The prototype at commit `755cdd9` staged temporary copies of
+`EngineeringLib.DSP` and `InterchangeLib.Models` and added two private
+includes. All processing, tap design and framing used the released code.
+The [encoding](../tasks/spec-2.24.md#encoding) was adopted in Phase 2.
 
 - Trial kind 7 saves each SOS section's five coefficients and both delays
   in processing order. Reconstruction uses the strict constructor and
@@ -165,28 +166,54 @@ Require exact replay within a fixed build and floating-point environment.
 Retain the 1e−11 scaled gate for the bounded exchange fixtures. These
 measurements do not establish cross-version reproducibility or a bound
 for arbitrary signals and sections near the stability threshold.
-The [remaining work](../tasks/todo-2.24.md#2-freeze-and-implement-the-api)
-includes API and format review, integration, Example 60, targeted
-mutation tests, separate save/load timing and allocation measurements,
-and qualification from clean archives.
+
+## Phase 2 integration
+
+The [driver](checkpoints/run.py) now compiles the public library directly.
+The [unit tests](../tests/TestDSPCheckpoints.pas) include independent
+[fixed bytes](../tests/DSPCheckpointFixtures.inc), nonseekable reads,
+error propagation, limits, detached history and exact continuation.
+[Example 60](../examples/60_streaming_dsp_checkpoints.pas) runs without
+arguments or in separate processes via the example output checker.
+
+Linux x86-64 with FPC 3.2.2 reproduced all 12 controls in optimized
+and checked builds, passed 360 split cases and rejected all 649 malformed
+inputs in each build. The integrated reader also reproduced the optimized
+Linux prototype files exactly. The example joined 1,602 prefix and
+1,631 suffix samples (including 32 on flush) with zero bit differences.
+
+The optimized reader copies history into the new ring's existing storage.
+Using the [same heap measurement](#storage-and-heap) at 1/512, the
+integrated build peaked at 924,032 bytes for both durations, down from
+1,055,168 in the prototype. At 2/3 the peak remained 9,888 bytes.
+Both checkpoint sizes were unchanged.
+
+The full optimized and checked Linux suites passed 1,163 tests each
+(1,154 existing and nine new), with zero unfreed blocks in the checked
+run. All 61 examples and 42 output contracts passed. The hosted exchange
+table above covers Phase 1 only. Repeat the exchange and run separate
+timing, allocation and fault tests on the integrated library during
+[engineering qualification](../tasks/todo-2.24.md#3-establish-engineering-evidence).
 
 ## Reproduce the study
 
-Use Python 3 and Free Pascal 3.2.2 with the FCL units from the repository
-root. Run this from a checkout containing this prototype and the 2.23.0
-production units. The staging script depends on those unit declarations.
+Use Python 3 and Free Pascal 3.2.2 with the FCL units. From the repository
+root, check the generated fixtures and run the integrated suite. For the
+historical prototype, run only the second command at commit `755cdd9`
+and use `build-temp/checkpoints` for its output directory.
 
 ```sh
+python3 benchmarks/checkpoints/fixtures.py --check
 python3 benchmarks/checkpoints/run.py
 ```
 
 Select the target with `--compiler /path/to/fpc`. The default run builds
 optimized (`-O3`) and checked (`-Cr -Co -Ci -Ct -Sa -gh -gl`) executables
 with `-B -FcUTF8`. It checks the heap trace of each checked process.
-Generated files go under `build-temp/checkpoints` unless `--out` is set.
+Generated files go under `build-temp/checkpoints224` unless `--out` is set.
 
 For every producer, copy only the contents of
-`build-temp/checkpoints/<target>/optimized/<target>/` into a separate
+`build-temp/checkpoints224/<target>/optimized/<target>/` into a separate
 peer directory on both other hosts. Each numbered case contains the
 checkpoint, suffix and four expected vectors. Use the recipient's compiler
 to build a fresh optimized reader. For example, on Linux run
@@ -197,4 +224,4 @@ python3 benchmarks/checkpoints/run.py --replay-only \
 ```
 
 Repeat with the other two producers on each Windows target. A successful
-run ends with `Checkpoint feasibility passed`.
+integrated run ends with `Checkpoint integration passed`.

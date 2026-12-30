@@ -1,10 +1,10 @@
 # Release plan for mathlib-fp 2.24.0
 
-**Recommendation for review.** Let an acquisition program stop between
-blocks and resume in another process with the same filtered samples,
-conversion phase and final tail. Add two selected model adapters for
-`TStreamingSOSFilter` and `TPolyphaseResampler`. Keep the release date,
-public signatures and wire format open for Phase 2 review.
+**Phase 2 implemented.** A recorder can save a streaming SOS filter and
+polyphase resampler between blocks and resume from the next input in
+a fresh process. [Example 60](../examples/60_streaming_dsp_checkpoints.pas)
+uses both adapters. The [contract](spec-2.24.md) fixes the API and
+wire format for qualification. The release date is open.
 
 [Phase 1 passed](../benchmarks/checkpoints-2.24.md#hosted-results) on
 Linux x86-64, Win64 and Win32. Both stages resumed exactly on the same
@@ -19,7 +19,7 @@ with a cascade of second-order sections (SOS).
 rate. A recorder using both needs to resume at the first unread input
 without replaying the recording or adding a second startup transient.
 
-The SOS filter exposes `Coefficients`, `State` and `RestoreState`.
+In 2.23.0 the SOS filter exposes `Coefficients`, `State` and `RestoreState`.
 The resampler exposes counts and delay but keeps its phase and history
 private. Copying a record helps within one process. The existing
 [model adapters](../docs/guides/domains/interchange.md#selected-model-persistence)
@@ -80,12 +80,12 @@ restart that restores both stages without replaying the prefix.
 
 ## Delivery sequence
 
-1. **Feasibility (complete).** Prototype the [proposed format](spec-2.24.md#proposed-encoding)
+1. **Feasibility (complete).** Prototype the [format](spec-2.24.md#encoding)
    outside production units. Test independent processes, hostile lengths,
    profile differences and the six existing kinds. Stop for review if
    filter regeneration changes same-profile results or requires exposing
    mutable internals.
-2. **API and implementation.** Freeze the [contract](spec-2.24.md) first.
+2. **API and implementation (complete).** Freeze the [contract](spec-2.24.md) first.
    Land the adapters, focused tests, Example 60, selection guidance and
    capability inventory together. Preserve processing behavior and keep
    the core independent of interchange.

@@ -60,7 +60,7 @@ var
   I, K, N, L, Cases, Pos, Step, Seed: Integer;
   X, Y, A, B, Tail: TDoubleArray;
   Fresh, R, Saved: TPolyphaseResampler;
-  S: TConverterState;
+  S: TPolyphaseResamplerState;
   MinusZero: QWord;
 begin
   Cases := 0;
@@ -98,20 +98,20 @@ begin
     { Visit every offset in the reduced cycle, also when no output
       is produced. Test unity separately via the short signed-zero data. }
     R := Fresh;
-    S := Snapshot(R);
-    for I := 1 to S.Q do
+    S := R.ExportState;
+    for I := 1 to S.DownFactor do
     begin
       A := R.ProcessBlock(TDoubleArray.Create(0.0));
       Saved := R;
       Reload(R);
-      Check(Snapshot(R).Offset = (S.Q - (I * S.P) mod S.Q) mod S.Q, 'Phase');
+      Check(R.ExportState.Offset = (S.DownFactor - (I * S.UpFactor) mod S.DownFactor) mod S.DownFactor, 'Phase');
       Check(R.OutputCount(0, True) = Saved.OutputCount(0, True), 'Zero tail');
     end;
     Same(R.Flush, Saved.Flush);
     Reload(R);
     Same(nil, R.Flush);
-    S := Snapshot(R);
-    Check((S.Mode = 2) and (S.Offset = 0), 'Closed metadata');
+    S := R.ExportState;
+    Check((S.Lifecycle = rlClosed) and (S.Offset = 0), 'Closed metadata');
     for I := 0 to High(S.History) do
       Check(QWord(S.History[I]) = 0, 'Closed samples retained');
     try
@@ -138,15 +138,15 @@ begin
     B := R.ProcessBlock(Copy(X, Pos, Step));
     A := Concat(A, B);
     Inc(Pos, Step);
-    S := Snapshot(R);
-    Saved := FromSnapshot(S);
+    S := R.ExportState;
+    Saved := TPolyphaseResampler.FromState(S);
     S.History[High(S.History)] := 100;
     try
       R.ProcessBlock(TDoubleArray.Create(NaN));
       Check(False, 'Accepted NaN');
     except on EDSPError do ; end;
     Reload(R);
-    Same(Snapshot(R).History, Snapshot(Saved).History);
+    Same(R.ExportState.History, Saved.ExportState.History);
   end;
   Same(Y, Concat(A, R.Flush));
   WriteLn('splits=', Cases, ' phases and lifecycle passed');

@@ -1,4 +1,4 @@
-"""Phase 1 checkpoint tests. Only synthetic sample and state files travel between hosts."""
+"""Integrated checkpoint tests. Only synthetic sample and state files travel between hosts."""
 import argparse
 import math
 import os
@@ -150,7 +150,7 @@ def measure(exe):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--compiler", default="fpc")
-    parser.add_argument("--out", type=Path, default=ROOT / "build-temp/checkpoints")
+    parser.add_argument("--out", type=Path, default=ROOT / "build-temp/checkpoints224")
     parser.add_argument("--peer", action="append", type=Path, default=[])
     parser.add_argument("--replay-only", action="store_true")
     args = parser.parse_args()
@@ -182,7 +182,7 @@ def main():
         exe = build(compiler, out / "reader", False)
         for peer in args.peer:
             replay(exe, peer.resolve())
-    print("Checkpoint feasibility passed", flush=True)
+    print("Checkpoint integration passed", flush=True)
 
 
 if __name__ == "__main__":

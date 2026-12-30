@@ -397,6 +397,17 @@
         "20 kHz alias at 12 kHz = 0.00098272"
       ],
       "final_line": "polyphase resampling: success"
+    },
+    {
+      "path": "examples/60_streaming_dsp_checkpoints.pas",
+      "contains": [
+        "Inputs before pause = 2402, prefix outputs = 1602",
+        "Checkpoint bytes = 586",
+        "Resumed outputs = 1599, tail = 32",
+        "Before flush = 3201, total = 3233",
+        "Bitwise replay = exact"
+      ],
+      "final_line": "streaming DSP checkpoints: success"
     }
   ]
 }

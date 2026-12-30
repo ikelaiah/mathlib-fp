@@ -1,8 +1,9 @@
 # 2.24.0 execution checklist
 
-The [release plan](plan-2.24.md) proposes streaming DSP checkpoints.
+The [release plan](plan-2.24.md) covers streaming DSP checkpoints.
 [Phase 1 passed](../benchmarks/checkpoints-2.24.md) on all three targets.
-**Phase 2 begins with review of the [draft contract](spec-2.24.md).**
+[Phase 2](../benchmarks/checkpoints-2.24.md#phase-2-integration) implements
+the [contract](spec-2.24.md). **Phase 3 engineering evidence is next.**
 Keep version metadata and the published API baseline at 2.23.0 during development.
 
 ## Planning evidence
@@ -19,20 +20,20 @@ Keep version metadata and the published API baseline at 2.23.0 during developmen
 
 ## 2. Freeze and implement the API
 
-- [ ] Decide names, core export and restore boundaries, filter revision policy, wire identifiers, element caps, error mapping and supported platform tolerances. Keep existing processing and model formats compatible.
-- [ ] Integrate the two adapters, FPCUnit tests, independent fixtures, guide updates, API documentation and [capability inventory](../docs/reference/capabilities.json) in one change. Keep serialization optional.
-- [ ] Add Example 60 with a self-contained default run and explicit write/resume modes. Check the 2,402-input split, 1,602 prefix outputs, 3,201 total before flush, 32 tail samples, exact replay and final success marker. Cover the separate processes in automation.
+- [x] Decide names, core export and restore boundaries, filter revision policy, wire identifiers, element caps, error mapping and supported platform tolerances. Keep existing processing and model formats compatible.
+- [x] Integrate the two adapters, FPCUnit tests, independent fixtures, guide updates, API documentation and [capability inventory](../docs/reference/capabilities.json) in one change. Keep serialization optional.
+- [x] Add Example 60 with a self-contained default run and explicit write/resume modes. Check the 2,402-input split, 1,602 prefix outputs, 3,201 total before flush, 32 tail samples, exact replay and final success marker. Cover the separate processes in automation.
 
 ## 3. Establish engineering evidence
 
 - [ ] Check every targeted fault with a passing control. Include fixture regeneration, old-reader compatibility for existing kinds and cross-process replay in qualification from both clean archives.
 - [ ] Measure checkpoint bytes, peak heap, allocations and save/load latency separately. Check bounded storage at fixed configuration with increasing recording duration. Preserve existing performance, rollback, FIR, SOS and resampling tests.
-- [ ] Verify all prior examples and output contracts, particularly [43](../examples/43_sos_iir_filter.pas), [51](../examples/51_prediction_persistence.pas) and [59](../examples/59_polyphase_resampling.pas). Report any changes relative to 1,154 tests, 60 examples and 41 contracts.
+- [x] Verify all prior examples and output contracts, particularly [43](../examples/43_sos_iir_filter.pas), [51](../examples/51_prediction_persistence.pas) and [59](../examples/59_polyphase_resampling.pas). Report any changes relative to 1,154 tests, 60 examples and 41 contracts. The [Linux integration run](../benchmarks/checkpoints-2.24.md#phase-2-integration) passed 1,163 tests, 61 examples and 42 contracts. Repeat on both Windows targets during qualification.
 
 ## 4. Qualify and publish
 
 - [ ] With VERSION still at 2.23.0, run `python3 tools/update_api_snapshot.py --next-minor` twice. Verify identical output and preserve all 3,426 [declaration identities and classifications](../docs/reference/api/public-api-2.23.0.json).
-- [ ] Align candidate metadata, package, README, changelog, guides and release evidence. Rebuild prior documentation from tags. Preserve 2.23.0 as published stable.
+- [ ] Retire the two temporary interface digests in `tools/check_docs.py` when the 2.24.0 snapshot takes over. Promote the unreleased inventory entry with its numerical evidence. Align candidate metadata, package, README, changelog, guides and release evidence. Rebuild prior documentation from tags. Preserve 2.23.0 as published stable.
 - [ ] Run PR CI and [release qualification](../.github/workflows/release-qualification.yml) for the reviewed commit. Verify source receipts, Linux network isolation, Windows packages, Win32 fallback, full profiles, zero leaks, examples and evidence checksums. Compare both enclosed documentation ZIPs with an independent build.
 - [ ] After review finalize date and security windows. Verify final branch checks, merge and verify CI on the exact main commit before following [RELEASING.md](../RELEASING.md#publish).
 - [ ] Audit tagged qualification and all downloads. Run the quick start, the restart workflow and a clean package consumer from released sources. Verify the offline ZIP and live site before closing the checklist.

@@ -78,6 +78,18 @@ type
     Coherence: TDoubleArray;
   end;
 
+  TResamplerLifecycle = (rlFresh, rlStarted, rlClosed);
+
+  { Detached checkpoint at a block boundary. Factors are reduced. Offset
+    counts intermediate ticks until the next output. History is oldest
+    first, with startup zero padding. Only revision 1 is supported. }
+  TPolyphaseResamplerState = record
+    FilterRevision: Byte;
+    Lifecycle: TResamplerLifecycle;
+    UpFactor, DownFactor, Offset: SizeInt;
+    History: TDoubleArray;
+  end;
+
   { Fixed-rate, causal Double resampling. Reduce positive factors to at
     most 512 each. Copies may advance independently. Flush once for the
     final tail, then Reset before another stream. }
@@ -91,6 +103,10 @@ type
     function Convert(const Input: TDoubleArray; const Finish: Boolean): TDoubleArray;
   public
     class function Create(const UpFactor, DownFactor: SizeInt): TPolyphaseResampler; static;
+    { Both boundaries copy history. Invalid state raises EDSPError. }
+    function ExportState: TPolyphaseResamplerState;
+    class function FromState(const State: TPolyphaseResamplerState):
+      TPolyphaseResampler; static;
     { Output length for the next block, optionally including the pending tail. }
     function OutputCount(const InputCount: SizeInt;
       const IncludeTail: Boolean = False): SizeInt;
@@ -2706,8 +2722,13 @@ end;
 
 { Causal upsample / FIR / decimate, with no zero-stuffed intermediate.
   See tasks/spec-2.23.md for the output grid and reference construction. }
-class function TPolyphaseResampler.Create(const UpFactor,
-  DownFactor: SizeInt): TPolyphaseResampler;
+{ Revision 1 is part of the checkpoint format. Keep this recipe available
+  to FromState if the default design ever changes. }
+const
+  ResamplerFilterRevision = 1;
+
+function CreateResamplerRevision1(const UpFactor, DownFactor: SizeInt):
+  TPolyphaseResampler;
 var
   A, B, R, I: SizeInt;
 begin
@@ -2739,6 +2760,12 @@ begin
   Result.Reset;
 end;
 
+class function TPolyphaseResampler.Create(const UpFactor,
+  DownFactor: SizeInt): TPolyphaseResampler;
+begin
+  Result := CreateResamplerRevision1(UpFactor, DownFactor);
+end;
+
 procedure TPolyphaseResampler.RequireInitialized;
 begin
   if Length(FTaps) = 0 then
@@ -2757,6 +2784,85 @@ begin
   FOffset := 0;
   FStarted := False;
   FClosed := False;
+end;
+
+function TPolyphaseResampler.ExportState: TPolyphaseResamplerState;
+var
+  I, J: SizeInt;
+begin
+  RequireInitialized;
+  Result := Default(TPolyphaseResamplerState);
+  Result.FilterRevision := ResamplerFilterRevision;
+  Result.UpFactor := FUp;
+  Result.DownFactor := FDown;
+  SetLength(Result.History, Length(FHistory));
+  { Closed streams have no pending output. Do not export stale samples.
+    Open unity streams never accumulate history or a tail. }
+  if FClosed then
+    Result.Lifecycle := rlClosed
+  else if FStarted then
+  begin
+    Result.Lifecycle := rlStarted;
+    Result.Offset := FOffset;
+    J := FNext;
+    for I := 0 to High(FHistory) do
+    begin
+      Result.History[I] := FHistory[J];
+      Inc(J);
+      if J = Length(FHistory) then J := 0;
+    end;
+  end
+  else
+    Result.Lifecycle := rlFresh;
+end;
+
+class function TPolyphaseResampler.FromState(const State: TPolyphaseResamplerState):
+  TPolyphaseResampler;
+var
+  I: SizeInt;
+  Bits: QWord;
+  Candidate: TPolyphaseResampler;
+begin
+  if State.FilterRevision <> ResamplerFilterRevision then
+    raise EDSPError.Create('TPolyphaseResampler.FromState: unknown filter revision.');
+  if (State.UpFactor < 1) or (State.UpFactor > 512) or
+     (State.DownFactor < 1) or (State.DownFactor > 512) or
+     (State.Offset < 0) or (State.Offset >= State.DownFactor) then
+    raise EDSPError.Create('TPolyphaseResampler.FromState: invalid ratio or offset.');
+  case State.Lifecycle of
+    rlFresh, rlClosed:
+      if State.Offset <> 0 then
+        raise EDSPError.Create('TPolyphaseResampler.FromState: expected zero offset.');
+    rlStarted:
+      if State.UpFactor = State.DownFactor then
+        raise EDSPError.Create('TPolyphaseResampler.FromState: unity has no pending tail.');
+  else
+    raise EDSPError.Create('TPolyphaseResampler.FromState: invalid lifecycle.');
+  end;
+  Candidate := CreateResamplerRevision1(State.UpFactor, State.DownFactor);
+  if (Candidate.FUp <> State.UpFactor) or (Candidate.FDown <> State.DownFactor) then
+    raise EDSPError.Create('TPolyphaseResampler.FromState: factors must be reduced.');
+  if Length(State.History) <> Length(Candidate.FHistory) then
+    raise EDSPError.Create('TPolyphaseResampler.FromState: incorrect history length.');
+  RequireFinite(State.History, 'TPolyphaseResampler.FromState');
+  if State.Lifecycle = rlStarted then
+  begin
+    { The new ring owns its storage. Its next write replaces the oldest sample. }
+    Candidate.FStarted := True;
+    Candidate.FOffset := State.Offset;
+    for I := 0 to High(State.History) do Candidate.FHistory[I] := State.History[I];
+  end
+  else
+  begin
+    for I := 0 to High(State.History) do
+    begin
+      Move(State.History[I], Bits, SizeOf(Bits));
+      if Bits <> 0 then
+        raise EDSPError.Create('TPolyphaseResampler.FromState: expected positive-zero history.');
+    end;
+    Candidate.FClosed := State.Lifecycle = rlClosed;
+  end;
+  Result := Candidate;
 end;
 
 function TPolyphaseResampler.DelaySamples: Double;

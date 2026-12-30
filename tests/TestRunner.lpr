@@ -50,7 +50,7 @@ uses
   , TestGeometryLib
   , TestAppliedNumerics
   , TestSOSIIR
-  , TestPolyphaseResampling
+  , TestPolyphaseResampling, TestDSPCheckpoints
   , TestSpectralPlans
   , TestPublicAPI;
 

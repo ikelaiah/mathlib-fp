@@ -176,6 +176,8 @@ rename it after success.
 | `TScalarKalmanFilter` | `SaveScalarKalman` / `LoadScalarKalman` | configuration, current estimate, and covariance |
 | `TGLMPredictionModel` | `SaveGLMPrediction` / `LoadGLMPrediction` | family/link, design coefficients, required offset/exposure kinds |
 | `TPLSPredictionModel` | `SavePLSPrediction` / `LoadPLSPrediction` | original-unit coefficients and separate intercept |
+| `TStreamingSOSFilter` (2.24 development) | `SaveStreamingSOS` / `LoadStreamingSOS` | Ordered coefficients and two delays per section |
+| `TPolyphaseResampler` (2.24 development) | `SavePolyphaseResampler` / `LoadPolyphaseResampler` | Revision, reduced ratio, phase, history and lifecycle |
 
 The model envelope is version 1, little endian, kind tagged, and CRC-32
 protected. Loaders enforce payload/element caps, validate the complete object,
@@ -220,6 +222,61 @@ trailing payload bytes. Positive element and byte limits are checked before
 allocation. These formats store indexed columns, not semantic feature names,
 training rows, scores, standard errors or executable objects.
 
+## Streaming DSP checkpoints
+
+Available in 2.24.0 development. Choose the SOS adapter for a cascade of
+second-order sections and the [resampler adapter](engineering.md#checkpoint-a-resampler)
+for fixed-rate conversion. A recorder that uses both must save them at
+the same boundary. Stop after a completed block, before calling `Flush`.
+
+1. Call `SaveStreamingSOS(Stream, Filter)` then
+   `SavePolyphaseResampler(Stream, Rate)`. Neither operation advances
+   the source model. Store the input cursor and already emitted output
+   consistently with the checkpoint.
+2. In the reader, call `Filter := LoadStreamingSOS(Stream, 14)` then
+   `Rate := LoadPolyphaseResampler(Stream, 48)` for the two-section,
+   2/3 example. Each loader consumes one object from the current position,
+   works with short nonseekable reads and returns an independent record.
+3. Feed only unread inputs through the restored stages. Append their
+   output to the existing recording and flush once at the end.
+
+The optional `MaxElements: QWord` on each loader defaults to
+`DEFAULT_MAX_MODEL_ELEMENTS` (16,000,000). Supply a positive limit.
+Count seven Doubles per SOS section or one per history sample.
+Regenerated taps use additional memory. The example occupies 144 + 442
+bytes. See [ADR 0005](../../decisions/0005-streaming-dsp-checkpoints.md)
+for kinds 7 and 8, bounds and the filter revision policy.
+
+Malformed data, unstable sections, invalid saves and exceeded limits
+raise `EModelInterchangeError`. Underlying I/O exceptions propagate.
+Failed reads can advance the stream. Failed writes can leave partial
+files. Synchronize access and use atomic replacement where needed.
+Protect checkpoints like the recording because history contains samples.
+
+### Run the restart example
+
+[Example 60](../../../examples/60_streaming_dsp_checkpoints.pas) runs
+in memory without arguments. After building the examples, run these
+commands from the repository root using new output paths. The writer
+creates or replaces both files. The reader needs only `state.mfp`
+and generates the synthetic suffix starting at input index 2,402.
+
+```sh
+example-bin/60_streaming_dsp_checkpoints --write state.mfp prefix.bin
+example-bin/60_streaming_dsp_checkpoints --resume state.mfp suffix.bin
+example-bin/60_streaming_dsp_checkpoints --control whole.bin
+cat prefix.bin suffix.bin | cmp - whole.bin
+```
+
+The sample files hold raw native Doubles for this comparison. Expect
+1,602 prefix outputs, 1,599 more before flush and 32 on flush. The
+[output checker](../../../tools/check_example_output.py) performs this
+comparison across separate processes on Linux and Windows. Expect exact
+bits on the same build with the same floating-point mode. Cross-target
+qualification checks counts and delay exactly and uses scaled error at
+most 1e−11 on the bounded fixtures. Arbitrary signals and different
+compiler or library versions have no general bitwise guarantee.
+
 ## Bounded expression evaluation
 
 `MathBase.Expressions` evaluates opt-in arithmetic over caller-supplied finite
@@ -259,5 +316,5 @@ compatibility tests; raw Pascal record dumps are not accepted as persistence.
   synchronously and never retain it; write a temporary file and rename it for
   transactional replacement.
 - **Only selected models persist.** `InterchangeLib.Models` covers the
-  documented spline/FIR/standardizer/scalar-Kalman and GLM/PLS prediction adapters; decomposition
-  factors, forests, and general object graphs are not stable formats.
+  documented spline, FIR, standardizer, scalar Kalman, GLM/PLS prediction
+  and streaming DSP adapters. General object graphs remain unsupported.

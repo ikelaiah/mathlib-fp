@@ -162,7 +162,9 @@ Filter designs or responses outside the finite supported range raise
 
 See the runnable [SOS IIR workflow](../../../examples/43_sos_iir_filter.pas)
 for response/stability inspection and a two-tone signal processed in multiple
-blocks. The existing `DesignButterworthLowPass` and `TStreamingBiquad` remain
+blocks. In 2.24.0 development, use the [SOS checkpoint adapter](interchange.md#streaming-dsp-checkpoints)
+to save the coefficients and delays together for a process restart.
+The existing `DesignButterworthLowPass` and `TStreamingBiquad` remain
 available for a single second-order section.
 
 Normalized cutoff is cycles/sample in `(0, 0.5)`. FIR and biquad processing

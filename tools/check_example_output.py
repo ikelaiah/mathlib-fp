@@ -7,6 +7,7 @@ import argparse
 import json
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 
@@ -63,6 +64,36 @@ def load_contracts(path: Path) -> list[dict[str, object]]:
     return contracts
 
 
+def check_checkpoint_restart(executable: Path, timeout: int) -> None:
+    """The reader gets just the state file and its own synthetic suffix."""
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp)
+
+        def run(mode: str, *paths: str) -> None:
+            result = subprocess.run(
+                [str(executable), mode, *paths], cwd=root, timeout=timeout,
+                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT, text=True, errors="replace",
+            )
+            lines = normalize(result.stdout).splitlines()
+            if result.returncode or not lines or lines[-1] != "streaming DSP checkpoints: success":
+                raise ValueError(f"{mode} failed: {result.stdout}")
+
+        run("--write", "state", "prefix")
+        prefix = (root / "prefix").read_bytes()
+        (root / "prefix").unlink()
+        state = (root / "state").read_bytes()
+        run("--resume", "state", "suffix")
+        suffix = (root / "suffix").read_bytes()
+        run("--control", "whole")
+        if len(state) != 586 or (root / "state").read_bytes() != state:
+            raise ValueError("unexpected checkpoint length or modified checkpoint")
+        if len(prefix) != 1602 * 8 or len(suffix) != (1599 + 32) * 8:
+            raise ValueError("incorrect split output lengths")
+        if prefix + suffix != (root / "whole").read_bytes():
+            raise ValueError("restart differs from uninterrupted output")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--bin-dir", type=Path, default=Path("example-bin"))
@@ -110,6 +141,12 @@ def main() -> int:
                 file=sys.stderr,
             )
             return 1
+        if source.stem == "60_streaming_dsp_checkpoints":
+            try:
+                check_checkpoint_restart(executable, args.run_timeout)
+            except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
+                print(f"{source}: {exc}", file=sys.stderr)
+                return 1
     print(f"Example output checks passed: {len(contracts)} contracts verified")
     return 0
 
