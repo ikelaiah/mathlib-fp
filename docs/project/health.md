@@ -1,6 +1,6 @@
 # Release maintenance view
 
-Counts describe the 2.25.0 candidate, including [Example 61](../../examples/61_fir_response.pas).
+Counts describe version 2.25.0, including [Example 61](../../examples/61_fir_response.pas).
 They are not a scorecard or a substitute for numerical and platform evidence.
 
 - Units and declaration rows come from the [current API snapshot](../reference/api/public-api-2.25.0.json).

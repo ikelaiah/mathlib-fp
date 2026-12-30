@@ -8,7 +8,6 @@
   sign on asymmetric taps and the exact Nyquist boundary at subnormal rates.
 - Inspect the [example](workflow-qualification.md) and the
   [comparison](../../guides/topics/comparison.md#choosing-for-a-sensor-workflow).
-  The new interface requires the candidate checkout. The README download
-  links still point to stable 2.24.0.
+  Check both the 2.24.0 order-based call and the 2.25.0 tap-count example.
 - Review the [qualification results](qualification.md) and
-  [remaining release steps](../../../tasks/todo-2.25.md) before promotion.
+  [remaining release steps](../../../tasks/todo-2.25.md) before tagging. Verify the final commit independently of the candidate.

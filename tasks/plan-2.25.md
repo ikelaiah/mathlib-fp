@@ -1,6 +1,6 @@
 # mathlib-fp 2.25.0 development plan
 
-**Release candidate.** [Development checks](../benchmarks/fir-2.25.md) passed on Linux x86-64,
+**2.25.0 scope.** [Development checks](../benchmarks/fir-2.25.md) passed on Linux x86-64,
 Win64 and Win32. Try [Example 61](../examples/61_fir_response.pas) or
 see the [library comparison](../docs/guides/topics/comparison.md#choosing-for-a-sensor-workflow).
 
@@ -22,4 +22,4 @@ Reuse the existing windowed-sinc kernel and allow the user to request
 an exact length and measure gain and phase at arbitrary frequencies.
 Keep the converter recipe, low-level designers and stored models intact.
 See the [contract](spec-2.25.md) and [checklist](todo-2.25.md).
-The release date remains open. Version 2.24.0 stays the published baseline.
+The planned release date is 2026-12-30. See the [qualification results](../docs/releases/2.25.0/qualification.md).

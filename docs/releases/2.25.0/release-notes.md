@@ -1,4 +1,4 @@
-# mathlib-fp 2.25.0 release candidate
+# mathlib-fp 2.25.0 — FIR design and response in hertz
 
 Choose the delay of a low-pass FIR filter and check how it affects a
 recording before processing the first block. In `EngineeringLib.DSP`,
@@ -18,7 +18,7 @@ The equivalent `TSignalKit.DesignFIRLowPass` call takes 0.1 cycles per
 sample and order 64. The [guide](../../guides/domains/engineering.md#fir-design-and-response-in-hertz)
 corrects a previous description of 0.2 cycles per sample to 40% of Nyquist.
 
-The [candidate API](../../reference/api/reference-2.25.0.md) adds five
+The [2.25.0 API](../../reference/api/reference-2.25.0.md) adds five
 declarations and retains all 3,443 from 2.24.0. Existing low-level
 designers, resampling and checkpoint formats are unchanged.
 
