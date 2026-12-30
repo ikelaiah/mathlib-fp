@@ -1,6 +1,6 @@
 # Reference
 
-The 2.24.0 candidate adds 17 declarations across `EngineeringLib.DSP` and `InterchangeLib.Models`.
+Version 2.24.0 adds 17 declarations across `EngineeringLib.DSP` and `InterchangeLib.Models`.
 All [previous declarations](api/reference-2.23.0.md) remain available.
 
 - [2.24.0 API reference](api/reference-2.24.0.md) and [machine-readable snapshot](api/public-api-2.24.0.json)

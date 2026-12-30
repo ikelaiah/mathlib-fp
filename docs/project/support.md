@@ -1,6 +1,6 @@
 # Supported platform matrix
 
-## Version 2.24.0 release candidate
+## Version 2.24.0 support for streaming DSP checkpoints
 
 [Streaming DSP checkpoints](../releases/2.24.0/workflow-qualification.md)
 cover SOS cascades and fixed-ratio polyphase resampling. Preserve the

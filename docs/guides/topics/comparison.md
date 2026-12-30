@@ -3,7 +3,7 @@
 Reviewed 3 October 2026. This is a representative shortlist of Pascal math
 libraries and Pascal-facing numerical packages, not a benchmark or a claim of
 complete compatibility across every compiler and platform. The mathlib-fp
-entry covers the 2.24.0 release candidate. The
+entry covers the 2.24.0 release. The
 other entries keep their October review. The GitHub-hosted
 projects are listed first; established projects distributed through other
 upstream channels follow. Check each upstream project for its current release,
@@ -65,7 +65,7 @@ array semantics, and Delphi support.
 
 These are the boundaries of the current source. The
 [capability inventory](../../reference/capabilities.md) describes the
-2.24.0 release candidate.
+2.24.0 release.
 
 - **Compiler focus:** mathlib-fp targets Free Pascal 3.2.2+ in `objfpc` mode;
   Delphi compatibility is not claimed.

@@ -12,7 +12,7 @@ Use the [task index](guides/tasks.md), browse [domain guides](guides/domains/ind
 
 ## I need exact behaviour
 
-The 2.24.0 candidate adds [streaming DSP checkpoints](guides/domains/interchange.md#streaming-dsp-checkpoints).
+Version 2.24.0 adds [streaming DSP checkpoints](guides/domains/interchange.md#streaming-dsp-checkpoints).
 Consult the [2.24.0 API reference](reference/api/reference-2.24.0.md),
 [capability inventory](reference/capabilities.md),
 [support matrix](project/support.md), and

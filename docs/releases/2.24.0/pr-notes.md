@@ -10,5 +10,4 @@
   with [2.23.0](../../reference/api/public-api-2.23.0.json). The 13 DSP
   and four model additions are advanced declarations.
 - Review the [release gates](qualification.md) and
-  [checklist](../../../tasks/todo-2.24.md) before promotion. The published
-  stable version remains 2.23.0 during candidate review.
+  [checklist](../../../tasks/todo-2.24.md) before tagging. Verify the final commit independently of the candidate.

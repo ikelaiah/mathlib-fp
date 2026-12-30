@@ -351,8 +351,17 @@ diagnostic used the [same inputs](PerformanceBenchmarks.pas), dimensions
 order. Automatic/portable time ratios were 1.071, 1.550, 1.267, 0.926,
 1.014 and 0.960. Median ratio was 1.04 and total time ratio was 1.12.
 All matrix entries matched exactly. No dense kernel or advisory threshold
-changed. Retain the advisory for candidate review. Parallel multiplication
+changed. Parallel multiplication
 and FFT stayed below their advisory thresholds across all four suite runs.
+
+### Candidate timing review
+
+The [audited candidate](../docs/releases/2.24.0/qualification.md) passed
+all 34 performance rows on both hosts. The same five-call comparison
+measured 13.0 ms automatic and 12.2 ms portable per iteration on Linux
+(ratio 1.07), and 9.4 ms and 12.4 ms on Win64 (ratio 0.76). Both were
+below the unchanged 1.50 advisory. Compare timings within each run
+because the hosts and timer resolution differ.
 
 ## Reproduce the study
 

@@ -1,10 +1,10 @@
 # Release plan for mathlib-fp 2.24.0
 
-**Release candidate.** A recorder can save a streaming SOS filter and
+**2.24.0 scope.** A recorder can save a streaming SOS filter and
 polyphase resampler between blocks and resume from the next input in
 a fresh process. [Example 60](../examples/60_streaming_dsp_checkpoints.pas)
 uses both adapters. The [contract](spec-2.24.md) fixes the API and
-wire format for qualification. The release date is open.
+wire format for qualification. The planned release date is 2026-12-30.
 
 [Phase 1 passed](../benchmarks/checkpoints-2.24.md#hosted-results) on
 Linux x86-64, Win64 and Win32. Both stages resumed exactly on the same
@@ -14,7 +14,7 @@ retain both adapters and regenerate taps from a versioned recipe.
 [Phase 3](../benchmarks/checkpoints-2.24.md#phase-3-engineering-evidence)
 verified the integrated adapters on all three targets. Both archived
 source formats passed the checkpoint gates. See the [candidate report](../docs/releases/2.24.0/qualification.md)
-for the full qualification requirements.
+for the full qualification results.
 
 ## Why this workflow
 

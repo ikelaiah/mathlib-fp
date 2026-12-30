@@ -2,7 +2,7 @@
 
 Release notes, qualification records, audits, manifests, and machine-readable evidence are grouped by release.
 
-## 2.24.0 — release candidate
+## 2.24.0 — current stable release
 
 - [Release notes](2.24.0/release-notes.md) and [review notes](2.24.0/pr-notes.md)
 - [Qualification](2.24.0/qualification.md) and [streaming DSP checkpoint workflow](2.24.0/workflow-qualification.md)
@@ -10,7 +10,7 @@ Release notes, qualification records, audits, manifests, and machine-readable ev
 - [Numerical catalogue](2.24.0/numerical-evidence.json) and [provenance](2.24.0/numerical-evidence-provenance.md)
 - [Performance contract](2.24.0/performance-evidence.json) and [checkpoint measurements](../../benchmarks/checkpoints-2.24.md)
 
-## 2.23.0 — current stable release
+## 2.23.0 — Rational polyphase resampling
 
 - [Release notes](2.23.0/release-notes.md) and [review notes](2.23.0/pr-notes.md)
 - [Qualification](2.23.0/qualification.md) and [sample-rate conversion workflow](2.23.0/workflow-qualification.md)

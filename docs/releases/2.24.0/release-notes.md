@@ -1,4 +1,4 @@
-# mathlib-fp 2.24.0 release candidate
+# mathlib-fp 2.24.0 — Streaming DSP checkpoints
 
 A recorder can now resume an SOS filter and a polyphase resampler at
 the next unread input after a restart. [Example 60](../../../examples/60_streaming_dsp_checkpoints.pas)
