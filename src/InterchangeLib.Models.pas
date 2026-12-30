@@ -42,6 +42,15 @@ procedure SavePLSPrediction(const Stream:TStream;
   const Model:TPLSPredictionModel);
 function LoadPLSPrediction(const Stream:TStream;
   const MaxElements:QWord=DEFAULT_MAX_MODEL_ELEMENTS):TPLSPredictionModel;
+{ Save one checkpoint at the current stream position. Load validates one
+  object with a positive per-object Double budget (7 per SOS section or
+  one per history sample). Streams remain caller-owned. }
+procedure SaveStreamingSOS(const Stream: TStream; const Model: TStreamingSOSFilter);
+function LoadStreamingSOS(const Stream: TStream;
+  const MaxElements: QWord = DEFAULT_MAX_MODEL_ELEMENTS): TStreamingSOSFilter;
+procedure SavePolyphaseResampler(const Stream: TStream; const Model: TPolyphaseResampler);
+function LoadPolyphaseResampler(const Stream: TStream;
+  const MaxElements: QWord = DEFAULT_MAX_MODEL_ELEMENTS): TPolyphaseResampler;
 function SummarizeCubicSpline(const Model:TCubicSplineInterpolator):String;
 function SummarizeStreamingFIR(const Model:TStreamingFIR):String;
 function SummarizeStandardization(const Model:TStandardizationModel):String;
@@ -51,7 +60,8 @@ implementation
 
 type
   TModelKind=(mkCubicSpline=1,mkStreamingFIR=2,
-    mkStandardization=3,mkScalarKalman=4,mkGLMPrediction=5,mkPLSPrediction=6);
+    mkStandardization=3,mkScalarKalman=4,mkGLMPrediction=5,mkPLSPrediction=6,
+    mkStreamingSOS=7,mkPolyphaseResampler=8);
 
 const
   MODEL_MAGIC:array[0..7] of Byte=(
@@ -494,6 +504,155 @@ begin
   Result.Coefficients:=ReadVector(Payload,Offset,MaxElements); RequireEnd(Payload,Offset);
   if Length(Result.Coefficients)=0 then
     raise EModelInterchangeError.Create('PLS prediction model: nonempty coefficients required.');
+end;
+
+const
+  { ReadEnvelope and the byte offsets use Integer on both targets.
+    Apply these limits even when the caller supplies High(QWord). }
+  MaxSections = (High(Integer) - 8) div 56;
+  MaxHistory = 32 * 512;
+
+procedure RequireModel(Valid: Boolean; const Detail: string);
+begin
+  if not Valid then raise EModelInterchangeError.Create('Model persistence: ' + Detail);
+end;
+
+procedure SaveStreamingSOS(const Stream: TStream; const Model: TStreamingSOSFilter);
+var
+  Sections: TSOSCoefficients;
+  Delays: TDoubleArray;
+  Payload: TBytes;
+  I, OffsetBytes: Integer;
+
+  procedure PutValue(Value: Double);
+  var
+    Bits: QWord;
+  begin
+    RequireModel(Finite(Value), 'Nonfinite section or delay');
+    Move(Value, Bits, SizeOf(Bits));
+    PutUInt64(Payload, OffsetBytes, Bits);
+    Inc(OffsetBytes, 8);
+  end;
+
+begin
+  RequireModel((Model.SectionCount > 0) and (Model.SectionCount <= MaxSections),
+    'Invalid section count');
+  Sections := Model.Coefficients;
+  Delays := Model.State;
+  RequireModel(Length(Delays) = 2 * Length(Sections), 'Invalid state size');
+  { Sections are immutable and validated by the constructor. }
+  SetLength(Payload, 8 + 56 * Length(Sections));
+  PutUInt64(Payload, 0, Length(Sections));
+  OffsetBytes := 8;
+  for I := 0 to High(Sections) do
+  begin
+    PutValue(Sections[I].B0);
+    PutValue(Sections[I].B1);
+    PutValue(Sections[I].B2);
+    PutValue(Sections[I].A1);
+    PutValue(Sections[I].A2);
+    PutValue(Delays[2*I]);
+    PutValue(Delays[2*I+1]);
+  end;
+  WriteEnvelope(Stream, mkStreamingSOS, Payload);
+end;
+
+function LoadStreamingSOS(const Stream: TStream; const MaxElements: QWord): TStreamingSOSFilter;
+var
+  Sections: TSOSCoefficients;
+  Delays: TDoubleArray;
+  Payload: TBytes;
+  I, OffsetBytes: Integer;
+  N, Limit: QWord;
+begin
+  Limit := MaxElements div 7;
+  RequireModel(Limit > 0, 'Insufficient SOS budget');
+  if Limit > MaxSections then Limit := MaxSections;
+  Payload := ReadEnvelope(Stream, mkStreamingSOS, 8 + 56 * Limit);
+  OffsetBytes := 0;
+  N := ReadUInt64(Payload, OffsetBytes);
+  RequireModel((N > 0) and (N <= Limit), 'Invalid section count');
+  RequireModel(8 + 56 * N = QWord(Length(Payload)), 'Wrong SOS payload length');
+  SetLength(Sections, SizeInt(N));
+  SetLength(Delays, 2 * SizeInt(N));
+  for I := 0 to High(Sections) do
+  begin
+    Sections[I].B0 := ReadDouble(Payload, OffsetBytes);
+    Sections[I].B1 := ReadDouble(Payload, OffsetBytes);
+    Sections[I].B2 := ReadDouble(Payload, OffsetBytes);
+    Sections[I].A1 := ReadDouble(Payload, OffsetBytes);
+    Sections[I].A2 := ReadDouble(Payload, OffsetBytes);
+    Delays[2*I] := ReadDouble(Payload, OffsetBytes);
+    Delays[2*I+1] := ReadDouble(Payload, OffsetBytes);
+  end;
+  RequireEnd(Payload, OffsetBytes);
+  try
+    Result := TStreamingSOSFilter.Create(Sections);
+    Result.RestoreState(Delays);
+  except
+    on E: EDSPError do raise EModelInterchangeError.Create(E.Message);
+  end;
+end;
+
+procedure SavePolyphaseResampler(const Stream: TStream; const Model: TPolyphaseResampler);
+var
+  Payload: TBytes;
+  State: TPolyphaseResamplerState;
+begin
+  try
+    State := Model.ExportState;
+  except
+    on E: EDSPError do raise EModelInterchangeError.Create(E.Message);
+  end;
+  SetLength(Payload, 26);
+  Payload[0] := State.FilterRevision;
+  Payload[1] := Ord(State.Lifecycle);
+  PutUInt64(Payload, 2, State.UpFactor);
+  PutUInt64(Payload, 10, State.DownFactor);
+  PutUInt64(Payload, 18, State.Offset);
+  AppendVector(Payload, State.History);
+  WriteEnvelope(Stream, mkPolyphaseResampler, Payload);
+end;
+
+function LoadPolyphaseResampler(const Stream: TStream;
+  const MaxElements: QWord): TPolyphaseResampler;
+var
+  Payload: TBytes;
+  State: TPolyphaseResamplerState;
+  P, Q, Offset, Limit: QWord;
+  OffsetBytes, HistoryCount: Integer;
+begin
+  RequireModel(MaxElements > 0, 'Zero history budget');
+  Limit := MaxElements;
+  if Limit > MaxHistory then Limit := MaxHistory;
+  Payload := ReadEnvelope(Stream, mkPolyphaseResampler, 34 + 8 * Limit);
+  RequireModel(Length(Payload) >= 34, 'Truncated resampler');
+  State.FilterRevision := Payload[0];
+  RequireModel(Payload[1] <= Ord(High(TResamplerLifecycle)), 'Invalid resampler lifecycle');
+  State.Lifecycle := TResamplerLifecycle(Payload[1]);
+  OffsetBytes := 2;
+  P := ReadUInt64(Payload, OffsetBytes);
+  Q := ReadUInt64(Payload, OffsetBytes);
+  Offset := ReadUInt64(Payload, OffsetBytes);
+  RequireModel((P > 0) and (Q > 0) and (P <= 512) and (Q <= 512)
+    and (Offset < Q), 'Invalid ratio or phase');
+  State.UpFactor := SizeInt(P);
+  State.DownFactor := SizeInt(Q);
+  State.Offset := SizeInt(Offset);
+  if P = Q then
+    HistoryCount := 0
+  else
+    HistoryCount := 32 * Max(State.UpFactor, State.DownFactor) div State.UpFactor;
+  RequireModel((Length(Payload) = 34 + 8*HistoryCount) and
+    (GetUInt64(Payload, OffsetBytes) = QWord(HistoryCount)),
+    'Wrong history size');
+  State.History := ReadVector(Payload, OffsetBytes, Limit);
+  RequireEnd(Payload, OffsetBytes);
+  try
+    Result := TPolyphaseResampler.FromState(State);
+  except
+    on E: EDSPError do raise EModelInterchangeError.Create(E.Message);
+  end;
 end;
 
 function SummarizeCubicSpline(

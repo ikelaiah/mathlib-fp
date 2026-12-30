@@ -62,6 +62,7 @@ Target qualifications and platform-specific limitations are defined by the
 | [DCT and wavelet plans](../guides/domains/applied-numerics.md#cosine-and-wavelet-transforms) | Stable (2.18.0) | Double real | DCT-II/III for positive lengths. Periodic Haar, Db2, Db4 and Db8 require divisibility by 2 at each level |
 | Additional DSP designs and wavelets | Unsupported | — | Equiripple, Chebyshev II, elliptic and Bessel IIR design, wavelet packets and biorthogonal filters |
 | Conditional statistics and data science | Unsupported | — | Survival/factor analysis, robust covariance, multinomial and additional count families, boosting, and broader forecasting were not activated |
+| [Streaming DSP checkpoints](../guides/domains/interchange.md#streaming-dsp-checkpoints) | Stable (2.24.0) | Double real | SOS and fixed-ratio resampling only. The caller owns the recording cursor and output commits. |
 | GLM/PLS prediction persistence | Stable | Double real | Explicit indexed columns and input conventions; prediction parameters only |
 | General model/decomposition persistence | Unsupported | — | Selected adapters are stable; decomposition, forest, graph, and multivariate-state persistence remain open |
 | Opt-in parallel dense multiplication | Stable | Single/double real/complex | Caller-chosen 1–64 workers, bitwise equal to the serial blocked kernel; multiplication only |
@@ -87,7 +88,7 @@ Version 2.17.0 added exact integer
 and rational arithmetic. The library retains opt-in parallel dense multiplication
 for all four scalar kinds with bitwise agreement with the serial blocked
 kernel. Qualification status is recorded in the
-[release report](../releases/2.23.0/qualification.md). It retains
+[release report](../releases/2.24.0/qualification.md). It retains
 GLM/PLS prediction persistence, frequency-weighted offset/exposure GLMs, grouped and chronological validation,
 PLS1 regression, stable SOS IIR filtering and reusable spectral processing.
 Sparse direct solving now includes a

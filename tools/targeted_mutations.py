@@ -27,12 +27,12 @@ end.
 """
 
 
-def _check(compiler, work, source, unit, cases, fault=None):
+def _check(compiler, work, source, unit, cases, fault=None, suite=None):
     name = fault[0] if fault else "control"
     with tempfile.TemporaryDirectory(dir=work) as tmp:
         tree = Path(tmp)
         if fault:
-            _, needle, replacement, method = fault
+            _, needle, replacement, method, *markers = fault
             if (ROOT / source).read_text(encoding="utf-8-sig").count(needle) != 1:
                 raise ValueError(f"{name}: expected exactly one mutation site")
             mutation = Mutation(name, source, needle, replacement, 1, method)
@@ -63,7 +63,7 @@ def _check(compiler, work, source, unit, cases, fault=None):
             result = run_command(
                 [
                     str(executable_path(tree, "TargetedMutation")),
-                    f"--suite=T{unit}.{test}",
+                    f"--suite={suite or ('T' + unit)}.{test}",
                     "--format=plain",
                 ],
                 tree,
@@ -78,15 +78,16 @@ def _check(compiler, work, source, unit, cases, fault=None):
             if (
                 counts != [1, 0, int(bool(fault))]
                 or test not in result.stdout
+                or (fault and any(m not in result.stdout for m in markers))
                 or bool(result.returncode) != bool(fault)
             ):
                 raise RuntimeError(f"{name}: unexpected {test} result\n{result.stdout}")
         print(f"{name}: {'detected by ' + methods[0] if fault else 'passed'}", flush=True)
 
 
-def check_mutations(compiler, work, source, unit, cases):
+def check_mutations(compiler, work, source, unit, cases, *, suite=None):
     work = work.resolve()
     work.mkdir(parents=True, exist_ok=True)
-    _check(compiler, work, source, unit, cases)
+    _check(compiler, work, source, unit, cases, suite=suite)
     for fault in cases:
-        _check(compiler, work, source, unit, cases, fault)
+        _check(compiler, work, source, unit, cases, fault, suite=suite)

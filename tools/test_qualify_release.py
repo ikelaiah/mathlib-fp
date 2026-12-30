@@ -11,6 +11,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from qualify_release import (
+    checkpoint_gates,
     output_tail,
     simd_gates,
     validate_source_qualification,
@@ -19,6 +20,19 @@ from qualify_release import (
     verify_network_isolated,
     verify_offline_documentation_archive,
 )
+
+
+class CheckpointGateTests(unittest.TestCase):
+    def test_fixture_check_precedes_replay_and_faults(self) -> None:
+        gate = MagicMock(work=Path("build-temp"))
+        checkpoint_gates(gate, "selected-fpc")
+        calls = gate.run.call_args_list
+        self.assertEqual([c.args[0] for c in calls],
+                         ["checkpoint-fixtures", "checkpoint-replay", "checkpoint-mutations"])
+        self.assertIn("--check", calls[0].args[1])
+        for call in calls[1:]:
+            args = call.args[1]
+            self.assertEqual(args[args.index("--compiler") + 1], "selected-fpc")
 
 
 class SimdGateTests(unittest.TestCase):

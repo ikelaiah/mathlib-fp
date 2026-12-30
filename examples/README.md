@@ -72,6 +72,7 @@ closest to your project. For a shorter task-first route, use the
 | [`57_sensor_dropout.pas`](57_sensor_dropout.pas) | TimeSeriesLib | Track position through partial sensor failures, two prediction-only steps and recovery with correlated readings |
 | [`58_historical_trajectory.pas`](58_historical_trajectory.pas) | TimeSeriesLib | Compare a cart's forecast, online estimate and reconstructed path after two missing readings |
 | [`59_polyphase_resampling.pas`](59_polyphase_resampling.pas) | EngineeringLib | Convert 48 kHz to 32 kHz in uneven blocks and check delay, tail length and alias rejection against batch output |
+| [`60_streaming_dsp_checkpoints.pas`](60_streaming_dsp_checkpoints.pas) | EngineeringLib, InterchangeLib | Pause a filtered 48 kHz recording, [resume at 32 kHz](../docs/guides/domains/interchange.md#streaming-dsp-checkpoints) and compare every output bit. |
 
 ## Build and run
 

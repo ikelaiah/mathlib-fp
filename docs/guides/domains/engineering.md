@@ -764,6 +764,32 @@ The stream stores T coefficients and floor((T − 1)/P) previous inputs.
 It evaluates only the applicable taps for each output and never builds a
 zero-inserted signal. See the [design and storage analysis](../../../tasks/spec-2.23.md).
 
+### Checkpoint a resampler
+
+Available in 2.24.0. Use record assignment to branch a live
+stream in memory. Use `ExportState: TPolyphaseResamplerState` to obtain
+a detached snapshot for inspection or transport. Rebuild a separate
+stream with `TPolyphaseResampler.FromState(const State: TPolyphaseResamplerState)`.
+Both boundaries copy the history. No stream I/O dependency is required.
+
+| State field | Meaning |
+| --- | --- |
+| `FilterRevision: Byte` | 1 selects the fixed recipe above |
+| `UpFactor, DownFactor: SizeInt` | Positive reduced P and Q, each at most 512 |
+| `Offset: SizeInt` | Ticks to the next scheduled output, equal to (−NP) mod Q after N inputs on an open stream |
+| `History: TDoubleArray` | Last floor((T − 1)/P) inputs, oldest first, left-padded with zeros at startup |
+| `Lifecycle: TResamplerLifecycle` | `rlFresh`, `rlStarted` or `rlClosed` |
+
+An open unity stream exports as fresh. A nonunity stream that has
+processed zeros is started and can still owe a tail. Fresh and closed
+states carry zero offset and positive-zero history. Repeated flush on
+a restored closed stream is empty. Reset it before processing again.
+Invalid state or an uninitialized export raises `EDSPError`.
+
+For a process restart use the [optional model adapters](interchange.md#streaming-dsp-checkpoints)
+to save both the resampler and any upstream SOS filter. They capture
+the state at the current block boundary without flushing.
+
 ## Unit Aliases
 
 ```pascal

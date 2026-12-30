@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "release": "2.23.0",
+  "release": "2.24.0",
   "support_matrix": "docs/project/support.md",
   "portability_evidence": "docs/releases/1.9.6/portability-evidence.json",
   "migration_rehearsal": "docs/releases/1.9.7/migration-rehearsal.json",
@@ -1141,6 +1141,34 @@
       "limitations": [
         "little-endian model envelope version 1, kinds 5 and 6",
         "indexed prediction parameters only; no training reports or semantic feature names"
+      ]
+    },
+    {
+      "family": "streaming_dsp_checkpoints",
+      "unit": "InterchangeLib.Models",
+      "entry_points": [
+        "SaveStreamingSOS",
+        "LoadStreamingSOS",
+        "SavePolyphaseResampler",
+        "LoadPolyphaseResampler"
+      ],
+      "maturity": "stable",
+      "scalars": [
+        "double"
+      ],
+      "shapes": [
+        "streaming_sos",
+        "polyphase_resampler"
+      ],
+      "complexity": "O(S) for S sections. O(H) to save H history samples and O(H + T) to restore with T regenerated taps.",
+      "accuracy": "Bitwise continuation on the same build and floating-point profile. Scaled error at most 1e-11 on bounded cross-target fixtures.",
+      "docs": "docs/guides/domains/interchange.md",
+      "example": "examples/60_streaming_dsp_checkpoints.pas",
+      "benchmark": "benchmarks/checkpoints/CheckpointProbe.lpr",
+      "tests": "tests/TestDSPCheckpoints.pas",
+      "limitations": [
+        "Model envelope version 1, kinds 7 and 8. Resampler filter revision 1 only.",
+        "The application owns input position, output commits and synchronization."
       ]
     },
     {
