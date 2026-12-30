@@ -4,7 +4,12 @@
 blocks and resume in another process with the same filtered samples,
 conversion phase and final tail. Add two selected model adapters for
 `TStreamingSOSFilter` and `TPolyphaseResampler`. Keep the release date,
-public signatures and wire format open until feasibility review.
+public signatures and wire format open for Phase 2 review.
+
+[Phase 1 passed](../benchmarks/checkpoints-2.24.md#hosted-results) on
+Linux x86-64, Win64 and Win32. Both stages resumed exactly on the same
+build. The [design recommendations](../benchmarks/checkpoints-2.24.md#api-review-recommendations)
+retain both adapters and regenerate taps from a versioned recipe.
 
 ## Why this workflow
 
@@ -59,8 +64,10 @@ every reference bit at all three splits, with 3,201 samples before flush
 and 32 on flush. At K = 2,400 the phase is already aligned, so matching
 phase alone still loses filter history. At K = 2,402 the next input
 produces zero outputs on the live converter and one on a fresh converter.
-This experiment simulated loss of state within one process. A two-process
-restart remains the first feasibility gate.
+This experiment simulated loss of state within one process. The
+[Phase 1 probe](../benchmarks/checkpoints-2.24.md#restart-experiment)
+reproduced both failures across a process boundary and checked a
+restart that restores both stages without replaying the prefix.
 
 ## Scope decision
 
@@ -73,7 +80,7 @@ restart remains the first feasibility gate.
 
 ## Delivery sequence
 
-1. **Feasibility.** Prototype the [proposed format](spec-2.24.md#proposed-encoding)
+1. **Feasibility (complete).** Prototype the [proposed format](spec-2.24.md#proposed-encoding)
    outside production units. Test independent processes, hostile lengths,
    profile differences and the six existing kinds. Stop for review if
    filter regeneration changes same-profile results or requires exposing

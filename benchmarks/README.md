@@ -1,5 +1,10 @@
 # Representative benchmarks
 
+The [2.24 checkpoint study](checkpoints-2.24.md) tests restarting a
+streaming SOS filter and polyphase resampler in a separate process.
+Use [the driver](checkpoints/run.py) to build the isolated prototype,
+exercise malformed inputs and compare checkpoints across targets.
+
 The [2.20 integrated PCA measurements](truncated-pca-2.20.md#integrated-library-results)
 compare `TAnalysisKit.FitTruncatedPCA` with full dense PCA on Linux x86-64
 and Win64. Use `--library` with [the driver](run_truncated_pca.py) to

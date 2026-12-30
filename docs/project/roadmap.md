@@ -1360,11 +1360,13 @@ a fresh converter returned the expected 3,233 samples but changed the
 signal and moved one tail sample into the pre-flush count at the
 2,402-input split.
 
-First prove exact continuation in a second process on the same build.
-Check bounded storage, cross-target replay and compatibility with the six
-existing model kinds. Review the [draft contract](../../tasks/spec-2.24.md)
-against the [feasibility results required by the checklist](../../tasks/todo-2.24.md#1-demonstrate-feasibility)
-before freezing an API or setting a date. Version 2.23.0 remains stable.
+The [Phase 1 prototype](../../benchmarks/checkpoints-2.24.md) resumed
+both stages bit for bit in a second process on the same build. All six
+directions of exchange between Linux x86-64, Win64 and Win32 passed.
+The 2/3 converter and two-section filter used 586 bytes together at
+both recording lengths. Next, review the [draft contract](../../tasks/spec-2.24.md)
+and [implementation checklist](../../tasks/todo-2.24.md#2-freeze-and-implement-the-api).
+Version 2.23.0 remains stable.
 
 ## Deferred workflow scopes
 

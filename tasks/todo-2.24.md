@@ -1,7 +1,8 @@
 # 2.24.0 execution checklist
 
 The [release plan](plan-2.24.md) proposes streaming DSP checkpoints.
-The [contract](spec-2.24.md) is a draft. **Phase 1 feasibility is next.**
+[Phase 1 passed](../benchmarks/checkpoints-2.24.md) on all three targets.
+**Phase 2 begins with review of the [draft contract](spec-2.24.md).**
 Keep version metadata and the published API baseline at 2.23.0 during development.
 
 ## Planning evidence
@@ -11,10 +12,10 @@ Keep version metadata and the published API baseline at 2.23.0 during developmen
 
 ## 1. Demonstrate feasibility
 
-- [ ] Reproduce the baseline in a test harness. Save two sequential objects at a known split, exit, resume from the suffix in a new process and compare against a third uninterrupted run. Never replay the prefix in the reader.
-- [ ] Prototype in an isolated test build. Check that canonical history order, phase, fresh/started/closed states and regenerated taps preserve every sample. Confirm the aligned and misaligned splits, signed zero, open counts, tail and delay.
-- [ ] Generate independent canonical bytes for both new kinds. Preserve [legacy fixtures](../tests/TestPredictionPersistence.pas) and add any missing coverage of kinds 1–6. Exercise partial reads, concatenated streams, valid-checksum invalid fields, cap arithmetic and rejected loads on Win32.
-- [ ] Repeat on Linux x86-64, Win64 and Win32 with FPC 3.2.2. Compare same-profile results exactly and exchange files across targets. Record drift, byte sizes and peak heap. Review the [acceptance criteria](spec-2.24.md#acceptance-criteria) before selecting the final representation. If a gate fails, document the case and reconsider the design or scope.
+- [x] Reproduce the baseline in a test harness. Save two sequential objects at a known split, exit, resume from the suffix in a new process and compare against a third uninterrupted run. Never replay the prefix in the reader.
+- [x] Prototype in an isolated test build. Check that canonical history order, phase, fresh/started/closed states and regenerated taps preserve every sample. Confirm the aligned and misaligned splits, signed zero, open counts, tail and delay.
+- [x] Generate independent canonical bytes for both new kinds. Preserve [legacy fixtures](../tests/TestPredictionPersistence.pas) and add any missing coverage of kinds 1–6. Exercise partial reads, concatenated streams, valid-checksum invalid fields, cap arithmetic and rejected loads on Win32.
+- [x] Repeat on Linux x86-64, Win64 and Win32 with FPC 3.2.2. Compare same-profile results exactly and exchange files across targets. Record drift, byte sizes and peak heap. Review the [acceptance criteria](spec-2.24.md#acceptance-criteria) before selecting the final representation. If a gate fails, document the case and reconsider the design or scope.
 
 ## 2. Freeze and implement the API
 

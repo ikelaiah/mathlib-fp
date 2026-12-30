@@ -1,8 +1,9 @@
 # 2.24.0 streaming DSP checkpoint proposal
 
-**Draft for feasibility review.** The [restart baseline](plan-2.24.md#restart-baseline-on-2230)
-sets the goal. Validate the layout, limits and reproducibility before
-freezing a public API or committing a file format.
+**Draft for API review.** The [Phase 1 study](../benchmarks/checkpoints-2.24.md)
+met the [restart goal](plan-2.24.md#restart-baseline-on-2230) with
+regenerated taps on three targets. Public names, format identifiers,
+revision policy, limits and tolerance remain open for Phase 2.
 
 ## Public API
 
@@ -92,9 +93,10 @@ remainders in the test oracle. No input counter is needed on disk.
 
 ### Resource limits
 
-The following are calculated sizes, pending measurement. The totals
-include the 24-byte envelope. A two-section filter and 2/3 converter
-would occupy 144 + 442 = 586 bytes together.
+The totals include the 24-byte envelope. The
+[prototype measurements](../benchmarks/checkpoints-2.24.md#storage-and-heap)
+confirm 144 + 442 = 586 bytes for a two-section filter and 2/3 converter
+and 144 + 131,130 = 131,274 bytes at 1/512.
 
 | Object | Double elements charged | Payload bytes | Total bytes |
 | --- | ---: | ---: | ---: |
