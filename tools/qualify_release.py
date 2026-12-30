@@ -341,6 +341,26 @@ def build_and_run_examples(
     )
 
 
+def checkpoint_gates(qualification: Qualification, compiler: str) -> None:
+    """Exercise the archive's own fixtures, legacy reader and DSP checkpoint code."""
+    probe = ROOT / "benchmarks" / "checkpoints"
+    qualification.run(
+        "checkpoint-fixtures", [sys.executable, str(probe / "fixtures.py"), "--check"],
+    )
+    qualification.run(
+        "checkpoint-replay",
+        [sys.executable, str(probe / "run.py"), "--compiler", compiler,
+         "--out", str(qualification.work / "checkpoints")],
+        timeout=1200,
+    )
+    qualification.run(
+        "checkpoint-mutations",
+        [sys.executable, str(ROOT / "tools/check_checkpoint_mutations.py"),
+         "--compiler", compiler, "--work-dir", str(qualification.work / "checkpoint-mutations")],
+        timeout=1800,
+    )
+
+
 def documentation_gates(
     qualification: Qualification, compiler: str, release: str,
 ) -> None:
@@ -773,6 +793,7 @@ def main() -> int:
                  "--work-dir", str(qualification.work / "resampling-mutations")],
                 timeout=1800,
             )
+        checkpoint_gates(qualification, args.compiler)
         convergence_gate(qualification)
         portability_gate(qualification, args.compiler)
         if not args.skip_package:

@@ -69,12 +69,13 @@ begin
   except on EDSPError do ; end;
 end;
 
-procedure RejectObject(Stream: TStream; SOS: Boolean; Cap: QWord);
+procedure RejectObject(Stream: TStream; SOS: Boolean; Cap: QWord;
+  const Reason: string = 'invalid checkpoint');
 begin
   try
     if SOS then LoadStreamingSOS(Stream, Cap)
     else LoadPolyphaseResampler(Stream, Cap);
-    TAssert.Fail('accepted invalid checkpoint');
+    TAssert.Fail('accepted ' + Reason);
   except on EModelInterchangeError do ; end;
 end;
 
@@ -107,7 +108,9 @@ begin
   S := R.ExportState;
   AssertEquals(1, S.FilterRevision);
   AssertTrue((S.UpFactor = 2) and (S.DownFactor = 3));
-  AssertTrue((S.Lifecycle = rlStarted) and (S.Offset = 2));
+  AssertTrue('started flag', S.Lifecycle = rlStarted);
+  AssertEquals('phase offset', 2, S.Offset);
+  AssertTrue('oldest retained sample', S.History[0] = 5);
   SameBits(Copy(X, 5, 48), S.History);
   Restored := TPolyphaseResampler.FromState(S);
   S.History[47] := -100;
@@ -176,11 +179,11 @@ begin
   AssertTrue(R.ExportState.Lifecycle = rlFresh);
   SameBits(nil, R.Flush);
   R := RoundTrip(R);
-  AssertTrue(R.ExportState.Lifecycle = rlClosed);
+  AssertTrue('closed flag', R.ExportState.Lifecycle = rlClosed);
   R.Reset;
   R.ProcessBlock(TDoubleArray.Create(0, 0, 0));
   R := RoundTrip(R);
-  AssertTrue(R.ExportState.Lifecycle = rlStarted);
+  AssertTrue('zero signal pending tail', R.ExportState.Lifecycle = rlStarted);
   AssertEquals(32, Length(R.Flush));
   R.Reset;
   R.ProcessBlock(TDoubleArray.Create(3.0, 4.0));
@@ -222,7 +225,7 @@ begin
   SameBits(X, R.ProcessBlock(X));
   SameBits(nil, R.Flush);
   R := RoundTrip(R);
-  AssertTrue(R.ExportState.Lifecycle = rlClosed);
+  AssertTrue('closed flag', R.ExportState.Lifecycle = rlClosed);
   R.Reset;
   SameBits(X, R.ProcessBlock(X));
 end;
@@ -289,10 +292,12 @@ begin
     Reader.Source := Stream;
     F := LoadStreamingSOS(Reader, High(QWord));
     AssertEquals(2, F.SectionCount);
-    AssertTrue((F.Coefficients[1].B1 = -0.75) and (F.State[1] = 0.0625));
+    AssertTrue('SOS section order', F.Coefficients[1].B1 = -0.75);
+    AssertTrue('SOS delay order', F.State[1] = 0.0625);
     R := LoadPolyphaseResampler(Reader, High(QWord));
     S := R.ExportState;
-    AssertTrue((S.Offset = 2) and (S.History[47] = 46/64));
+    AssertEquals('restored phase', 2, S.Offset);
+    AssertTrue('restored history', S.History[47] = 46/64);
     AssertEquals(42, Stream.ReadByte);
     SaveStreamingSOS(Dest, F);
     SavePolyphaseResampler(Dest, R);
@@ -308,17 +313,18 @@ end;
 procedure TDSPCheckpointTest.TestInvalidFixtures;
 var
   Stream: TMemoryStream;
-  procedure Reject(const Data; Count: Integer; SOS: Boolean);
+  procedure Reject(const Data; Count: Integer; SOS: Boolean;
+    const Reason: string = 'invalid checkpoint');
   begin
     Stream.Clear;
     Stream.WriteBuffer(Data, Count);
     Stream.Position := 0;
-    RejectObject(Stream, SOS, High(QWord));
+    RejectObject(Stream, SOS, High(QWord), Reason);
   end;
 begin
   Stream := TMemoryStream.Create;
   try
-    Reject(UnstableSOS, SizeOf(UnstableSOS), True);
+    Reject(UnstableSOS, SizeOf(UnstableSOS), True, 'unstable SOS');
     Reject(UnknownRecipe, SizeOf(UnknownRecipe), False);
     Reject(BadLifecycle, SizeOf(BadLifecycle), False);
     Reject(SOSCheckpoint, SizeOf(SOSCheckpoint)-1, True);
@@ -328,7 +334,7 @@ begin
     Stream.Position := 20;
     Stream.WriteByte(RateCheckpoint[20] xor 1);
     Stream.Position := 0;
-    RejectObject(Stream, False, High(QWord));
+    RejectObject(Stream, False, High(QWord), 'corrupt checksum');
   finally
     Stream.Free;
   end;
@@ -341,7 +347,8 @@ var
   begin
     Stream.Position := 0;
     RejectObject(Stream, SOS, Cap);
-    AssertEquals(Expected, Stream.Position);
+    if SOS then AssertEquals('SOS read limit', Expected, Stream.Position)
+    else AssertEquals('resampler read limit', Expected, Stream.Position);
   end;
 begin
   Stream := TMemoryStream.Create;

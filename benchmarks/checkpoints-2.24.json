@@ -1,0 +1,427 @@
+{
+  "run": "https://github.com/ikelaiah/mathlib-fp/actions/runs/52659974905",
+  "commit": "8cd49ad219c25f7ffe4497f631bb2983994cb244",
+  "audit": "https://github.com/ikelaiah/mathlib-fp/actions/runs/52661581856",
+  "compiler": "FPC 3.2.2",
+  "timing_flags": [
+    "-B",
+    "-FcUTF8",
+    "-O3"
+  ],
+  "sha256_lf": {
+    "benchmarks/BenchmarkAllocations.pas": "19710c4b892a9ed5a94672798979e27399e1d7dec87164fb6f92f83e3c0f12b4",
+    "benchmarks/checkpoints/CheckpointProbe.lpr": "16ed705627ceae035ba294d752dd6250a034654d203971cb4e8cc7d0f70a66d2",
+    "benchmarks/checkpoints/LegacyReader.lpr": "e8c363ad3d9899ed2102e6e31f8cc04fca9df3c080755ae6f754801bb721d3f9",
+    "benchmarks/checkpoints/build.py": "ce73d80a3edf24d2906c891c1899a5cec8adc29433bb56a1e7f6c6ceb20cb729",
+    "benchmarks/checkpoints/fixtures.py": "68bbbcaa5fe92872d2a3d850716250ba45438cffb7f8f9ecf999afc9aa26c88a",
+    "benchmarks/checkpoints/run.py": "ebe14a310cef3c98c4ad0cf95d7a1e8a50fed0b09d10ffe59a1f49893e96bc09",
+    "src/EngineeringLib.DSP.pas": "4e3cf509dfe4af191e05390e24cb78a5470bde95f7ce0c5b6d95c3ac5df3186f",
+    "src/EngineeringLib.Signal.pas": "cb5c42335fb6ba9f355cae74db74b9db5fd20bc1cc2bef6cdf56c6004c2ab22a",
+    "src/InterchangeLib.Models.pas": "2b1d65a18b9c4dbee8d0a9c50e8269343037953e1f767f386c2e31c0841fbc47",
+    "tests/DSPCheckpointFixtures.inc": "8f0594b51d4f5742f4e321712ca8507390bab7809363866909d1a834ced6dbed",
+    "tests/TestDSPCheckpoints.pas": "fe2c9c7db067edc7ba08bfc20623654bce84b8db9515a42ad0918913ab7fa075",
+    "tools/check_checkpoint_mutations.py": "cb063f301059870113ed5f3d2ef016cf50431eed7b198042f76025afbc7c4294",
+    "tools/targeted_mutations.py": "42a407ba7c8c7d7e8e18303c2af612a7944834e518b5b68ba13badd6bce502a4",
+    "tools/qualify_release.py": "ed7270a9f3ec8b0edfe7586b9da9351823d9a5551e11b4b3c10d6f584e0a89b5",
+    "tools/check_example_output.py": "d14ec77040295c50d714715501be66c8b973607b7ad722f9b5b2473ecc785b97",
+    "examples/60_streaming_dsp_checkpoints.pas": "437b59667c1850a49afa0d0f861b03ec502f5608745489b82966f75e4e8c0f09"
+  },
+  "archives": {
+    "linux": {
+      "archive": "source.tar.gz",
+      "sha256": "e1e77d8b36589fa082807e756c917f18948b68ccc83028bee8a9d2336a2c63c3",
+      "files": 874,
+      "clean_tree": true
+    },
+    "windows": {
+      "archive": "source.zip",
+      "sha256": "d37e0bf212d2842e6720e1fa4273d3f1f2c273f71a732ee190d612cfe2547f0f",
+      "files": 874,
+      "clean_tree": true
+    }
+  },
+  "blocks_of_inputs": 192,
+  "timing_batch_min_ms": 250,
+  "measurements": [
+    {
+      "target": "Linux",
+      "ratio": "2/3",
+      "blocks": 100,
+      "bytes": 586,
+      "live": 3040,
+      "peak": 9888,
+      "save_calls": 9,
+      "save_heap": 5056,
+      "load_calls": 13,
+      "load_heap": 2720,
+      "save_ns": [
+        2809,
+        2775,
+        2754,
+        2774,
+        2741
+      ],
+      "load_ns": [
+        9240,
+        9234,
+        9256,
+        9084,
+        9121
+      ]
+    },
+    {
+      "target": "Linux",
+      "ratio": "2/3",
+      "blocks": 10000,
+      "bytes": 586,
+      "live": 3040,
+      "peak": 9888,
+      "save_calls": 9,
+      "save_heap": 5056,
+      "load_calls": 13,
+      "load_heap": 2720,
+      "save_ns": [
+        2757,
+        2802,
+        2777,
+        2723,
+        2711
+      ],
+      "load_ns": [
+        9110,
+        9016,
+        9010,
+        8964,
+        9068
+      ]
+    },
+    {
+      "target": "Linux",
+      "ratio": "1/512",
+      "blocks": 100,
+      "bytes": 131274,
+      "live": 264064,
+      "peak": 924032,
+      "save_calls": 10,
+      "save_heap": 397568,
+      "load_calls": 13,
+      "load_heap": 524768,
+      "save_ns": [
+        4125000,
+        4171875,
+        4171875,
+        4250000,
+        4312500
+      ],
+      "load_ns": [
+        5312500,
+        5171875,
+        5171875,
+        5156250,
+        5250000
+      ]
+    },
+    {
+      "target": "Linux",
+      "ratio": "1/512",
+      "blocks": 10000,
+      "bytes": 131274,
+      "live": 264064,
+      "peak": 924032,
+      "save_calls": 10,
+      "save_heap": 397568,
+      "load_calls": 13,
+      "load_heap": 524768,
+      "save_ns": [
+        4171875,
+        4125000,
+        4171875,
+        4218750,
+        4453125
+      ],
+      "load_ns": [
+        5291666,
+        5229166,
+        5250000,
+        5312500,
+        5270833
+      ]
+    },
+    {
+      "target": "Win32",
+      "ratio": "2/3",
+      "blocks": 100,
+      "bytes": 586,
+      "live": 2912,
+      "peak": 9600,
+      "save_calls": 9,
+      "save_heap": 4992,
+      "load_calls": 13,
+      "load_heap": 2576,
+      "save_ns": [
+        7352,
+        7124,
+        7108,
+        7134,
+        7115
+      ],
+      "load_ns": [
+        16783,
+        17095,
+        16801,
+        17497,
+        16873
+      ]
+    },
+    {
+      "target": "Win32",
+      "ratio": "2/3",
+      "blocks": 10000,
+      "bytes": 586,
+      "live": 2912,
+      "peak": 9600,
+      "save_calls": 9,
+      "save_heap": 4992,
+      "load_calls": 13,
+      "load_heap": 2576,
+      "save_ns": [
+        7548,
+        7134,
+        7391,
+        7089,
+        7412
+      ],
+      "load_ns": [
+        16622,
+        16873,
+        16873,
+        17208,
+        16711
+      ]
+    },
+    {
+      "target": "Win32",
+      "ratio": "1/512",
+      "blocks": 100,
+      "bytes": 131274,
+      "live": 263920,
+      "peak": 923696,
+      "save_calls": 10,
+      "save_heap": 397472,
+      "load_calls": 13,
+      "load_heap": 524592,
+      "save_ns": [
+        4890625,
+        4875000,
+        4640625,
+        4875000,
+        4890625
+      ],
+      "load_ns": [
+        6500000,
+        6520833,
+        6500000,
+        6520833,
+        6500000
+      ]
+    },
+    {
+      "target": "Win32",
+      "ratio": "1/512",
+      "blocks": 10000,
+      "bytes": 131274,
+      "live": 263920,
+      "peak": 923696,
+      "save_calls": 10,
+      "save_heap": 397472,
+      "load_calls": 13,
+      "load_heap": 524592,
+      "save_ns": [
+        4875000,
+        4890625,
+        4625000,
+        4890625,
+        4875000
+      ],
+      "load_ns": [
+        6520833,
+        6500000,
+        6520833,
+        6500000,
+        6520833
+      ]
+    },
+    {
+      "target": "Win64",
+      "ratio": "2/3",
+      "blocks": 100,
+      "bytes": 586,
+      "live": 3040,
+      "peak": 9888,
+      "save_calls": 9,
+      "save_heap": 5056,
+      "load_calls": 13,
+      "load_heap": 2720,
+      "save_ns": [
+        6697,
+        6654,
+        6761,
+        6480,
+        6811
+      ],
+      "load_ns": [
+        19604,
+        19506,
+        19531,
+        19853,
+        19385
+      ]
+    },
+    {
+      "target": "Win64",
+      "ratio": "2/3",
+      "blocks": 10000,
+      "bytes": 586,
+      "live": 3040,
+      "peak": 9888,
+      "save_calls": 9,
+      "save_heap": 5056,
+      "load_calls": 13,
+      "load_heap": 2720,
+      "save_ns": [
+        6703,
+        6565,
+        6617,
+        6781,
+        6414
+      ],
+      "load_ns": [
+        20532,
+        20032,
+        19929,
+        19629,
+        19879
+      ]
+    },
+    {
+      "target": "Win64",
+      "ratio": "1/512",
+      "blocks": 100,
+      "bytes": 131274,
+      "live": 264064,
+      "peak": 924032,
+      "save_calls": 10,
+      "save_heap": 397568,
+      "load_calls": 13,
+      "load_heap": 524768,
+      "save_ns": [
+        4875000,
+        4890625,
+        5125000,
+        4875000,
+        5125000
+      ],
+      "load_ns": [
+        6854166,
+        6833333,
+        6833333,
+        6833333,
+        6833333
+      ]
+    },
+    {
+      "target": "Win64",
+      "ratio": "1/512",
+      "blocks": 10000,
+      "bytes": 131274,
+      "live": 264064,
+      "peak": 924032,
+      "save_calls": 10,
+      "save_heap": 397568,
+      "load_calls": 13,
+      "load_heap": 524768,
+      "save_ns": [
+        5208333,
+        4875000,
+        5208333,
+        4890625,
+        4875000
+      ],
+      "load_ns": [
+        6833333,
+        6500000,
+        6854166,
+        6833333,
+        6833333
+      ]
+    }
+  ],
+  "exchange": [
+    {
+      "writer": "Linux",
+      "reader": "Win64",
+      "cases": 12,
+      "maximum_scaled_error": {
+        "filtered": 0.0,
+        "open": 1.05133932841147e-15,
+        "tail": 8.29507815569764e-16,
+        "delay": 0.0
+      }
+    },
+    {
+      "writer": "Win32",
+      "reader": "Win64",
+      "cases": 12,
+      "maximum_scaled_error": {
+        "filtered": 2.220446049250313e-16,
+        "open": 1.233903172489217e-15,
+        "tail": 1.007138927502425e-15,
+        "delay": 0.0
+      }
+    },
+    {
+      "writer": "Linux",
+      "reader": "Win32",
+      "cases": 12,
+      "maximum_scaled_error": {
+        "filtered": 1.1102230246251565e-16,
+        "open": 8.809899641810188e-16,
+        "tail": 8.266971254154989e-16,
+        "delay": 0.0
+      }
+    },
+    {
+      "writer": "Win64",
+      "reader": "Win32",
+      "cases": 12,
+      "maximum_scaled_error": {
+        "filtered": 1.1102230246251565e-16,
+        "open": 1.028252643741016e-15,
+        "tail": 8.723315258190647e-16,
+        "delay": 0.0
+      }
+    },
+    {
+      "writer": "Win32",
+      "reader": "Linux",
+      "cases": 12,
+      "maximum_scaled_error": {
+        "filtered": 2.220446049250313e-16,
+        "open": 8.620629491886544e-16,
+        "tail": 8.266971254154996e-16,
+        "delay": 0.0
+      }
+    },
+    {
+      "writer": "Win64",
+      "reader": "Linux",
+      "cases": 12,
+      "maximum_scaled_error": {
+        "filtered": 0.0,
+        "open": 1.051339328411505e-15,
+        "tail": 7.771561172376096e-16,
+        "delay": 0.0
+      }
+    }
+  ]
+}

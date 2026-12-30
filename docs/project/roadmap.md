@@ -1368,8 +1368,10 @@ both recording lengths.
 
 [Example 60](../../examples/60_streaming_dsp_checkpoints.pas) exercises
 the integrated [checkpoint adapters](../guides/domains/interchange.md#streaming-dsp-checkpoints).
-[Engineering evidence](../../tasks/todo-2.24.md#3-establish-engineering-evidence)
-is next. Version 2.23.0 remains stable.
+The [engineering results](../../benchmarks/checkpoints-2.24.md#phase-3-engineering-evidence)
+show exact local restart, bounded storage and a maximum scaled error
+of 1.234e−15 across targets. The [next step](../../tasks/todo-2.24.md#4-qualify-and-publish)
+is candidate preparation. Version 2.23.0 remains stable.
 
 ## Deferred workflow scopes
 

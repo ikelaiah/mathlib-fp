@@ -3,7 +3,7 @@ program CheckpointProbe;
 
 uses
   Classes, SysUtils, Math, MathBase.SharedTypes, EngineeringLib.DSP,
-  InterchangeLib.Models;
+  InterchangeLib.Models, BenchmarkAllocations;
 
 type
   TShortStream = class(TMemoryStream)
@@ -177,6 +177,7 @@ begin
     SavePolyphaseResampler(Dest, LoadPolyphaseResampler(Source, High(QWord)));
     Check((Source.Position = Source.Size) and (Dest.Size = Source.Size)
       and CompareMem(Source.Memory, Dest.Memory, Dest.Size), 'Noncanonical fixture');
+    Dest.SaveToFile('roundtrip.bin');
     Dest.Clear;
     try
       SaveStreamingSOS(Dest, Default(TStreamingSOSFilter));
@@ -233,6 +234,49 @@ begin
   end;
 end;
 
+{ Five timed batches on a warmed memory stream. The loaded records are
+  local to each call so every iteration includes their finalization. }
+procedure Timings(Stream: TMemoryStream; const F: TStreamingSOSFilter;
+  const R: TPolyphaseResampler; Saving: Boolean);
+var
+  Start, Elapsed, Count: QWord;
+  I, J: Integer;
+
+  procedure Once;
+  var
+    Filter: TStreamingSOSFilter;
+    Rate: TPolyphaseResampler;
+  begin
+    Stream.Position := 0;
+    if Saving then
+    begin
+      SaveStreamingSOS(Stream, F);
+      SavePolyphaseResampler(Stream, R);
+    end
+    else
+    begin
+      Filter := LoadStreamingSOS(Stream);
+      Rate := LoadPolyphaseResampler(Stream);
+    end;
+  end;
+
+begin
+  Once;
+  if Saving then Write('save_ns') else Write('load_ns');
+  for I := 1 to 5 do
+  begin
+    Count := 0;
+    Start := GetTickCount64;
+    repeat
+      for J := 1 to 16 do Once;
+      Inc(Count, 16);
+      Elapsed := GetTickCount64 - Start;
+    until Elapsed >= 250;
+    Write(' ', (Elapsed * 1000000) div Count);
+  end;
+  WriteLn;
+end;
+
 procedure Measure(Blocks, P, Q: Integer);
 var
   F, G: TStreamingSOSFilter;
@@ -240,7 +284,8 @@ var
   Stream: TMemoryStream;
   X, Y: TDoubleArray;
   I: Integer;
-  Base, Live, Peak: PtrUInt;
+  Base, Live, Peak, SavePeak, LoadPeak: PtrUInt;
+  SaveCalls, LoadCalls: QWord;
 begin
   SetLength(X, 192);
   for I := 0 to High(X) do X[I] := (I mod 9 - 4) / 8;
@@ -255,15 +300,33 @@ begin
       Y := nil;
     end;
     Live := GetFPCHeapStatus.CurrHeapUsed;
-    SaveStreamingSOS(Stream, F);
-    SavePolyphaseResampler(Stream, R);
+    BeginAllocationCount(True);
+    try
+      SaveStreamingSOS(Stream, F);
+      SavePolyphaseResampler(Stream, R);
+    finally
+      EndAllocationCount;
+    end;
+    SaveCalls := AllocationCalls;
+    SavePeak := PeakExtraBytes;
     Stream.Position := 0;
-    G := LoadStreamingSOS(Stream);
-    T := LoadPolyphaseResampler(Stream);
+    BeginAllocationCount(True);
+    try
+      G := LoadStreamingSOS(Stream);
+      T := LoadPolyphaseResampler(Stream);
+    finally
+      EndAllocationCount;
+    end;
+    LoadCalls := AllocationCalls;
+    LoadPeak := PeakExtraBytes;
     Peak := GetFPCHeapStatus.MaxHeapUsed;
     Same(F.State, G.State);
+    WriteLn('bytes=', Stream.Size, ' live=', Live - Base, ' peak=', Peak - Base,
+      ' save_calls=', SaveCalls, ' save_heap=', SavePeak,
+      ' load_calls=', LoadCalls, ' load_heap=', LoadPeak);
+    Timings(Stream, F, R, True);
+    Timings(Stream, F, R, False);
     Same(R.Flush, T.Flush);
-    WriteLn('bytes=', Stream.Size, ' live=', Live - Base, ' peak=', Peak - Base);
   finally
     Stream.Free;
   end;

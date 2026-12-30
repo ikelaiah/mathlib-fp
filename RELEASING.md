@@ -51,6 +51,13 @@ Use this checklist for every mathlib-fp release.
   22,662 outputs, all eight targeted faults and Example 59 on both
   archives. Review [timing, heap and frequency response](benchmarks/resampling-2.23.md)
   separately, including the longer paired FFT runs.
+- [ ] From 2.24.0, require `checkpoint-fixtures`, `checkpoint-replay`
+  and `checkpoint-mutations` on both clean archives. Check the legacy
+  reader, two clean controls, 11 targeted failures and exact separate
+  process replay in [Example 60](examples/60_streaming_dsp_checkpoints.pas).
+  Review [bounded storage, timings and cross-target replay](benchmarks/checkpoints-2.24.md#phase-3-engineering-evidence)
+  and verify the shared allocation counter with the spectral and
+  wavelet/DCT runners.
 - [ ] Register `packages/lazarus/mathlib_fp.lpk` as a package link in a clean
   Lazarus profile and compile a small consumer project. This is a runtime-only
   package and is not installed into the IDE.

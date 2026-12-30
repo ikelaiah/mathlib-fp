@@ -3,12 +3,13 @@ import argparse
 import math
 import os
 import re
+import statistics
 import struct
 import subprocess
 import tempfile
 from pathlib import Path
 
-from build import ROOT, build
+from build import ROOT, build, build_legacy_reader
 from fixtures import converter, doubles, envelope, fixtures
 
 # up, down, number of samples, prefix length
@@ -141,10 +142,23 @@ def replay(exe, pack, checked=False, exact=False):
 
 def measure(exe):
     for p, q, size in ((2, 3, 586), (1, 512, 131274)):
-        results = [invoke(exe, exe.parent, "measure", n, p, q) for n in (100, 10000)]
-        require(results[0] == results[1] and results[0].startswith(f"bytes={size} "),
-                f"size or heap mismatch {results}")
-        print(f"{p}/{q} 100 and 10000 blocks: {results[0]}", flush=True)
+        baseline = None
+        for n in (100, 10000):
+            metrics, save, load = invoke(exe, exe.parent, "measure", n, p, q).splitlines()
+            values = {k: int(v) for k, v in re.findall(r"(\w+)=(\d+)", metrics)}
+            require(values.keys() == {"bytes", "live", "peak", "save_calls", "save_heap",
+                                      "load_calls", "load_heap"} and min(values.values()) > 0,
+                    f"invalid resource counters: {metrics}")
+            require(values["bytes"] == size and (baseline is None or baseline == values),
+                    f"size or heap mismatch {baseline} vs {values}")
+            baseline = values
+            print(f"{p}/{q} blocks={n} {metrics}", flush=True)
+            for label, line in (("save_ns", save), ("load_ns", load)):
+                key, *times = line.split()
+                samples = list(map(int, times))
+                require(key == label and len(samples) == 5 and min(samples) > 0, line)
+                print(f"{label} median={statistics.median(samples)} trials={','.join(times)}")
+
 
 
 def main():
@@ -173,6 +187,11 @@ def main():
             produce(exe, pack, checked)
             replay(exe, pack, checked, exact=True)
             if not checked:
+                # Read actual bytes emitted by this library with the released adapter.
+                reader = build_legacy_reader(compiler, out / "legacy")
+                legacy = invoke(reader, reader.parent, folder / "roundtrip.bin")
+                require("2.23 reader preserved kinds 1-6 and rejected kinds 7-8" in legacy, legacy)
+                print(legacy, flush=True)
                 measure(exe)
             else:
                 print("checked heap clean", flush=True)

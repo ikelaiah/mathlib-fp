@@ -3,7 +3,8 @@
 The [release plan](plan-2.24.md) covers streaming DSP checkpoints.
 [Phase 1 passed](../benchmarks/checkpoints-2.24.md) on all three targets.
 [Phase 2](../benchmarks/checkpoints-2.24.md#phase-2-integration) implements
-the [contract](spec-2.24.md). **Phase 3 engineering evidence is next.**
+the [contract](spec-2.24.md). [Phase 3 evidence](../benchmarks/checkpoints-2.24.md#phase-3-engineering-evidence)
+is complete. **Phase 4 begins with candidate preparation.**
 Keep version metadata and the published API baseline at 2.23.0 during development.
 
 ## Planning evidence
@@ -26,11 +27,18 @@ Keep version metadata and the published API baseline at 2.23.0 during developmen
 
 ## 3. Establish engineering evidence
 
-- [ ] Check every targeted fault with a passing control. Include fixture regeneration, old-reader compatibility for existing kinds and cross-process replay in qualification from both clean archives.
-- [ ] Measure checkpoint bytes, peak heap, allocations and save/load latency separately. Check bounded storage at fixed configuration with increasing recording duration. Preserve existing performance, rollback, FIR, SOS and resampling tests.
-- [x] Verify all prior examples and output contracts, particularly [43](../examples/43_sos_iir_filter.pas), [51](../examples/51_prediction_persistence.pas) and [59](../examples/59_polyphase_resampling.pas). Report any changes relative to 1,154 tests, 60 examples and 41 contracts. The [Linux integration run](../benchmarks/checkpoints-2.24.md#phase-2-integration) passed 1,163 tests, 61 examples and 42 contracts. Repeat on both Windows targets during qualification.
+- [x] Check every targeted fault with a passing control. Include fixture regeneration, old-reader compatibility for existing kinds and cross-process replay in qualification from both clean archives.
+- [x] Measure checkpoint bytes, peak heap, allocations and save/load latency separately. Check bounded storage at fixed configuration with increasing recording duration. Preserve existing performance, rollback, FIR, SOS and resampling tests.
+- [x] Verify all prior examples and output contracts, particularly [43](../examples/43_sos_iir_filter.pas), [51](../examples/51_prediction_persistence.pas) and [59](../examples/59_polyphase_resampling.pas). Report any changes relative to 1,154 tests, 60 examples and 41 contracts. The [Linux integration run](../benchmarks/checkpoints-2.24.md#phase-2-integration) passed 1,163 tests, 61 examples and 42 contracts. [Hosted checks](https://github.com/ikelaiah/mathlib-fp/actions/runs/52659974905) repeated the full set on Win64. Win32 passed 1,163 tests and Example 60 in memory and across processes.
+
+The [audit](https://github.com/ikelaiah/mathlib-fp/actions/runs/52661581856)
+verified the retained logs. All six exchange directions passed. See
+[the regression notes](../benchmarks/checkpoints-2.24.md#regression-checks)
+for the variable dense multiplication timing advisory.
 
 ## 4. Qualify and publish
+
+- [ ] Recheck the automatic/portable dense multiplication ratio on candidate runners. Retain the existing 1.50 advisory threshold.
 
 - [ ] With VERSION still at 2.23.0, run `python3 tools/update_api_snapshot.py --next-minor` twice. Verify identical output and preserve all 3,426 [declaration identities and classifications](../docs/reference/api/public-api-2.23.0.json).
 - [ ] Retire the two temporary interface digests in `tools/check_docs.py` when the 2.24.0 snapshot takes over. Promote the unreleased inventory entry with its numerical evidence. Align candidate metadata, package, README, changelog, guides and release evidence. Rebuild prior documentation from tags. Preserve 2.23.0 as published stable.
