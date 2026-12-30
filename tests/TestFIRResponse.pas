@@ -16,6 +16,7 @@ type
     procedure TestWindowShapes;
     procedure TestDirectResponse;
     procedure TestEndpointsAndOrder;
+    procedure TestSubnormalNyquist;
     procedure TestStreamingTail;
     procedure TestInvalidDesign;
     procedure TestInvalidResponse;
@@ -128,6 +129,27 @@ begin
   H := TDSPKit.EvaluateFIRResponse(TDoubleArray.Create(-2), 8, TDoubleArray.Create(1));
   AssertEquals(-2.0, H[0].Re, 0);
   AssertEquals(0.0, H[0].Im, 0);
+end;
+
+procedure TTestFIRResponse.TestSubnormalNyquist;
+var
+  Bits: QWord;
+  UnitHz: Double;
+  H: TComplexArray;
+begin
+  { The smallest positive binary64 value. Fs/2 rounds up for Fs=3
+    units and down for Fs=5 units if stored as a Double. }
+  Bits := 1;
+  Move(Bits, UnitHz, SizeOf(UnitHz));
+  try
+    TDSPKit.EvaluateFIRResponse(TDoubleArray.Create(0, 1), 3 * UnitHz,
+      TDoubleArray.Create(2 * UnitHz));
+    Fail('accepted frequency above exact Nyquist');
+  except on EDSPError do ; end;
+  H := TDSPKit.EvaluateFIRResponse(TDoubleArray.Create(0, 1), 5 * UnitHz,
+    TDoubleArray.Create(2 * UnitHz));
+  AssertEquals('below exact Nyquist', Cos(4 * Pi / 5), H[0].Re, 1E-12);
+  AssertEquals('below exact Nyquist', -Sin(4 * Pi / 5), H[0].Im, 1E-12);
 end;
 
 procedure TTestFIRResponse.TestStreamingTail;

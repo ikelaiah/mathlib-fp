@@ -58,6 +58,10 @@ Use this checklist for every mathlib-fp release.
   Review [bounded storage, timings and cross-target replay](benchmarks/checkpoints-2.24.md#phase-3-engineering-evidence)
   and verify the shared allocation counter with the spectral and
   wavelet/DCT runners.
+- [ ] From 2.25.0, check `fir-response` and `fir-mutations` on both
+  clean archives. Compare [the independent Fourier sums](benchmarks/fir-2.25.md),
+  all eight targeted faults and the gain and tail output of
+  [Example 61](examples/61_fir_response.pas).
 - [ ] Register `packages/lazarus/mathlib_fp.lpk` as a package link in a clean
   Lazarus profile and compile a small consumer project. This is a runtime-only
   package and is not installed into the IDE.
@@ -206,7 +210,7 @@ lazbuild --build-all packages/lazarus/mathlib_fp.lpk
   tree.
 - [ ] Confirm the archive includes `src/`, `docs/`, `examples/`, package
   metadata, tests, and the license, but no compiler output.
-- [ ] Verify examples 57, 58, 59 and 60 on both published source archives.
+- [ ] Verify examples 57, 58, 59, 60 and 61 on both published source archives.
   Run the [restart example](docs/guides/domains/interchange.md#run-the-restart-example)
   across separate processes and compare the combined output with the uninterrupted run.
   Review the

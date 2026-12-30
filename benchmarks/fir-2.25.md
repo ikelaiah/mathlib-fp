@@ -54,11 +54,16 @@ Neither the grid nor the cutoff specification bounds unsampled peaks.
 The [unit tests](../tests/TestFIRResponse.pas) include an analytical
 three-tap filter, asymmetric taps, unsorted and duplicate frequencies,
 the maximum length, invalid data and all split points of a short record.
+A regression fixture uses sample rates of three and five times the
+smallest positive binary64 value. Rounding half the rate to a Double can
+admit a frequency above Nyquist or misclassify a lower frequency as the
+endpoint. Comparing f with Fs − f preserves the boundary.
+
 The [fault check](../tools/check_fir_mutations.py) first runs the selected
 tests unchanged, then changes one expression per build. Linux detected
 all eight changes to frequency scaling, delay, window choice, parity,
 the tap limit, phase sign, Nyquist and coefficient order.
 
-Linux x86-64 passed 1,171 tests in optimized and checked builds.
+Linux x86-64 passed 1,172 tests in optimized and checked builds.
 The checked heap reported zero unfreed blocks. All 62 example programs
 compiled and 43 output contracts passed.

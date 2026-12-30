@@ -494,9 +494,9 @@ pass `4800 / 48000 = 0.1` cycles per sample and an order of 64 for
 ```pascal
 class function DesignFIRLowPassHz(const TapCount: SizeInt;
   const SampleRateHz, CutoffHz: Double;
-  const WindowType: TWindowType = wtHamming): TFIRLowPassDesign;
+  const WindowType: TWindowType = wtHamming): TFIRLowPassDesign; static;
 class function EvaluateFIRResponse(const Coefficients: TDoubleArray;
-  const SampleRateHz: Double; const FrequenciesHz: TDoubleArray): TComplexArray;
+  const SampleRateHz: Double; const FrequenciesHz: TDoubleArray): TComplexArray; static;
 ```
 
 1. Choose an **odd** tap count from 3 through 16,385. For a desired

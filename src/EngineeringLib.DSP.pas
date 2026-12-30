@@ -3371,8 +3371,10 @@ begin
     raise EDSPError.Create(Operation + ': coefficients and frequencies must be nonempty.');
   RequireFinite(Coefficients, Operation);
   RequireFinite(FrequenciesHz, Operation);
+  { Compare f to Fs-f. Halving a subnormal rate can round Nyquist
+    up or down, and forming 2*f can overflow for large invalid inputs. }
   for I := 0 to High(FrequenciesHz) do
-    if (FrequenciesHz[I] < 0) or (FrequenciesHz[I] > SampleRateHz * 0.5) then
+    if (FrequenciesHz[I] < 0) or (FrequenciesHz[I] > SampleRateHz - FrequenciesHz[I]) then
       raise EDSPError.CreateFmt(
         'EvaluateFIRResponse: frequency %d must lie in [0, Nyquist].', [I]);
 
@@ -3385,7 +3387,7 @@ begin
       ZRe := 1;
       ZIm := 0;
     end
-    else if FrequenciesHz[I] = SampleRateHz * 0.5 then
+    else if FrequenciesHz[I] = SampleRateHz - FrequenciesHz[I] then
     begin
       ZRe := -1;
       ZIm := 0;
