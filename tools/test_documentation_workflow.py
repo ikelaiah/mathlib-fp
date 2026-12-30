@@ -14,41 +14,37 @@ WORKFLOW = ROOT / ".github" / "workflows" / "documentation.yml"
 VERSIONS = ROOT / "docs" / "versions.json"
 
 
-def historical_checkouts(workflow: str) -> dict[str, str]:
-    pairs = re.findall(
-        r"(?m)^\s+ref:\s*([^\s]+)\s*\n\s+path:\s*historical-([0-9.]+)\s*$",
-        workflow,
-    )
-    return {release: source_ref for source_ref, release in pairs}
-
-
-def historical_builds(workflow: str) -> set[str]:
-    flattened = re.sub(r"\\\r?\n\s*", " ", workflow)
-    return set(
-        re.findall(
-            r"--source historical-([0-9.]+)/docs\s+"
-            r"--versions current/docs/versions\.json\s+"
-            r"--release ([0-9.]+)\s+--output site/([0-9.]+)",
-            flattened,
-        )
-    )
-
-
 class DocumentationWorkflowTests(unittest.TestCase):
     def test_every_archived_release_has_a_checkout_and_site_build(self) -> None:
         manifest = json.loads(VERSIONS.read_text(encoding="utf-8"))
         workflow = WORKFLOW.read_text(encoding="utf-8")
-        archived = {
-            item["release"]: item["source_ref"]
-            for item in manifest["versions"]
-            if item["release"] != manifest["current"]
-        }
-        checkouts = historical_checkouts(workflow)
-        builds = historical_builds(workflow)
+        self.assertIn("fetch-depth: 0", workflow)
+        self.assertIn("python current/tools/publish_docs.py --preview", workflow)
+        self.assertIn("python current/tools/check_built_docs.py --site site", workflow)
 
-        self.assertEqual(archived, checkouts)
-        expected_builds = {(release, release, release) for release in archived}
-        self.assertEqual(expected_builds, builds)
+        # The publisher now reads the catalogue directly from a full checkout.
+        publisher = (ROOT / "tools/publish_docs.py").read_text(encoding="utf-8")
+        self.assertIn(
+            'pool.map(partial(build_release, site, args.preview), MANIFEST["versions"])',
+            publisher,
+        )
+        self.assertIn(
+            '["git", "archive", "--format=zip", "-0", "-o", archive, ref]', publisher
+        )
+        self.assertIn(
+            'publish(snapshot, base / "stage", site / release, release, ref)', publisher
+        )
+        seen = set()
+        for entry in manifest["versions"]:
+            release = entry["release"]
+            self.assertNotIn(release, seen)
+            seen.add(release)
+            if release != manifest["current"]:
+                self.assertRegex(
+                    entry["source_ref"],
+                    rf"^(?:v|V|v\.){re.escape(release)}$|^[0-9a-f]{{40}}$",
+                )
+        self.assertIn(manifest["current"], seen)
 
 
 if __name__ == "__main__":
