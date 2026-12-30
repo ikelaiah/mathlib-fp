@@ -4,8 +4,8 @@
 The other entries retain their 3 October 2026 review. This shortlist
 compares documented workflows, compiler support and licensing.
 The [published mathlib-fp API](../../reference/api/reference-2.24.0.md)
-is 2.24.0. Features marked **2.25.0 development** require a development
-checkout. See [how to choose for sensor data](#choosing-for-a-sensor-workflow)
+is 2.24.0. For features marked **2.25.0 candidate**, use the
+[candidate API](../../reference/api/reference-2.25.0.md) on `release/2.25.0`. See [how to choose for sensor data](#choosing-for-a-sensor-workflow)
 for a worked comparison.
 
 ## GitHub-hosted projects
@@ -18,7 +18,7 @@ for a worked comparison.
 | [FastMath](https://github.com/neslib/FastMath) | Simplified BSD; Delphi | Single-precision scalar operations, 2D/3D/4D vectors, small matrices, and quaternions | Designed for graphics and SIMD workloads. Its `Fast*` routines make speed-oriented approximations available as a distinct choice. |
 | [CAI Neural API](https://github.com/joaopauloschuler/neural-api) | LGPL-2.1 with a custom linking exception; current master targets Free Pascal/Lazarus, and Delphi users are directed to tag v2.0.0 | Neural-network training and inference, with AVX/AVX2/AVX512 CPU paths and optional OpenCL | A dedicated machine-learning API with CPU and GPU acceleration paths; the project provides a Delphi-compatible release tag alongside its current FPC branch. |
 | [MPArith](https://github.com/JulStrat/MPArith) | Free Pascal and Delphi source; terms are in [`copying_we.txt`](https://github.com/JulStrat/MPArith/blob/master/copying_we.txt) | Arbitrary-precision integer, rational, real, and complex arithmetic | A multiprecision collection with test programs, demos, and calculator examples alongside its numeric units. |
-| [mathlib-fp](https://github.com/ikelaiah/mathlib-fp) | MIT, native Free Pascal 3.2.2+ | 13 domains including exact arithmetic, linear algebra, DSP, statistics, time series and machine learning | 2.24.0 supports [filtered rate conversion](../domains/engineering.md#filtered-sample-rate-conversion) and [streaming checkpoints](../domains/interchange.md#streaming-dsp-checkpoints). 2.25.0 development adds [low-pass design and complex FIR response in hertz](../domains/engineering.md#fir-design-and-response-in-hertz). No mandatory third-party numerical runtime. |
+| [mathlib-fp](https://github.com/ikelaiah/mathlib-fp) | MIT, native Free Pascal 3.2.2+ | 13 domains including exact arithmetic, linear algebra, DSP, statistics, time series and machine learning | 2.24.0 supports [filtered rate conversion](../domains/engineering.md#filtered-sample-rate-conversion) and [streaming checkpoints](../domains/interchange.md#streaming-dsp-checkpoints). 2.25.0 candidate adds [low-pass design and complex FIR response in hertz](../domains/engineering.md#fir-design-and-response-in-hertz). No mandatory third-party numerical runtime. |
 
 ## Specialized GitHub projects
 
@@ -58,7 +58,7 @@ The choice depends on which part of that job you need the library to own.
 | Need | Where to start | What to check |
 | --- | --- | --- |
 | Filter a live channel in Free Pascal using a released version | [mathlib-fp 2.24.0](https://github.com/ikelaiah/mathlib-fp/releases/tag/v2.24.0) | `TSignalKit.DesignFIRLowPass(0.1, 64, wtHamming)` uses cycles per sample and **order**. Use `TStreamingFIR` across blocks. For SOS filters and resamplers, [Example 60](../../../examples/60_streaming_dsp_checkpoints.pas) shows restart in another process. |
-| Specify the same design in Hz and measure the response | [mathlib-fp 2.25.0 development](../domains/engineering.md#fir-design-and-response-in-hertz) | `TDSPKit.DesignFIRLowPassHz(65, 48000, 4800)` takes **tap count**, returns 32 samples of delay and defaults to Hamming. `EvaluateFIRResponse` returns complex gain at requested frequencies. |
+| Specify the same design in Hz and measure the response | [mathlib-fp 2.25.0 candidate](../domains/engineering.md#fir-design-and-response-in-hertz) | `TDSPKit.DesignFIRLowPassHz(65, 48000, 4800)` takes **tap count**, returns 32 samples of delay and defaults to Hamming. `EvaluateFIRResponse` returns complex gain at requested frequencies. |
 | Analyze many recordings as matrices using Delphi or FPC | [mrMath feature list](https://github.com/mikerabat/mrmath/blob/87059cc10d243662bf4ef2f52e0d5213a6579766/Readme.md) | Look at its singular spectrum analysis, wavelets, incremental PCA and threaded matrix operations. Check compiler and CPU support for the selected kernels. |
 | Slice a channels × samples × trials array and broadcast calibration factors | [numerik examples](https://github.com/ariaghora/numerik/blob/f687102ac26d36391813bc52157af415877b36ec/README.md) | The documented multidimensional array uses single precision. Check the optional BLAS dependencies and the precision needed by your filter. |
 
@@ -90,7 +90,7 @@ array semantics, and Delphi support.
 
 These are the boundaries of the current source. The
 [capability inventory](../../reference/capabilities.md) describes the
-2.24.0 release.
+2.25.0 candidate. Version 2.24.0 remains the published release.
 
 - **Compiler focus:** mathlib-fp targets Free Pascal 3.2.2+ in `objfpc` mode;
   Delphi compatibility is not claimed.
@@ -150,4 +150,4 @@ library is declared superior on the basis of raw function counts.
 - GitHub projects — upstream repositories for [mrMath](https://github.com/mikerabat/mrmath), [numerik](https://github.com/ariaghora/numerik), [pas-core-math](https://github.com/joaopauloschuler/pas-core-math), [FastMath](https://github.com/neslib/FastMath), [CAI Neural API](https://github.com/joaopauloschuler/neural-api), [MPArith](https://github.com/JulStrat/MPArith), [TIntX](https://github.com/Xor-el/IntXLib4Pascal), [BigDecimalMath](https://github.com/benibela/bigdecimalmath), and [DelphiBigNumbers](https://github.com/rvelthuis/DelphiBigNumbers).
 - Other upstream sources — [JEDI Math](https://sourceforge.net/projects/jedimath/), [OptiVec](https://www.optivec.com/), [AMath/DAMath](https://www.wolfgang-ehrhardt.de/misc_en.html#amath), [MtxVec Core Edition](https://www.dewresearch.com/products/mtxvec/core/), and [ALGLIB Free Edition](https://www.alglib.net/download.php).
 - DFF Library — [community listing](https://github.com/juliomar/awesome-delphi#math) and [upstream collection](https://www.delphiforfun.org/Programs/Library/Default.htm).
-- mathlib-fp — [repository](https://github.com/ikelaiah/mathlib-fp), [2.24.0 qualification](../../releases/2.24.0/qualification.md), and the in-repository [capability inventory](../../reference/capabilities.md).
+- mathlib-fp — [repository](https://github.com/ikelaiah/mathlib-fp), [2.24.0 qualification](../../releases/2.24.0/qualification.md), [2.25.0 FIR measurements](../../../benchmarks/fir-2.25.md) and the in-repository [capability inventory](../../reference/capabilities.md).

@@ -483,7 +483,7 @@ end.
 
 ### FIR design and response in hertz
 
-**2.25.0 development.** A 48 kHz sensor has a Nyquist frequency of
+**2.25.0 candidate.** A 48 kHz sensor has a Nyquist frequency of
 24 kHz. For a cutoff at 20% of Nyquist, pass `4800` Hz to
 `DesignFIRLowPassHz`. For the [older designer](#fir-filter-design-windowed-sinc)
 pass `4800 / 48000 = 0.1` cycles per sample and an order of 64 for

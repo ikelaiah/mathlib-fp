@@ -40,17 +40,11 @@ def layout_path(name: str, legacy: str) -> Path:
     return LAYOUT.artifact(name)
 
 
-NEXT_RELEASE = "2.25.0"
+NEXT_RELEASE = "2.26.0"
 PUBLISHED_STABLE = "2.24.0"
 # The current release snapshot owns every source unit present in this tree.
 UNRELEASED_SOURCE_UNITS: set[str] = set()
-# Remove this allowance when the 2.25.0 snapshot becomes the baseline.
-UNRELEASED_INTERFACE_CHANGES: dict[str, dict[str, str]] = {
-    "src/EngineeringLib.DSP.pas": {
-        "spec": "tasks/spec-2.25.md",
-        "sha256": "860460bcdeabdef25cc1de623341704cba975a6e04e5a2ee2ce8186841b1a2a6",
-    },
-}
+UNRELEASED_INTERFACE_CHANGES: dict[str, dict[str, str]] = {}
 API_BASELINE_RELEASE = "1.9.0"
 API_DECISION_RELEASE = "1.9.3"
 CURRENT_SNAPSHOT_PATH = layout_path(
@@ -66,6 +60,7 @@ CURRENT_REFERENCE_PATH = layout_path(
 FROZEN_1_9_SNAPSHOT_SHA256 = "bade8ef2810d0b70183436ef83792488ff308b2955e51564e08afb49596816f0"
 FROZEN_1_9_REFERENCE_SHA256 = "59b7ac1e1431b0d97c7bfc2015588ab21a0509b35787127186a96e843f76943b"
 HISTORICAL_RELEASES = [
+    "2.24.0",
     "2.23.0",
     "2.22.0",
     "2.21.0",

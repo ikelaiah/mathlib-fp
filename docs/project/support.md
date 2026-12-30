@@ -1,5 +1,12 @@
 # Supported platform matrix
 
+## Version 2.25.0 release candidate
+
+The [FIR workflow](../releases/2.25.0/workflow-qualification.md) covers
+low-pass design with 3 to 16,385 odd taps and complex response queries
+on finite real coefficients. See the [reference measurements](../../benchmarks/fir-2.25.md)
+and [qualification scope](../releases/2.25.0/qualification.md).
+
 ## Version 2.24.0 support for streaming DSP checkpoints
 
 [Streaming DSP checkpoints](../releases/2.24.0/workflow-qualification.md)

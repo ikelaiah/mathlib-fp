@@ -7,10 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [2.25.0] - Release candidate
+
 ### Added
 
-- Design a windowed low-pass FIR filter in hertz with an exact odd tap
-  count and an explicit sample delay. Inspect the complex response of
+- Design a windowed low-pass FIR filter with `TDSPKit.DesignFIRLowPassHz`.
+  Choose an exact odd tap count and read the delay in samples. Inspect the complex response of
   real FIR taps at selected frequencies with `TDSPKit.EvaluateFIRResponse`.
   See [Example 61](examples/61_fir_response.pas).
 

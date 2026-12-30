@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://www.freepascal.org/"><img alt="Free Pascal 3.2.2+" src="https://img.shields.io/badge/Free%20Pascal-3.2.2+-blue.svg"></a>
   <a href="https://www.lazarus-ide.org/"><img alt="Lazarus 4.8+" src="https://img.shields.io/badge/Lazarus-4.8+-blue.svg"></a>
-  <img alt="Version 2.24.0" src="https://img.shields.io/badge/version-2.24.0-brightgreen.svg">
+  <img alt="Version 2.25.0 candidate" src="https://img.shields.io/badge/version-2.25.0--rc-blue.svg">
   <a href="https://github.com/ikelaiah/mathlib-fp/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/ikelaiah/mathlib-fp/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE.md"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-yellow.svg"></a>
   <a href="https://ikelaiah.github.io/fp-toolkit/"><img alt="Part of FP Toolkit" src="https://img.shields.io/badge/part%20of-FP%20Toolkit-1D3EC2.svg"></a>
@@ -27,16 +27,11 @@
   release-qualified automated suite.
 
 > [!NOTE]
-> **New in 2.24.0** — Save a streaming SOS filter and a polyphase resampler
-> between blocks, then resume at the next unread input after a restart.
-> See [Example 60](examples/60_streaming_dsp_checkpoints.pas), the
-> [restart guide](docs/guides/domains/interchange.md#streaming-dsp-checkpoints)
-> and the [release notes](docs/releases/2.24.0/release-notes.md).
-
-**In development for 2.25.0** — [Design and measure a low-pass FIR filter](docs/guides/domains/engineering.md#fir-design-and-response-in-hertz)
-in hertz. [Example 61](examples/61_fir_response.pas) checks two tones and
-compares batch and streaming output. See the [Pascal library comparison](docs/guides/topics/comparison.md#choosing-for-a-sensor-workflow)
-for guidance on choosing a toolkit. The downloads below are for 2.24.0.
+> **2.25.0 release candidate** on `release/2.25.0` adds [FIR design and response in hertz](docs/guides/domains/engineering.md#fir-design-and-response-in-hertz).
+> [Example 61](examples/61_fir_response.pas) measures two tones and checks the streaming tail.
+> See the [release notes](docs/releases/2.25.0/release-notes.md) and
+> [Pascal library comparison](docs/guides/topics/comparison.md#choosing-for-a-sensor-workflow).
+> The published stable release is 2.24.0.
 
 ## 🚀 Quick start
 
