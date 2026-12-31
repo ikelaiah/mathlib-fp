@@ -124,8 +124,14 @@ def verify(output, inputs, verbose=True, library=False):
           f"{comparisons} values, maximum scaled error {peak:.4g}")
 
 
-def profile(exe):
-    rows = subprocess.check_output([exe, "--profile"], cwd=exe.parent, text=True, timeout=180)
+def profile(exe, library=False):
+    if library:
+        flag = "--public-profile"
+        methods = ("ExportGather", "PublicMean", "PublicVariance", "PublicArgMax")
+    else:
+        flag = "--profile"
+        methods = ("ExportGather", "PackedMean", "DirectMean", "DirectVariance")
+    rows = subprocess.check_output([exe, flag], cwd=exe.parent, text=True, timeout=180)
     groups = {}
     for line in rows.splitlines():
         samples, axis, method, size, peak, calls, elapsed, repeats = line.split()
@@ -135,7 +141,7 @@ def profile(exe):
             raise ValueError(("unexpected direct storage", line))
     print("samples axis method peak_bytes allocations median_ms min_ms max_ms")
     for samples, axis in [(1024, 1), (8192, 0), (8192, 1), (8192, 2)]:
-        for method in ("ExportGather", "PackedMean", "DirectMean", "DirectVariance"):
+        for method in methods:
             group = groups[samples, axis, method]
             if len(group) != 5:
                 raise ValueError("missing timing samples")
@@ -203,7 +209,7 @@ def main():
     parser.add_argument("--compiler", default="fpc")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--library", action="store_true",
-                       help="check the public API instead of profiling the prototype")
+                       help="check and profile public reductions against the export workaround")
     modes.add_argument("--mutations", action="store_true", help="also check six prototype faults")
     args = parser.parse_args()
     source = BENCH / ("ArrayReductionProbe.lpr" if args.library else NAME + ".lpr")
@@ -226,7 +232,10 @@ def main():
                 if leaks != [("0", "0")]:
                     raise ValueError(("heap trace", leaks))
                 print("Zero unfreed blocks")
-            elif not args.library:
+            elif args.library:
+                benchmark = compile_probe(args.compiler, folder, BENCH / (NAME + ".lpr"), flags)
+                profile(benchmark, library=True)
+            else:
                 profile(exe)
     if args.mutations:
         check_faults(args.compiler)

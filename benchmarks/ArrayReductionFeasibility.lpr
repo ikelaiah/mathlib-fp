@@ -1,12 +1,12 @@
 program ArrayReductionFeasibility;
 
-{ Phase 1 only. Operate on prepared flat storage to estimate an in-unit
-  implementation. The public 2.26.0 workaround must first export a copy. }
+{ Compare the Phase 1 prototype or integrated reductions with the 2.26.0
+  export-and-gather workaround on the same inputs. }
 {$mode objfpc}{$H+}{$J-}
 
 uses
   {$ifdef windows}Windows,{$else}{$ifdef linux}BaseUnix, Linux,{$endif}{$endif}
-  SysUtils, BenchmarkAllocations, MathBase.SharedTypes,
+  SysUtils, TypInfo, BenchmarkAllocations, MathBase.SharedTypes,
   AlgebraLib.DenseMatrices, AlgebraLib.NDArrays, StatsLib.Stats;
 
 type
@@ -174,7 +174,8 @@ begin
 end;
 
 type
-  TMethod = (ExportGather, PackedMean, DirectMean, DirectVariance);
+  TMethod = (ExportGather, PackedMean, DirectMean, DirectVariance,
+    PublicMean, PublicVariance, PublicArgMax);
 
 procedure Measure(const A: TDoubleNDArray; const V: TDoubleArray;
   const L: TLayout; Method: TMethod; out Y: TDoubleArray);
@@ -304,16 +305,44 @@ end;
 {$endif}
 {$endif}
 
-procedure Profile(Samples, Axis: SizeInt);
+procedure CheckArgMax(const L: TLayout; const V: TDoubleArray; const Indices: TSizeIntArray);
+var
+  I, K, Base, Best: SizeInt;
+begin
+  if Length(Indices) <> L.Count then raise Exception.Create('Index count mismatch');
+  for I := 0 to High(Indices) do
+  begin
+    Base := Start(L, I);
+    Best := 0;
+    for K := 1 to L.Width - 1 do
+      if V[Base + K * L.Stride] > V[Base + Best * L.Stride] then Best := K;
+    if Indices[I] <> Best then raise Exception.Create('ArgMax mismatch');
+  end;
+end;
+
+procedure Profile(Samples, Axis: SizeInt; const Methods: array of TMethod);
 const
   Repeats = 12;
 var
   V, Y, Expected: TDoubleArray;
-  A: TDoubleNDArray;
+  A, Values: TDoubleNDArray;
+  Indices: TIndexNDArray;
   L: TLayout;
   I, J, Pass: SizeInt;
+  Payload: PtrUInt;
   Method: TMethod;
   Started, Elapsed: Double;
+
+  procedure RunOnce;
+  begin
+    case Method of
+      PublicMean: Values := A.Mean(Axis, True);
+      PublicVariance: Values := A.PopulationVariance(Axis, True);
+      PublicArgMax: Indices := A.ArgMax(Axis, True);
+      else Measure(A, V, L, Method, Y);
+    end;
+  end;
+
 begin
   SetLength(V, 8 * Samples * 16);
   for I := 0 to High(V) do V[I] := (I mod 41) - 20;
@@ -321,37 +350,60 @@ begin
   L := Layout(A.Shape, Axis, True);
   Measure(A, V, L, ExportGather, Expected);
   for Pass := 0 to 4 do
-    for J := 0 to Ord(High(TMethod)) do
+    for J := 0 to High(Methods) do
     begin
-      Method := TMethod((J + Pass) mod (Ord(High(TMethod)) + 1));
+      Method := Methods[(J + Pass) mod Length(Methods)];
       Y := nil;
+      Values := Default(TDoubleNDArray);
+      Indices := Default(TIndexNDArray);
       BeginAllocationCount(True);
       try
-        Measure(A, V, L, Method, Y);
+        RunOnce;
       finally
         EndAllocationCount;
       end;
-      if Method = DirectVariance then CheckVariance(L, V, Y)
+      if Method in [PublicMean, PublicVariance, PublicArgMax] then
+      begin
+        if Method = PublicArgMax then Payload := L.Count * SizeOf(SizeInt)
+        else Payload := L.Count * SizeOf(Double);
+        if (AllocationCalls <> 2) or (PeakExtraBytes < Payload) or
+           (PeakExtraBytes > Payload + 512) then
+          raise Exception.CreateFmt('%s storage: %d calls, %d bytes for %d bytes of data',
+            [GetEnumName(TypeInfo(TMethod), Ord(Method)), AllocationCalls, PeakExtraBytes, Payload]);
+      end;
+      { Export results only after removing the allocation hooks. }
+      if Method in [PublicMean, PublicVariance] then Y := Values.ToArray;
+      if Method = PublicArgMax then CheckArgMax(L, V, Indices.ToArray)
       else
-        for I := 0 to High(Y) do
-          if Y[I] <> Expected[I] then raise Exception.Create('Mean mismatch');
+      begin
+        if Length(Y) <> L.Count then raise Exception.Create('Value count mismatch');
+        if Method in [DirectVariance, PublicVariance] then CheckVariance(L, V, Y)
+        else
+          for I := 0 to High(Y) do
+            if Y[I] <> Expected[I] then raise Exception.Create('Mean mismatch');
+      end;
       Started := Milliseconds;
-      for I := 1 to Repeats do Measure(A, V, L, Method, Y);
+      for I := 1 to Repeats do RunOnce;
       Elapsed := Milliseconds - Started;
       WriteLn(Samples, ' ', Axis, ' ', Method, ' ', L.Count, ' ', PeakExtraBytes,
         ' ', AllocationCalls, ' ', Elapsed, ' ', Repeats);
     end;
 end;
 
+procedure Profiles(const Methods: array of TMethod);
+begin
+  Profile(1024, 1, Methods);
+  Profile(8192, 0, Methods);
+  Profile(8192, 1, Methods);
+  Profile(8192, 2, Methods);
+end;
+
 begin
   CheckCalibration;
   if ParamStr(1) = '--profile' then
-  begin
-    Profile(1024, 1);
-    Profile(8192, 0);
-    Profile(8192, 1);
-    Profile(8192, 2);
-  end
+    Profiles([ExportGather, PackedMean, DirectMean, DirectVariance])
+  else if ParamStr(1) = '--public-profile' then
+    Profiles([ExportGather, PublicMean, PublicVariance, PublicArgMax])
   else
     while not EOF do Probe;
 end.

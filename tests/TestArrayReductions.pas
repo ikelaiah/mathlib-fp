@@ -299,25 +299,31 @@ begin
 end;
 
 procedure TTestArrayReductions.TestNonfinite;
+const
+  Bad: array[0..2] of Double = (Infinity, NaN, NegInfinity);
 var
   A: TDoubleNDArray;
-  I: Integer;
+  I, J: Integer;
 begin
-  A := TDoubleNDArray.FromValues([2,2], [1,Infinity,NaN,NegInfinity]);
-  for I := 0 to 5 do
+  { A second invalid value could mask a missed check on the first. }
+  for J := Low(Bad) to High(Bad) do
   begin
-    try
-      case I of
-        0: A.Sum(1);
-        1: A.Mean(0);
-        2: A.Max(1);
-        3: A.ArgMin(0);
-        4: A.SampleVariance(1);
-        5: A.PopulationStandardDeviation(0);
+    A := TDoubleNDArray.FromValues([2,2], [1,2,3,Bad[J]]);
+    for I := 0 to 5 do
+    begin
+      try
+        case I of
+          0: A.Sum(1);
+          1: A.Mean(0);
+          2: A.Max(1);
+          3: A.ArgMin(0);
+          4: A.SampleVariance(1);
+          5: A.PopulationStandardDeviation(0);
+        end;
+        Fail('Expected a nonfinite input error');
+      except
+        on ENDArrayError do ;
       end;
-      Fail('Expected a nonfinite input error');
-    except
-      on ENDArrayError do ;
     end;
   end;
 end;

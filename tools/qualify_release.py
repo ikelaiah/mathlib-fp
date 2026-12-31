@@ -341,6 +341,21 @@ def build_and_run_examples(
     )
 
 
+def array_gates(qualification: Qualification, compiler: str, release: str) -> None:
+    """Run the fault checks available in each release's source archives."""
+    version = tuple(int(part) for part in release.split("."))
+    for first, name, script in (
+        ((2, 26, 0), "ndarray-mutations", "check_ndarray_mutations.py"),
+        ((2, 27, 0), "array-reduction-mutations", "check_array_reduction_mutations.py"),
+    ):
+        if version >= first:
+            qualification.run(
+                name, [sys.executable, str(ROOT / "tools" / script), "--compiler", compiler,
+                       "--work-dir", str(qualification.work / name)],
+                timeout=1200,
+            )
+
+
 def fir_gates(qualification: Qualification, compiler: str) -> None:
     """Check the windowed-sinc design and complex response independently."""
     for name, script in (
@@ -808,14 +823,7 @@ def main() -> int:
             )
         checkpoint_gates(qualification, args.compiler)
         fir_gates(qualification, args.compiler)
-        if tuple(int(part) for part in args.release.split('.')) >= (2, 26, 0):
-            qualification.run(
-                "ndarray-mutations",
-                [sys.executable, str(ROOT / "tools/check_ndarray_mutations.py"),
-                 "--compiler", args.compiler,
-                 "--work-dir", str(qualification.work / "ndarray-mutations")],
-                timeout=1200,
-            )
+        array_gates(qualification, args.compiler, args.release)
         convergence_gate(qualification)
         portability_gate(qualification, args.compiler)
         if not args.skip_package:
