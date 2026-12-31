@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [2.26.0] - Release candidate
+
 ### Added
 
 - Calibrate multidimensional Double arrays using `TDoubleNDArray` in

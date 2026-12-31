@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "release": "2.25.0",
+  "release": "2.26.0",
   "support_matrix": "docs/project/support.md",
   "portability_evidence": "docs/releases/1.9.6/portability-evidence.json",
   "migration_rehearsal": "docs/releases/1.9.7/migration-rehearsal.json",
@@ -101,7 +101,7 @@
       "family": "multidimensional_arrays",
       "unit": "AlgebraLib.NDArrays",
       "entry_points": ["TDoubleNDArray"],
-      "maturity": "development",
+      "maturity": "stable",
       "scalars": ["double"],
       "shapes": ["scalar", "row_major_nd", "empty_axes", "trailing_axis_broadcast"],
       "complexity": "O(NR + R) worst-case time and O(R) auxiliary storage for N outputs of rank R",

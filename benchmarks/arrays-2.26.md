@@ -1,10 +1,10 @@
-# Array calibration evidence for 2.26.0 development
+# Array calibration evidence for 2.26.0
 
 [Example 62](../examples/62_array_calibration.pas) applies channel offsets
 and gains to trial × sample × channel readings. The
 [contract](../tasks/spec-2.26.md) defines row-major indexing and
 trailing-axis broadcasting. See the [guide](../docs/guides/domains/algebra.md#calibrate-multidimensional-arrays)
-for the ownership rules.
+for the ownership rules and [candidate qualification](../docs/releases/2.26.0/qualification.md) for the archive checks.
 
 ## Independent comparison
 

@@ -22,7 +22,7 @@ documents the retained compatibility API, not the primary beginner path.
 | Square dense solve | `Solve` / `SolveWithInfo` | [Dense solver choice](dense-linear-algebra.md#choose-a-dense-solver) |
 | Tall least squares | `LeastSquares` | [Least-squares recipe](../../start/recipes.md#dense-least-squares) |
 | Sparse positive-definite solve | `ConjugateGradient` | [Sparse solver choice](sparse-linear-algebra.md#choose-an-iterative-solver) |
-| Calibrate channels across trials (2.26 development) | `TDoubleNDArray` | [Array shapes and broadcasting](#calibrate-multidimensional-arrays) |
+| Calibrate channels across trials (2.26.0 candidate) | `TDoubleNDArray` | [Array shapes and broadcasting](#calibrate-multidimensional-arrays) |
 | Matrix multiplication | `Multiply` | [Typed entry-point choice](typed-dense-matrices.md#choose-an-entry-point) |
 | Compatibility `IMatrix` code | `TMatrixKit` | [Compatibility design notes](#design-notes) |
 
@@ -41,7 +41,7 @@ forms of the same documented APIs and require no private conversion.
 | `AlgebraLib.Matrices` | [AlgebraLib.Matrices.pas](../../../src/AlgebraLib.Matrices.pas) | Core implementation — all logic lives here |
 | `AlgebraLib.Vectors` | [AlgebraLib.Vectors.pas](../../../src/AlgebraLib.Vectors.pas) | Re-exports vector-oriented type aliases |
 | `AlgebraLib.Determinants` | [AlgebraLib.Determinants.pas](../../../src/AlgebraLib.Determinants.pas) | Re-exports decomposition type aliases |
-| `AlgebraLib.NDArrays` | [AlgebraLib.NDArrays.pas](../../../src/AlgebraLib.NDArrays.pas) | Immutable Double arrays and broadcasting (2.26 development) |
+| `AlgebraLib.NDArrays` | [AlgebraLib.NDArrays.pas](../../../src/AlgebraLib.NDArrays.pas) | Immutable Double arrays and broadcasting (2.26.0 candidate) |
 | `AlgebraLib.DenseMatrices` | [AlgebraLib.DenseMatrices.pas](../../../src/AlgebraLib.DenseMatrices.pas) | Typed aligned row-major storage, views, copies, and compatibility conversions |
 | `AlgebraLib.DenseKernels` | [AlgebraLib.DenseKernels.pas](../../../src/AlgebraLib.DenseKernels.pas) | Matching single/double real/complex allocating and `Into` kernels |
 | `AlgebraLib.DenseSolvers` | [AlgebraLib.DenseSolvers.pas](../../../src/AlgebraLib.DenseSolvers.pas) | Direct solve and reusable LU/Cholesky factors |
@@ -63,8 +63,8 @@ The
 
 ## Calibrate multidimensional arrays
 
-**2.26.0 development feature.** Use `AlgebraLib.NDArrays` from the
-development checkout. For a linear solve or matrix multiplication, use
+**2.26.0 candidate.** Use `AlgebraLib.NDArrays` from
+`release/2.26.0`. For a linear solve or matrix multiplication, use
 [typed matrices](typed-dense-matrices.md) directly.
 
 A recorder stores two trials with two samples each and three channels

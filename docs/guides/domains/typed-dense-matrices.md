@@ -123,7 +123,7 @@ copy, alias, mutation, and thread-safety rules.
 
 Dense matrix arithmetic keeps its existing shape requirements. For
 [broadcasting across axes](algebra.md#calibrate-multidimensional-arrays),
-see the 2.26 development array API. `Multiply` is ordinary matrix multiplication;
+see the 2.26.0 candidate array API. `Multiply` is ordinary matrix multiplication;
 `ElementWiseMultiply` is the Hadamard product; `Transpose`, `Conjugate`, and
 `ConjugateTranspose` are distinct.
 

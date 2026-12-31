@@ -8,6 +8,8 @@ import re
 import unittest
 from pathlib import Path
 
+from publish_docs import validate_source
+
 
 ROOT = Path(__file__).resolve().parent.parent
 WORKFLOW = ROOT / ".github" / "workflows" / "documentation.yml"
@@ -15,6 +17,24 @@ VERSIONS = ROOT / "docs" / "versions.json"
 
 
 class DocumentationWorkflowTests(unittest.TestCase):
+    def test_candidate_branch_only_identifies_current_checkout_preview(self) -> None:
+        manifest = {"current": "2.26.0", "release_state": "candidate"}
+        row = {"release": "2.26.0", "source_ref": "release/2.26.0"}
+        validate_source(row, True, manifest)
+        for preview, release, ref, state in (
+            (False, "2.26.0", "release/2.26.0", "candidate"),
+            (True, "2.25.0", "release/2.25.0", "candidate"),
+            (True, "2.26.0", "release/2.25.0", "candidate"),
+            (True, "2.26.0", "release/2.26.0", "stable"),
+        ):
+            with self.subTest(preview=preview, release=release, ref=ref, state=state):
+                with self.assertRaises(ValueError):
+                    validate_source(
+                        {"release": release, "source_ref": ref},
+                        preview,
+                        dict(manifest, release_state=state),
+                    )
+
     def test_every_archived_release_has_a_checkout_and_site_build(self) -> None:
         manifest = json.loads(VERSIONS.read_text(encoding="utf-8"))
         workflow = WORKFLOW.read_text(encoding="utf-8")

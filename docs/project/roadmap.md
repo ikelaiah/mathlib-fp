@@ -213,6 +213,7 @@ vector arithmetic is new public API and belongs to 1.4.0.
 | 2.23.0 | Rational polyphase resampling | Convert a signal in uneven blocks with filtering and a known delay |
 | 2.24.0 | Streaming DSP checkpoints | Resume filtering and rate conversion across a process restart |
 | 2.25.0 | FIR design and response in hertz | Choose a delay and measure gain and phase at selected frequencies |
+| 2.26.0 (candidate) | Multidimensional arrays | Apply per-channel calibration across samples and trials |
 | 3.0.0 (unassigned major gate) | Compatibility review | A deliberate API migration only where previously announced breaking changes are still needed |
 
 The 2.1 and 2.2 scopes shipped in 2.2.0, stiff integration shipped in 2.3.0,
@@ -1374,7 +1375,7 @@ show exact local restart, bounded storage and a maximum scaled error
 of 1.234e−15 across targets. See the [release notes](../releases/2.24.0/release-notes.md)
 and [qualification evidence](../releases/2.24.0/qualification.md).
 
-## Previous release: 2.25.0 — FIR design and response in hertz
+## Previous published stable release: 2.25.0 — FIR design and response in hertz
 
 The [development plan](../../tasks/plan-2.25.md) addresses a cutoff-unit
 ambiguity. [Example 61](../../examples/61_fir_response.pas) designs a
@@ -1383,13 +1384,13 @@ the streaming tail. See the [API contract](../../tasks/spec-2.25.md),
 [measurements](../../benchmarks/fir-2.25.md) and
 [qualification results](../releases/2.25.0/qualification.md).
 
-## Next release: 2.26.0 — Multidimensional arrays and broadcasting
+## Release candidate target: 2.26.0 — Multidimensional arrays and broadcasting
 
 The [sensor calibration workflow](../../tasks/plan-2.26.md) revisits the
 earlier deferral of general arrays. Apply channel offsets and gains across
 samples and trials with the [Double array contract](../../tasks/spec-2.26.md).
 Keep matrix kernels and their shape checks unchanged. Follow the
-[development checklist](../../tasks/todo-2.26.md) for validation.
+[candidate checklist](../../tasks/todo-2.26.md) for validation.
 
 ## Deferred workflow scopes
 
