@@ -1,6 +1,7 @@
 # Release maintenance view
 
-Counts describe version 2.26.0, including [Example 62](../../examples/62_array_calibration.pas).
+API and stable family counts use the 2.26.0 baseline. The example catalogue
+includes [Example 63](../../examples/63_center_trials.pas) in development for 2.27.0.
 They are not a scorecard or a substitute for numerical and platform evidence.
 
 - Units and declaration rows come from the [current API snapshot](../reference/api/public-api-2.26.0.json).
@@ -10,7 +11,7 @@ They are not a scorecard or a substitute for numerical and platform evidence.
 
 | Domain | Stable capability families | Units | Public API rows | Runnable examples | Important limitations |
 | --- | ---: | ---: | ---: | ---: | --- |
-| AlgebraLib | 15 | 15 | 1232 | 15 | Optional SSE2 for contiguous Double products on Windows and Linux x86-64. Sparse fill is data dependent. Partial eigensystems target largest magnitude |
+| AlgebraLib | 15 | 15 | 1232 | 16 | Optional SSE2 for contiguous Double products on Windows and Linux x86-64. Sparse fill is data dependent. Partial eigensystems target largest magnitude |
 | CombinatoricsLib | 0 | 1 | 45 | 2 | Exact factorial and binomial coefficients capped at 131,072 bits |
 | EngineeringLib | 6 | 8 | 531 | 10 | Resampling ratios reduce to at most 512 per factor. Periodic Haar, Db2, Db4 and Db8 only. DCT-II/III and wavelets use one-dimensional double arrays |
 | FinanceLib | 0 | 3 | 71 | 2 | Documented rate/time conventions and bounded numerical models |
@@ -25,7 +26,7 @@ They are not a scorecard or a substitute for numerical and platform evidence.
 | TimeSeriesLib | 3 | 2 | 133 | 6 | Fixed-interval smoothing requires dense observations and positive definite predictions for backward solves. No imputation |
 
 The snapshot contains 57 units and 3,463 declarations. The example catalogue
-contains 63 programs.
+contains 64 programs.
 Declarations include advanced, compatibility and specialization support; they
 are not a count of recommended application entry points.
 

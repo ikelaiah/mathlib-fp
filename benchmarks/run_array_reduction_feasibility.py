@@ -1,4 +1,4 @@
-"""Check a private Pascal prototype against NumPy and exact binary64 fixtures."""
+"""Check the Pascal prototype or public reduction API against NumPy and exact binary64 fixtures."""
 
 import argparse
 import math
@@ -70,7 +70,7 @@ def exact_columns(values):
     return result
 
 
-def verify(output, inputs, verbose=True):
+def verify(output, inputs, verbose=True, library=False):
     lines = iter(output.splitlines())
     comparisons = rejected = count = 0
     peak = 0.0
@@ -89,11 +89,11 @@ def verify(output, inputs, verbose=True):
         count += 1
         rows = [list(map(float, next(lines).split())) for _ in range(size)]
         baseline = None
-        if len(shape) == 1 and len(values) > 1:
+        if not library and len(shape) == 1 and len(values) > 1:
             baseline = list(map(float, next(lines).split()))
         if label:
             exact = exact_columns(values)
-            if verbose:
+            if verbose and baseline is not None:
                 print(f"{label}: sum {rows[0][0]:.10g} (StatsKit {baseline[0]:.10g}), "
                       f"sample variance {rows[0][8]:.10g} (StatsKit {baseline[1]:.10g}, "
                       f"online {baseline[2]:.10g}, NumPy {expected[8]:.10g})")
@@ -118,7 +118,8 @@ def verify(output, inputs, verbose=True):
         raise ValueError("unexpected extra results")
     if not verbose:
         return
-    print("Example 62 retained-axis centering passed")
+    if not library:
+        print("Example 62 retained-axis centering passed")
     print(f"{count} layouts including {len(STRESS)} exact fixtures, {rejected} rejections, "
           f"{comparisons} values, maximum scaled error {peak:.4g}")
 
@@ -149,7 +150,7 @@ def compile_probe(compiler, folder, source, flags):
                             cwd=folder, stdout=subprocess.PIPE, text=True, timeout=120)
     if result.returncode:
         raise RuntimeError(result.stdout)
-    return folder / (NAME + (".exe" if os.name == "nt" else ""))
+    return folder / (source.stem + (".exe" if os.name == "nt" else ""))
 
 
 def check_faults(compiler):
@@ -200,28 +201,32 @@ def encode(inputs):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--compiler", default="fpc")
-    parser.add_argument("--mutations", action="store_true", help="also check six isolated faults")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--library", action="store_true",
+                       help="check the public API instead of profiling the prototype")
+    modes.add_argument("--mutations", action="store_true", help="also check six prototype faults")
     args = parser.parse_args()
+    source = BENCH / ("ArrayReductionProbe.lpr" if args.library else NAME + ".lpr")
     inputs = list(cases())
     payload = encode(inputs)
     version = subprocess.check_output([args.compiler, "-iV"], text=True).strip()
-    print("FPC", version, "NumPy", np.__version__)
+    print(source.name, "FPC", version, "NumPy", np.__version__)
     for mode, flags in [("checked", ["-Cr", "-Co", "-Ci", "-Sa", "-gh", "-gl"]),
                         ("optimized", ["-O3"])]:
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
-            exe = compile_probe(args.compiler, folder, BENCH / (NAME + ".lpr"), flags)
+            exe = compile_probe(args.compiler, folder, source, flags)
             print(mode)
             heap = folder / "heap.log"
             output = subprocess.check_output([exe], input=payload, cwd=tmp, text=True,
                                              env=dict(os.environ, HEAPTRC=f"log={heap}"), timeout=120)
-            verify(output, inputs)
+            verify(output, inputs, library=args.library)
             if mode == "checked":
                 leaks = re.findall(r"(?m)^\s*(\d+) unfreed memory blocks\s*:\s*(\d+)", heap.read_text())
                 if leaks != [("0", "0")]:
                     raise ValueError(("heap trace", leaks))
                 print("Zero unfreed blocks")
-            else:
+            elif not args.library:
                 profile(exe)
     if args.mutations:
         check_faults(args.compiler)

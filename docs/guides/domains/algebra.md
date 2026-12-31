@@ -23,6 +23,7 @@ documents the retained compatibility API, not the primary beginner path.
 | Tall least squares | `LeastSquares` | [Least-squares recipe](../../start/recipes.md#dense-least-squares) |
 | Sparse positive-definite solve | `ConjugateGradient` | [Sparse solver choice](sparse-linear-algebra.md#choose-an-iterative-solver) |
 | Calibrate channels across trials (2.26.0) | `TDoubleNDArray` | [Array shapes and broadcasting](#calibrate-multidimensional-arrays) |
+| Center a channel within each trial (2.27.0 development) | `TDoubleNDArray`, `TIndexNDArray` | [Reduce one array axis](#reduce-one-array-axis) |
 | Matrix multiplication | `Multiply` | [Typed entry-point choice](typed-dense-matrices.md#choose-an-entry-point) |
 | Compatibility `IMatrix` code | `TMatrixKit` | [Compatibility design notes](#design-notes) |
 
@@ -130,6 +131,65 @@ axis order carefully when two dimensions happen to have the same length.
   rank-two array. Both directions isolate subsequent matrix writes.
 - Invalid shapes, sizes, indices, slices, uninitialized records and nil
   matrix inputs raise `ENDArrayError`. Available memory limits allocation.
+
+## Reduce one array axis
+
+**2.27.0 development.** Use a development checkout for these methods.
+In [Example 63](../../../examples/63_center_trials.pas), the axes are
+trial, sample and channel. Compute the mean over samples (axis 1).
+Keep the axis to broadcast the result back over the readings.
+
+```pascal
+program CenterChannels;
+{$mode objfpc}{$H+}
+uses AlgebraLib.NDArrays;
+var
+  A, Centered: TDoubleNDArray;
+  Peak: TIndexNDArray;
+begin
+  A := TDoubleNDArray.FromValues([2,2,3],
+    [2,2,1.5, 8,5,3, 14,8,4.5, 20,11,6]);
+  Centered := A.Subtract(A.Mean(1, True));
+  Peak := A.ArgMax(1);
+  WriteLn(Centered.ValueAt([1,0,0]):0:1);
+  WriteLn(Peak.ValueAt([1,0]));
+end.
+```
+
+Expected output:
+
+```text
+-3.0
+1
+```
+
+`Mean(1, True)` gives shape [2,1,3]. Trial 1's channel zero has mean
+17, so its first centered reading is 14 − 17 = −3. Dropping the sample
+axis gives [2,3]. Here the trial and sample counts are equal, so that
+shape also broadcasts but selects the wrong mean and returns 9.
+
+Every reduction accepts a zero-based `Axis`. `KeepDims` defaults to
+`False` and removes that axis. Pass `True` to retain it at length one.
+A vector reduces to a scalar by default. Read it with `ValueAt([])`.
+
+| Method | Result along the chosen axis |
+| --- | --- |
+| `Sum`, `Mean` | Compensated sum or arithmetic mean |
+| `Min`, `Max` | Smallest or largest value |
+| `ArgMin`, `ArgMax` | Zero-based position of the first minimum or maximum |
+| `PopulationVariance`, `PopulationStandardDeviation` | Use all N observations and divide by N before any square root |
+| `SampleVariance`, `SampleStandardDeviation` | Estimate from a sample and divide by N − 1 before any square root |
+
+Index methods return an immutable `TIndexNDArray` with `Rank`,
+`ElementCount`, `Shape`, `ValueAt` and `ToArray`. Both exports are
+detached copies. All other results are `TDoubleNDArray` values.
+
+An empty line has sum zero. Sample statistics require two observations
+and other operations require one. If another axis has extent zero,
+the result is empty and there are no lines to check. A scalar input
+has no axis. Invalid axes, insufficient data, nonfinite inputs and
+overflowing results raise `ENDArrayError`. See the
+[reduction contract](../../../tasks/spec-2.27.md) for range and size rules.
 
 ## Core Types
 

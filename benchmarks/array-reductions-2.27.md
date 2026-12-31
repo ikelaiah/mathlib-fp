@@ -120,3 +120,21 @@ compensation, the wrong sample divisor, a missing residual correction,
 last-index ties for each extremum and a hard-coded unit stride.
 Crashes, timeouts and unrelated failures fail the experiment. Repeat
 on the integrated library and both Windows targets before release.
+
+## Phase 2 public API checks
+
+Run `python3 benchmarks/run_array_reduction_feasibility.py --library` to
+compile the [public API probe](ArrayReductionProbe.lpr) in checked and
+optimized modes. It calls the [array unit](../src/AlgebraLib.NDArrays.pas)
+directly, verifies agreement of the result shapes and sends each value
+and index to the same independent references used in Phase 1.
+
+Both Linux x86-64 builds with FPC 3.2.2 and NumPy 2.3.5 passed 2,591
+layouts, four rejections and 66,848 comparisons each. Maximum scaled
+error was 1.586e−16. Heap tracing reported zero unfreed blocks. The
+[unit tests](../tests/TestArrayReductions.pas) also cover rejected empty
+and singleton lines, nonfinite values, index ownership, extreme ranges
+and [trial centering](../examples/63_center_trials.pas).
+
+The timings, storage measurements and isolated faults above refer to the
+prototype. Repeat those checks on the public implementation in Phase 3.

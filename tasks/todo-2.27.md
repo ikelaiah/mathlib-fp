@@ -3,7 +3,9 @@
 - [x] Reproduce the silent trial/sample mix-up with [Example 62](../examples/62_array_calibration.pas).
 - [x] Compare a private Pascal prototype with NumPy and exact rational references in checked and optimized builds.
 - [x] Measure storage and timing for exported, reordered and directly traversed data. See [Phase 1 results](../benchmarks/array-reductions-2.27.md).
-- [ ] Specify axis validation, output shape, typed indices, first ties, zero extents, denominators and floating-point range in the public contract.
-- [ ] Implement the approved reductions with unit tests and a runnable centering example. Preserve existing declarations and matrix semantics.
-- [ ] Repeat numerical, storage and fault checks on the integrated implementation on Linux, Win64 and Win32. Check Lazarus consumption.
-- [ ] Update the guides, library comparison, capability inventory and release evidence. Follow [RELEASING.md](../RELEASING.md) for qualification and publication.
+- [x] Specify axis validation, output shape, typed indices, first ties, zero extents, denominators and floating-point range in the [public contract](spec-2.27.md).
+- [x] Implement reductions with [unit tests](../tests/TestArrayReductions.pas) and a runnable [centering example](../examples/63_center_trials.pas). Preserve existing declarations and matrix semantics.
+- [x] Run the [public API comparison](../benchmarks/array-reductions-2.27.md#phase-2-public-api-checks) on Linux x86-64.
+- [x] Update the guides, library comparison and development capability inventory.
+- [ ] Measure integrated storage, timings and fault detection on Linux, Win64 and Win32. Repeat reference checks on Windows and verify Lazarus consumption.
+- [ ] Regenerate the candidate API snapshot and remove the temporary interface hash allowance. Prepare release evidence. Follow [RELEASING.md](../RELEASING.md) for qualification and publication.

@@ -60,6 +60,7 @@ The choice depends on which part of that job you need the library to own.
 | Specify the same design in Hz and measure the response | [mathlib-fp 2.25.0](../domains/engineering.md#fir-design-and-response-in-hertz) | `TDSPKit.DesignFIRLowPassHz(65, 48000, 4800)` takes **tap count**, returns 32 samples of delay and defaults to Hamming. `EvaluateFIRResponse` returns complex gain at requested frequencies. |
 | Analyze many recordings as matrices using Delphi or FPC | [mrMath feature list](https://github.com/mikerabat/mrmath/blob/87059cc10d243662bf4ef2f52e0d5213a6579766/Readme.md) | Look at its singular spectrum analysis, wavelets, incremental PCA and threaded matrix operations. Check compiler and CPU support for the selected kernels. |
 | Apply Double calibration factors across trials and samples in 2.26.0 | [mathlib-fp array guide](../domains/algebra.md#calibrate-multidimensional-arrays) | [Example 62](../../../examples/62_array_calibration.pas) uses immutable row-major arrays, copying slices and trailing-axis broadcasting. Keep channels last for a [C] vector. |
+| Center each channel separately for each trial | [mathlib-fp 2.27.0 development](../domains/algebra.md#reduce-one-array-axis) | [Example 63](../../../examples/63_center_trials.pas) subtracts `A.Mean(1, True)` from [trial, sample, channel] data. Retaining the sample axis keeps the means aligned with trials. |
 | Slice a channels × samples × trials array and broadcast calibration factors | [numerik examples](https://github.com/ariaghora/numerik/blob/f687102ac26d36391813bc52157af415877b36ec/README.md) | The documented multidimensional array uses single precision. Check the optional BLAS dependencies and the precision needed by your filter. |
 
 For calibration, put channels last in [trials, samples, channels] to
@@ -96,7 +97,11 @@ array semantics, and Delphi support.
 
 The [2.26.0 array API](../../reference/capabilities.md) covers
 Double elementwise arithmetic. Slices copy their data. There are no
-writable views, automatic type promotion or multidimensional reductions.
+writable views, automatic type promotion or multidimensional reductions
+in 2.26.0. The [2.27.0 development API](../domains/algebra.md#reduce-one-array-axis)
+reduces one explicit axis of finite Double values. It returns shaped
+integer indices for extrema and supports sample and population statistics.
+Multiple axes and general permutations remain outside its scope.
 
 - **Compiler focus:** mathlib-fp targets Free Pascal 3.2.2+ in `objfpc` mode;
   Delphi compatibility is not claimed.

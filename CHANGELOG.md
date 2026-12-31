@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- Reduce one axis of a `TDoubleNDArray` with sums, means, extrema,
+  first-index queries and population or sample statistics. Retain the
+  axis for broadcasting as in [Example 63](examples/63_center_trials.pas).
+
 ## [2.26.0] - 2026-12-31
 
 ### Added

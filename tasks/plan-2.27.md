@@ -14,26 +14,20 @@ first reading at 14 − 17 = −3. Dropping the sample axis yields [2, 3].
 Since trial and sample counts happen to match, subtraction still succeeds
 but uses the first trial's mean and returns 14 − 5 = 9.
 
-## Recommendation after Phase 1
+## Phase 2 implementation
 
-Proceed with a single explicit, zero-based axis and a `KeepDims` option.
 The [feasibility study](../benchmarks/array-reductions-2.27.md) supports
-direct strided traversal of the immutable buffer, compensated summation
-and corrected two-pass variance. No change to the existing statistics
-or matrix APIs is needed.
+direct traversal, compensated sums and corrected two-pass variance.
+The [development contract](spec-2.27.md) takes one zero-based axis and
+a `KeepDims` option. [Example 63](../examples/63_center_trials.pas)
+centers the readings and reports a peak sample index.
 
-- Support sum, mean, minimum and maximum. Return the first axis index for
-  tied extrema. Decide how to carry the output shape with `SizeInt` indices.
-- Name population and sample operations explicitly for both variance and
-  standard deviation. Existing [statistics helpers](../src/StatsLib.Stats.pas)
-  use different denominators for `Variance` and `StandardDeviation`.
-- Define the empty and singleton cases before implementation. Check the
-  output size independently when removing a zero extent.
-- Decide how to handle nonfinite inputs, intermediate overflow, tiny
-  deviations and the case where a mean fits but its sum overflows.
-- Defer axis tuples and general permutations. Moving the selected axis
-  to the end by copying used an extra full input buffer in the probe.
-  A public transpose needs a separate use case and ownership contract.
+`TIndexNDArray` carries the reduced shape with `SizeInt` coordinates.
+Population and sample statistics have explicit names to avoid ambiguity
+with the [existing helpers](../src/StatsLib.Stats.pas). The matrix and
+statistics APIs remain unchanged. Axis tuples and general permutations
+are deferred. Packing the selected axis into contiguous lines used an
+extra full input buffer in the prototype.
 
-The [checklist](todo-2.27.md) tracks the remaining design and verification
-work. The released API and downloads remain at 2.26.0.
+The [checklist](todo-2.27.md) tracks engineering evidence and release
+qualification. The published API and downloads remain at 2.26.0.

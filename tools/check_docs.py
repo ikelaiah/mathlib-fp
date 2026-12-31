@@ -43,7 +43,13 @@ def layout_path(name: str, legacy: str) -> Path:
 NEXT_RELEASE = "2.27.0"
 PUBLISHED_STABLE = "2.26.0"
 UNRELEASED_SOURCE_UNITS: set[str] = set()
-UNRELEASED_INTERFACE_CHANGES: dict[str, dict[str, str]] = {}
+# Remove at 2.27.0 snapshot promotion. Pin only the documented additions.
+UNRELEASED_INTERFACE_CHANGES: dict[str, dict[str, str]] = {
+    "src/AlgebraLib.NDArrays.pas": {
+        "spec": "tasks/spec-2.27.md",
+        "sha256": "e0a9002cfadf1112bd953371da21bacec6b6543244c1d889a6d522b9fa5c3583",
+    },
+}
 API_BASELINE_RELEASE = "1.9.0"
 API_DECISION_RELEASE = "1.9.3"
 CURRENT_SNAPSHOT_PATH = layout_path(

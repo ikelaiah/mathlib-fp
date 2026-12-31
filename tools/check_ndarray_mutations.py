@@ -9,8 +9,8 @@ from targeted_mutations import check_mutations
 FAULTS = (
     ("exports", "Result := Copy(FValues);", "Result := FValues;",
      "TestOwnershipAndOrder"),
-    ("coordinates", "Offset := Offset * FShape[I] + Indices[I];",
-     "Offset := Offset + Indices[I];", "TestReshape"),
+    ("coordinates", "Result := Result * Dimensions[I] + Indices[I];",
+     "Result := Result + Indices[I];", "TestReshape"),
     ("step", "I * Extent + Start + J * Step", "I * Extent + Start + J",
      "TestSlice"),
     ("right-alignment", "OutputRank - Length(Dimensions) + Axis",

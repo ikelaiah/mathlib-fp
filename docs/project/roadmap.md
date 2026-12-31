@@ -1392,12 +1392,15 @@ samples and trials with the [Double array contract](../../tasks/spec-2.26.md).
 Matrix kernels and their shape checks are unchanged. See the
 [qualification results](../releases/2.26.0/qualification.md).
 
-## Next release: 2.27.0 — Array reductions under evaluation
+## Next release: 2.27.0 — Single-axis array reductions in development
 
-The [proposed workflow](../../tasks/plan-2.27.md) centers each channel
+The [centering workflow](../../tasks/plan-2.27.md) centers each channel
 within a trial after calibration. The [feasibility study](../../benchmarks/array-reductions-2.27.md)
 tests one-axis reductions and retaining a singleton axis for broadcasting.
-The public API and release date remain open.
+The [development API](../../tasks/spec-2.27.md) and
+[Example 63](../../examples/63_center_trials.pas) are available in the
+development checkout. Integrated engineering evidence and release
+qualification remain on the [checklist](../../tasks/todo-2.27.md).
 
 ## Deferred workflow scopes
 
