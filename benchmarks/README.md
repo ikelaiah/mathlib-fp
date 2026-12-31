@@ -72,4 +72,4 @@ background load. Compare only matching scalar kinds, dimensions, algorithms,
 tolerances, setup, and output checks. Exact correctness/storage gates fail CI;
 wall-clock movements on variable runners produce an explicit review status.
 The full policy and claim map are in
-[`PERFORMANCE_EVIDENCE_1.9.5.md`](../docs/PERFORMANCE_EVIDENCE_1.9.5.md).
+[1.9.5 performance evidence](../docs/releases/1.9.5/performance-evidence.md).
