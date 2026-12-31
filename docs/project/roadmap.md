@@ -1403,10 +1403,14 @@ tests one-axis reductions and retaining a singleton axis for broadcasting.
 aligned with the readings. See the [engineering results](../../benchmarks/array-reductions-2.27.md#phase-3-engineering-evidence)
 and [qualification evidence](../releases/2.27.0/qualification.md).
 
-## Next release: 2.28.0 — Scope under review
+## Next release: 2.28.0 — Axis permutation under evaluation
 
-Review feedback on array reductions and the proposals below before
-selecting the next workflow. Scope and timing remain open.
+The [proposed workflow](../../tasks/plan-2.28.md) converts recordings
+from [channel, sample, trial] to [trial, sample, channel] for a dense
+matrix consumer. Reshaping alone gives the wrong trial mean in the
+worked example. The [feasibility checks](../../tasks/todo-2.28.md)
+will compare direct copying with existing workarounds before selecting
+a public API. Scope and timing remain open.
 
 ## Deferred workflow scopes
 

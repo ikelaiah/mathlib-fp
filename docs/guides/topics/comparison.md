@@ -67,6 +67,12 @@ The choice depends on which part of that job you need the library to own.
 For calibration, put channels last in [trials, samples, channels] to
 use one factor vector of shape [channels]. If the source order is
 [channels, samples, trials], reshape the factors to [channels, 1, 1].
+Keep the readings in that order to compute per-channel means with
+`Mean(1)`. The result has shape [channels, trials]. To pass readings
+to code expecting [trials, samples, channels] in 2.27.0, copy each
+`ValueAt([channel, sample, trial])` into its new position. Reshaping
+the readings preserves their flat order and can mix up trials.
+
 The [array checks](../../../benchmarks/arrays-2.26.md) compare shape
 rules and numerical results with NumPy. They do not measure relative speed.
 
