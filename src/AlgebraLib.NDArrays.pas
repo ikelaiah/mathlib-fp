@@ -586,44 +586,60 @@ begin
   else Result := Base + OffsetAt(G.Outer, J);
 end;
 
+{ Consume the first line directly so a single-axis reduction needs no
+  block-index calculation. Later lines share its accumulators. }
+procedure SumLine(const Values: TDoubleArray; Base, Width, Step: SizeInt;
+  Scale: Double; var Total, Correction: Double); inline;
+var
+  K: SizeInt;
+begin
+  for K := 0 to Width - 1 do
+    AddTerm(Values[Base + K * Step] * Scale, Total, Correction);
+end;
+
+procedure CenterLine(const Values: TDoubleArray; Base, Width, Step: SizeInt;
+  Scale, Center: Double; var Residual, Remainder, Squares, Extra: Double); inline;
+var
+  K: SizeInt;
+  D: Double;
+begin
+  for K := 0 to Width - 1 do
+  begin
+    D := Values[Base + K * Step] * Scale - Center;
+    AddTerm(D, Residual, Remainder);
+    AddTerm(D * D, Squares, Extra);
+  end;
+end;
+
 function ScaledSum(const Values: TDoubleArray; const G: TGroupLayout;
   Start: SizeInt; Scale: Double): Double;
 var
-  Base, Step, J, K: SizeInt;
+  J: SizeInt;
   Total, Correction: Double;
 begin
-  Step := G.Step;
   Total := 0;
   Correction := 0;
-  for J := 0 to G.Blocks - 1 do
-  begin
-    Base := BlockStart(G, Start, J);
-    for K := 0 to G.Width - 1 do
-      AddTerm(Values[Base + K * Step] * Scale, Total, Correction);
-  end;
+  SumLine(Values, Start, G.Width, G.Step, Scale, Total, Correction);
+  for J := 1 to G.Blocks - 1 do
+    SumLine(Values, BlockStart(G, Start, J), G.Width, G.Step, Scale, Total, Correction);
   Result := Total + Correction;
 end;
 
 function ScaledVariance(const Values: TDoubleArray; const G: TGroupLayout;
   Start, N: SizeInt; Scale, Center: Double; Sample: Boolean): Double;
 var
-  Base, J, K: SizeInt;
-  D, Residual, Remainder, Squares, Extra: Double;
+  J: SizeInt;
+  Residual, Remainder, Squares, Extra: Double;
 begin
   Residual := 0;
   Remainder := 0;
   Squares := 0;
   Extra := 0;
-  for J := 0 to G.Blocks - 1 do
-  begin
-    Base := BlockStart(G, Start, J);
-    for K := 0 to G.Width - 1 do
-    begin
-      D := Values[Base + K * G.Step] * Scale - Center;
-      AddTerm(D, Residual, Remainder);
-      AddTerm(D * D, Squares, Extra);
-    end;
-  end;
+  CenterLine(Values, Start, G.Width, G.Step, Scale, Center, Residual,
+    Remainder, Squares, Extra);
+  for J := 1 to G.Blocks - 1 do
+    CenterLine(Values, BlockStart(G, Start, J), G.Width, G.Step, Scale,
+      Center, Residual, Remainder, Squares, Extra);
   { One correction and divisor across the entire group. }
   Residual := Residual + Remainder;
   Result := ((Squares + Extra) - Residual * (Residual / N)) / (N - Ord(Sample));
@@ -645,8 +661,8 @@ var
   J: SizeInt;
   Peak, Scale, X: Double;
 begin
-  Peak := 0;
-  for J := 0 to G.Blocks - 1 do
+  Peak := LineMagnitude(Values, Base, G.Width, G.Step);
+  for J := 1 to G.Blocks - 1 do
   begin
     X := LineMagnitude(Values, BlockStart(G, Base, J), G.Width, G.Step);
     if X > Peak then Peak := X;
