@@ -77,8 +77,8 @@ For each distribution you get:
 | `Mean` | Expected value |
 | `Variance` | Spread (σ²) |
 
-Survival functions use a direct upper-tail identity where one is available.
-In particular, normal/lognormal symmetry, incomplete-beta symmetry, and direct
+Several survival functions use direct upper-tail identities.
+Normal/lognormal symmetry, incomplete-beta symmetry, and direct
 Student-t/F beta arguments avoid rounding a small representable tail to zero by
 subtracting a CDF that has already rounded to one.
 
@@ -442,9 +442,15 @@ No other external libraries required.
 
 ## Common mistakes
 
-- **Pick the correct tail.** `Survival` returns `P(X > x)` directly; computing
-  it as `1 − CDF` can round a small tail to zero. For chi-squared tests the
-  p-value is `ChiSquaredSurvival`, not the CDF.
+- **Pick the correct tail.** Use `Survival` for `P(X > x)`. Subtracting a
+  rounded CDF from one can erase a small probability.
+- **Check small p-values in 2.29.0.** `GammaSurvival` and `ChiSquaredSurvival`
+  still use this subtraction internally. For example,
+  `ChiSquaredSurvival(100, 2)` returns zero even though the upper tail is
+  `exp(-50)`, about 1.93 × 10⁻²². This also affects `ChiSquareContingency`.
+  Retain the statistic and degrees of freedom if a p-value prints as zero.
+  For two degrees of freedom, the exact upper-tail formula is `exp(-X/2)`
+  for nonnegative `X`.
 - **Out-of-domain input is not an error.** PDF/PMF return 0 and CDF clamps for
   `X` outside the distribution domain; invalid or non-finite *parameters* raise
   `EProbabilityError`.

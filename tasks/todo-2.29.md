@@ -29,5 +29,12 @@
 ## Phase 4 release
 
 - [x] Prepare the reviewed API snapshot, changelog, release notes, support matrix, package version and [evidence](../docs/releases/2.29.0/qualification.md).
-- [ ] Verify hosted CI, extracted Linux and Windows archives, checksums and offline documentation before marking the PR ready.
-- [ ] Follow [RELEASING.md](../RELEASING.md) through merge, final CI on main, tagging, stable publication and verification of tagged evidence, downloads and live documentation.
+- [x] Verify [hosted CI](https://github.com/ikelaiah/mathlib-fp/actions/runs/52967779215), [extracted Linux and Windows archives](https://github.com/ikelaiah/mathlib-fp/actions/runs/52967771473), [checksums and offline documentation](https://github.com/ikelaiah/mathlib-fp/actions/runs/52970570949) on `95933809` before marking [PR #102](https://github.com/ikelaiah/mathlib-fp/pull/102) ready.
+- [x] Follow [RELEASING.md](../RELEASING.md) through merge, [final CI on main](https://github.com/ikelaiah/mathlib-fp/actions/runs/52970823215), tagging `ed43ff27` and [stable publication](https://github.com/ikelaiah/mathlib-fp/releases/tag/v2.29.0). Verify [tagged qualification](https://github.com/ikelaiah/mathlib-fp/actions/runs/52971883554), [the published ZIP in a clean Lazarus profile](https://github.com/ikelaiah/mathlib-fp/actions/runs/52971919919), [deployment](https://github.com/ikelaiah/mathlib-fp/actions/runs/52971883497) and [both evidence bundles and live documentation](https://github.com/ikelaiah/mathlib-fp/actions/runs/52975158112).
+
+Both source archives and the offline manual matched their SHA-256 files.
+The README quick start and Examples 57–65 ran from both source archives
+and GitHub's generated ZIP. The manual matched the independent build
+across 12,244 entries. The tagged Windows FFT timing exceeded its advisory
+threshold once. [Five repeat measurements](https://github.com/ikelaiah/mathlib-fp/actions/runs/52976117322)
+passed, and three longer batches measured 1.39–1.47 times the baseline.
