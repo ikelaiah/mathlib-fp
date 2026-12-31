@@ -2,7 +2,7 @@
 
 Release notes, qualification records, audits, manifests, and machine-readable evidence are grouped by release.
 
-## 2.26.0 — release candidate
+## 2.26.0 — current stable release
 
 - [Release notes](2.26.0/release-notes.md) and [review notes](2.26.0/pr-notes.md)
 - [Qualification](2.26.0/qualification.md) and [Array calibration workflow](2.26.0/workflow-qualification.md)
@@ -10,7 +10,7 @@ Release notes, qualification records, audits, manifests, and machine-readable ev
 - [Numerical catalogue](2.26.0/numerical-evidence.json) and [provenance](2.26.0/numerical-evidence-provenance.md)
 - [Performance contract](2.26.0/performance-evidence.json) and [Array measurements](../../benchmarks/arrays-2.26.md)
 
-## 2.25.0 — current stable release
+## 2.25.0 — FIR design and response in hertz
 
 - [Release notes](2.25.0/release-notes.md) and [review notes](2.25.0/pr-notes.md)
 - [Qualification](2.25.0/qualification.md) and [FIR design and response workflow](2.25.0/workflow-qualification.md)

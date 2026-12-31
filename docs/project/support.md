@@ -1,11 +1,11 @@
 # Supported platform matrix
 
-## Version 2.26.0 release candidate
+## Version 2.26.0 support for multidimensional arrays
 
 The [calibration workflow](../releases/2.26.0/workflow-qualification.md)
 uses Double arrays with positive-step copying slices and trailing-axis
 broadcasting. See [Linux, Win64 and Win32 measurements](../../benchmarks/arrays-2.26.md)
-and the [candidate qualification scope](../releases/2.26.0/qualification.md).
+and the [qualification results](../releases/2.26.0/qualification.md).
 
 ## Version 2.25.0 support for FIR design and response
 

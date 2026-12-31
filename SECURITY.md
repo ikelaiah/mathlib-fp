@@ -4,6 +4,7 @@
 
 | Version | Supported |
 | ------- | --------- |
+| 2.26.x | :white_check_mark: |
 | 2.25.x | :white_check_mark: |
 | 2.24.x | :white_check_mark: |
 | 2.23.x | :white_check_mark: |
@@ -37,9 +38,10 @@
 
 Each minor release line is supported for security fixes from its release date
 until the earlier of one year or six months after the next minor release line
-is published. The 2.24.x line is supported through 2027-06-30, six months
-after the planned 2.25.0 release on 2026-12-30. The 2.23.x line is also
-supported through 2027-06-30, six months after 2.24.0 shipped on 2026-12-30.
+is published. The 2.25.x line is supported through 2027-06-30, six months
+after the 2.26.0 release on 2026-12-31. The 2.23.x and 2.24.x lines are
+also supported through 2027-06-30, six months after their respective
+successors shipped on 2026-12-30.
 The 2.21.x and 2.22.x lines are supported through 2027-06-29,
 six months after their respective successors shipped on 2026-12-29.
 The 2.0.x line is supported through the 2.2.0 publication plus

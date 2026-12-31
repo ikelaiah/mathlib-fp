@@ -1,4 +1,4 @@
-# mathlib-fp 2.26.0 release candidate
+# mathlib-fp 2.26.0 — Multidimensional arrays and broadcasting
 
 Use `TDoubleNDArray` in `AlgebraLib.NDArrays` to work with several
 trials of sensor data without flattening the sample and channel axes.
@@ -19,7 +19,6 @@ Existing matrix arithmetic is unchanged. This release covers Double
 arrays only. Writable views, reductions and automatic type promotion
 remain outside the [array contract](../../../tasks/spec-2.26.md).
 
-To try the candidate, check out `release/2.26.0`. Version 2.25.0 remains
-the published release. See the [guide](../../guides/domains/algebra.md#calibrate-multidimensional-arrays),
+Check out `v2.26.0` to run the example. See the [guide](../../guides/domains/algebra.md#calibrate-multidimensional-arrays),
 [library comparison](../../guides/topics/comparison.md#choosing-for-a-sensor-workflow)
-and [qualification scope](qualification.md).
+and [qualification results](qualification.md).

@@ -1,6 +1,6 @@
 # Review notes for 2.26.0
 
-- Compare the [candidate](../../reference/api/public-api-2.26.0.json)
+- Compare the [2.26.0 API](../../reference/api/public-api-2.26.0.json)
   with [2.25.0](../../reference/api/public-api-2.25.0.json). Only
   `AlgebraLib.NDArrays` adds declarations.
 - Review the [contract](../../../tasks/spec-2.26.md) and
@@ -11,4 +11,4 @@
   slicing and matrix conversion. Check that exported data can change
   without affecting the array.
 - Inspect [qualification](qualification.md) and the
-  [release checklist](../../../tasks/todo-2.26.md) before promotion.
+  [release checklist](../../../tasks/todo-2.26.md) before tagging. Check the final commit separately.

@@ -1,6 +1,6 @@
 # Release maintenance view
 
-Counts describe the 2.26.0 candidate, including [Example 62](../../examples/62_array_calibration.pas).
+Counts describe version 2.26.0, including [Example 62](../../examples/62_array_calibration.pas).
 They are not a scorecard or a substitute for numerical and platform evidence.
 
 - Units and declaration rows come from the [current API snapshot](../reference/api/public-api-2.26.0.json).

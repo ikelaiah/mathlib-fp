@@ -61,8 +61,7 @@ shape compatibility.
 
 Two independent previews of the 2.26.0 API snapshot were byte-identical.
 The new unit adds 15 advanced declarations. The 56 existing units and
-all 3,448 declarations retained their exact snapshot entries. The
-published baseline remains 2.25.0.
+all 3,448 declarations retained their exact snapshot entries. The comparison baseline was 2.25.0.
 
 ## Reproduce from the repository root
 

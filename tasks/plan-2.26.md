@@ -25,4 +25,4 @@ ranks so an extra batch dimension needs no new overloads.
 Check the [contract](spec-2.26.md) against independent index calculations,
 including empty results, scalar expansion and two-sided broadcasting.
 Use the [checklist](todo-2.26.md) to separate development evidence from
-release qualification. See the [2.26.0 candidate notes](../docs/releases/2.26.0/release-notes.md). Version 2.25.0 remains stable.
+release qualification. See the [2.26.0 release notes](../docs/releases/2.26.0/release-notes.md).
