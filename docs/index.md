@@ -18,7 +18,9 @@ and the [library comparison](guides/topics/comparison.md#choosing-for-a-sensor-w
 
 Version 2.26.0 adds [multidimensional calibration](guides/domains/algebra.md#calibrate-multidimensional-arrays).
 
-Consult the [2.26.0 API reference](reference/api/reference-2.26.0.md),
+Version 2.27.0 adds [single-axis reductions](guides/domains/algebra.md#reduce-one-array-axis).
+
+Consult the [2.27.0 API reference](reference/api/reference-2.27.0.md),
 [capability inventory](reference/capabilities.md),
 [support matrix](project/support.md), and
 [API conventions](reference/api/conventions-2.0.md).

@@ -1,5 +1,14 @@
 # Representative benchmarks
 
+The [2.27 array reduction study](array-reductions-2.27.md) compares
+direct axis traversal with exporting or reordering the input. The
+[driver](run_array_reduction_feasibility.py) checks the prototype against
+NumPy and exact rational fixtures. Use `--library` to repeat the
+[numerical checks](array-reductions-2.27.md#phase-2-public-api-checks)
+and [measure public calls](array-reductions-2.27.md#phase-3-engineering-evidence).
+Run [the fault checks](../tools/check_array_reduction_mutations.py)
+separately against the library.
+
 The [2.24 checkpoint study](checkpoints-2.24.md) tests restarting a
 streaming SOS filter and polyphase resampler in a separate process.
 Use [the driver](checkpoints/run.py) to test the public adapters,
@@ -67,4 +76,4 @@ background load. Compare only matching scalar kinds, dimensions, algorithms,
 tolerances, setup, and output checks. Exact correctness/storage gates fail CI;
 wall-clock movements on variable runners produce an explicit review status.
 The full policy and claim map are in
-[`PERFORMANCE_EVIDENCE_1.9.5.md`](../docs/PERFORMANCE_EVIDENCE_1.9.5.md).
+[1.9.5 performance evidence](../docs/releases/1.9.5/performance-evidence.md).

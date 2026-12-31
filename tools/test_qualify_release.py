@@ -11,6 +11,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from qualify_release import (
+    array_gates,
     checkpoint_gates,
     fir_gates,
     output_tail,
@@ -21,6 +22,25 @@ from qualify_release import (
     verify_network_isolated,
     verify_offline_documentation_archive,
 )
+
+
+class ArrayGateTests(unittest.TestCase):
+    def test_release_selects_available_fault_checks(self) -> None:
+        for release, expected in (
+            ("2.25.1", []),
+            ("2.26.0", ["ndarray-mutations"]),
+            ("2.27.0", ["ndarray-mutations", "array-reduction-mutations"]),
+        ):
+            with self.subTest(release=release):
+                gate = MagicMock(work=Path("build-temp"))
+                array_gates(gate, "selected-fpc", release)
+                calls = gate.run.call_args_list
+                self.assertEqual([c.args[0] for c in calls], expected)
+                for call in calls:
+                    name, args = call.args
+                    self.assertEqual(Path(args[1]).name, "check_" + name.replace("-", "_") + ".py")
+                    self.assertEqual(args[2:], ["--compiler", "selected-fpc",
+                                                "--work-dir", str(gate.work / name)])
 
 
 class FIRGateTests(unittest.TestCase):

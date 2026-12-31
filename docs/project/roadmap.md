@@ -214,6 +214,7 @@ vector arithmetic is new public API and belongs to 1.4.0.
 | 2.24.0 | Streaming DSP checkpoints | Resume filtering and rate conversion across a process restart |
 | 2.25.0 | FIR design and response in hertz | Choose a delay and measure gain and phase at selected frequencies |
 | 2.26.0 | Multidimensional arrays | Apply per-channel calibration across samples and trials |
+| 2.27.0 | Single-axis array reductions | Center each channel within a trial and find its peak sample |
 | 3.0.0 (unassigned major gate) | Compatibility review | A deliberate API migration only where previously announced breaking changes are still needed |
 
 The 2.1 and 2.2 scopes shipped in 2.2.0, stiff integration shipped in 2.3.0,
@@ -1392,10 +1393,20 @@ samples and trials with the [Double array contract](../../tasks/spec-2.26.md).
 Matrix kernels and their shape checks are unchanged. See the
 [qualification results](../releases/2.26.0/qualification.md).
 
-## Next release: 2.27.0 — Scope under review
+## Previous release: 2.27.0 — Single-axis array reductions
 
-Review feedback on array calibration and the remaining proposals below
-before choosing the next workflow. Scope and timing remain open.
+The [centering workflow](../../tasks/plan-2.27.md) centers each channel
+within a trial after calibration. The [feasibility study](../../benchmarks/array-reductions-2.27.md)
+tests one-axis reductions and retaining a singleton axis for broadcasting.
+[Example 63](../../examples/63_center_trials.pas) uses the
+[single-axis API](../../tasks/spec-2.27.md) to keep per-trial means
+aligned with the readings. See the [engineering results](../../benchmarks/array-reductions-2.27.md#phase-3-engineering-evidence)
+and [qualification evidence](../releases/2.27.0/qualification.md).
+
+## Next release: 2.28.0 — Scope under review
+
+Review feedback on array reductions and the proposals below before
+selecting the next workflow. Scope and timing remain open.
 
 ## Deferred workflow scopes
 

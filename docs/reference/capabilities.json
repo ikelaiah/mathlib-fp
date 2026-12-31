@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "release": "2.26.0",
+  "release": "2.27.0",
   "support_matrix": "docs/project/support.md",
   "portability_evidence": "docs/releases/1.9.6/portability-evidence.json",
   "migration_rehearsal": "docs/releases/1.9.7/migration-rehearsal.json",
@@ -109,7 +109,21 @@
       "docs": "docs/guides/domains/algebra.md",
       "tests": "tests/TestNDArrays.pas",
       "example": "examples/62_array_calibration.pas",
-      "limitations": ["copying positive-step slices", "no reductions or type promotion"]
+      "limitations": ["copying positive-step slices", "no type promotion"]
+    },
+    {
+      "family": "array_reductions",
+      "unit": "AlgebraLib.NDArrays",
+      "entry_points": ["TDoubleNDArray", "TIndexNDArray"],
+      "maturity": "stable",
+      "scalars": ["double", "sizeint"],
+      "shapes": ["row_major_nd", "single_axis", "keep_dims", "scalar_result"],
+      "complexity": "O(M + K + R) time and O(R) auxiliary storage for M inputs, K outputs and rank R",
+      "accuracy": "compensated sum, corrected centered moments, first-index ties",
+      "docs": "docs/guides/domains/algebra.md",
+      "tests": "tests/TestArrayReductions.pas",
+      "example": "examples/63_center_trials.pas",
+      "limitations": ["finite inputs", "one zero-based axis per operation", "no general permutations"]
     },
     {
       "family": "small_dense_value_arithmetic",

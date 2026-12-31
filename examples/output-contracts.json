@@ -427,6 +427,16 @@
         "Trial 1, sample 1, channel 2 = 6.0"
       ],
       "final_line": "Array calibration: success"
+    },
+    {
+      "path": "examples/63_center_trials.pas",
+      "contains": [
+        "Trial 1, channel 0 mean = 17.0",
+        "Centered first reading = -3.0",
+        "Population standard deviation = 3.0",
+        "Peak sample index = 1"
+      ],
+      "final_line": "Trial centering: success"
     }
   ]
 }
