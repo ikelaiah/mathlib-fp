@@ -39,5 +39,5 @@ traversal is storage, shape safety and numerical behavior.
 
 Linux x86-64, Win64 and Win32 passed the reference, regression and fault
 checks. Both Windows targets also ran Example 63 through a Lazarus package
-link. See the [candidate notes](../docs/releases/2.27.0/release-notes.md) and
-[release checklist](todo-2.27.md). The published API and downloads remain at 2.26.0.
+link. See the [release notes](../docs/releases/2.27.0/release-notes.md) and
+[release checklist](todo-2.27.md).

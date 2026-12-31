@@ -2,7 +2,7 @@
 
 Release notes, qualification records, audits, manifests, and machine-readable evidence are grouped by release.
 
-## 2.27.0 — release candidate
+## 2.27.0 — current stable release
 
 - [Release notes](2.27.0/release-notes.md) and [review notes](2.27.0/pr-notes.md)
 - [Qualification](2.27.0/qualification.md) and [Trial centering workflow](2.27.0/workflow-qualification.md)
@@ -10,7 +10,7 @@ Release notes, qualification records, audits, manifests, and machine-readable ev
 - [Numerical catalogue](2.27.0/numerical-evidence.json) and [provenance](2.27.0/numerical-evidence-provenance.md)
 - [Performance contract](2.27.0/performance-evidence.json) and [Reduction measurements](../../benchmarks/array-reductions-2.27.md)
 
-## 2.26.0 — current stable release
+## 2.26.0 — Multidimensional arrays and broadcasting
 
 - [Release notes](2.26.0/release-notes.md) and [review notes](2.26.0/pr-notes.md)
 - [Qualification](2.26.0/qualification.md) and [Array calibration workflow](2.26.0/workflow-qualification.md)

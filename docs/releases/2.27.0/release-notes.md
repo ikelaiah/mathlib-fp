@@ -1,4 +1,4 @@
-# mathlib-fp 2.27.0 release candidate
+# mathlib-fp 2.27.0 — Single-axis array reductions and statistics
 
 ## Center readings within a trial
 
@@ -32,4 +32,4 @@ mean took longer than exporting and gathering on all three tested targets.
 See the [library comparison](../../guides/topics/comparison.md#choosing-for-a-sensor-workflow)
 and [qualification record](qualification.md).
 
-Try the candidate on `release/2.27.0`. The published stable release is 2.26.0.
+Check out `v2.27.0` to run the example.

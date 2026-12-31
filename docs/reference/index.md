@@ -1,10 +1,10 @@
 # Reference
 
-The 2.27.0 candidate adds 16 declarations in `AlgebraLib.NDArrays`.
+Version 2.27.0 adds 16 declarations in `AlgebraLib.NDArrays`.
 All [previous declarations](api/reference-2.26.0.md) remain available.
 
 - [2.25.0 API for FIR design and response in hertz](../guides/domains/engineering.md#fir-design-and-response-in-hertz)
-- [2.27.0 candidate API reference](api/reference-2.27.0.md) and [machine-readable snapshot](api/public-api-2.27.0.json)
+- [2.27.0 API reference](api/reference-2.27.0.md) and [machine-readable snapshot](api/public-api-2.27.0.json)
 - [2.24.0 API for resampler state](../guides/domains/engineering.md#checkpoint-a-resampler) and [checkpoint I/O](../guides/domains/interchange.md#streaming-dsp-checkpoints)
 - [Capability inventory](capabilities.json)
 - [API conventions](api/conventions-2.0.md)

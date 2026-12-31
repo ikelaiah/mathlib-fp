@@ -1,6 +1,6 @@
 # Release maintenance view
 
-API and stable family counts use the 2.27.0 candidate. The example catalogue
+API and stable family counts use the 2.27.0 baseline. The example catalogue
 includes [Example 63](../../examples/63_center_trials.pas).
 They are not a scorecard or a substitute for numerical and platform evidence.
 

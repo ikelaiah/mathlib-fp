@@ -1,11 +1,11 @@
 # Supported platform matrix
 
-## Version 2.27.0 release candidate
+## Version 2.27.0 support for single-axis array reductions
 
 The [trial centering workflow](../releases/2.27.0/workflow-qualification.md)
 reduces one axis of finite Double values. See the [measurements on Linux,
 Win64 and Win32](../../benchmarks/array-reductions-2.27.md#phase-3-engineering-evidence)
-and [candidate qualification](../releases/2.27.0/qualification.md).
+and [qualification results](../releases/2.27.0/qualification.md).
 
 ## Version 2.26.0 support for multidimensional arrays
 
