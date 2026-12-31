@@ -1,11 +1,11 @@
 # 2.28.0 plan — Reorder sensor array axes
 
-**Proposed scope.** Evaluate one explicit axis permutation on immutable
+**Scope.** Provide one explicit axis permutation on immutable
 `TDoubleNDArray` values. A recorder supplies [channel, sample, trial]
 data. A downstream consumer expects [trial, sample, channel] so that it
-can select a trial as a samples × channels matrix. The proposal is
+can select a trial as a samples × channels matrix. The change is
 additive. [Version 2.27.0](../docs/releases/2.27.0/release-notes.md)
-remains the published baseline.
+is the comparison baseline.
 
 ## Where layout matters
 
@@ -75,8 +75,9 @@ throughout the [array unit](../src/AlgebraLib.NDArrays.pas).
 The [2.27 measurements](../benchmarks/array-reductions-2.27.md#phase-3-engineering-evidence)
 also give no reason to reorder an array automatically for one reduction.
 
-Proceed to API design only if the [Phase 1 checks](todo-2.28.md#phase-1-feasibility)
-show exact mapping and bounded storage, and the end-to-end example
-removes the caller's gather loop. If the consumer needs only one trial,
-compare filling `M[s,c]` directly from `A.ValueAt([c,s,trial])`. If a full reorder brings no practical
-benefit, document the smaller workaround and revisit scope.
+The [feasibility results](../benchmarks/axis-permutation-2.28.md) met
+the mapping and storage requirements. Proceed with the [direct copy](spec-2.28.md).
+The 8 MiB reversal needed half the peak extra storage of repeated swaps.
+For just one trial, filling the matrix directly used about 512 KiB.
+For means alone, retain the source layout. [Example 64](../examples/64_reorder_trials.pas)
+shows the full handoff.

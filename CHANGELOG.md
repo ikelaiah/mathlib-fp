@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [2.28.0] - 2026-12-31
+
+### Added
+
+- Reorder the axes of a `TDoubleNDArray` with `PermuteAxes`. Each output
+  axis selects an input axis. The operation preserves all Double bits.
+  [Example 64](examples/64_reorder_trials.pas) converts channel-first
+  recordings into trial matrices and shows why reshaping alone changes
+  the trial mean.
+
 ## [2.27.0] - 2026-12-31
 
 ### Added

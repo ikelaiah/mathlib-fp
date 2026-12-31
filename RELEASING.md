@@ -69,6 +69,9 @@ Use this checklist for every mathlib-fp release.
 - [ ] From 2.27.0, check Example 63 and all 12 `array-reduction-mutations`
   faults on the extracted archives. Repeat the [public reduction checks](benchmarks/array-reductions-2.27.md#phase-3-engineering-evidence)
   separately with NumPy and inspect storage at fixed output size.
+- [ ] From 2.28.0, verify Example 64 and all eight `axis-permutation-mutations`
+  faults in both extracted archives. Repeat the [reference checks](benchmarks/axis-permutation-2.28.md)
+  separately with NumPy and inspect peak storage.
 - [ ] Register `packages/lazarus/mathlib_fp.lpk` as a package link in a clean
   Lazarus profile and compile a small consumer project. This is a runtime-only
   package and is not installed into the IDE.
@@ -226,6 +229,8 @@ lazbuild --build-all packages/lazarus/mathlib_fp.lpk
   on both published source archives and check the tagged array fault results.
 - [ ] From 2.27.0, verify [Example 63](examples/63_center_trials.pas) on both
   published source archives and check the tagged reduction fault results.
+- [ ] From 2.28.0, run [Example 64](examples/64_reorder_trials.pas) from both
+  published archives and check the tagged axis permutation fault results.
 - [ ] Register `packages/lazarus/mathlib_fp.lpk` as a package link in a clean
   Lazarus profile, then compile and run a consumer project.
 - [ ] Download the offline documentation ZIP, verify its adjacent SHA-256, and
