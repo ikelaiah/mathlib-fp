@@ -1,5 +1,11 @@
 # Supported platform matrix
 
+## Version 2.28.0 support for axis permutation
+
+[Reorder recordings](../releases/2.28.0/workflow-qualification.md) on immutable
+Double arrays. See [copy and allocation measurements](../../benchmarks/axis-permutation-2.28.md)
+and [qualification](../releases/2.28.0/qualification.md).
+
 ## Version 2.27.0 support for single-axis array reductions
 
 The [trial centering workflow](../releases/2.27.0/workflow-qualification.md)

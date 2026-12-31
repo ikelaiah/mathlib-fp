@@ -1,5 +1,9 @@
 # Representative benchmarks
 
+The [2.28 axis permutation study](axis-permutation-2.28.md) compares
+block copies, adjacent swaps and a public gather. Its [driver](check_axis_permutation.py)
+checks each output word against NumPy and coordinate enumeration.
+
 The [2.27 array reduction study](array-reductions-2.27.md) compares
 direct axis traversal with exporting or reordering the input. The
 [driver](run_array_reduction_feasibility.py) checks the prototype against

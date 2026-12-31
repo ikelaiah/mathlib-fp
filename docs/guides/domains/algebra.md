@@ -24,6 +24,7 @@ documents the retained compatibility API, not the primary beginner path.
 | Sparse positive-definite solve | `ConjugateGradient` | [Sparse solver choice](sparse-linear-algebra.md#choose-an-iterative-solver) |
 | Calibrate channels across trials (2.26.0) | `TDoubleNDArray` | [Array shapes and broadcasting](#calibrate-multidimensional-arrays) |
 | Center a channel within each trial (2.27.0) | `TDoubleNDArray`, `TIndexNDArray` | [Reduce one array axis](#reduce-one-array-axis) |
+| Change axis order (2.28.0) | `TDoubleNDArray.PermuteAxes` | [Reorder array axes](#reorder-array-axes) |
 | Matrix multiplication | `Multiply` | [Typed entry-point choice](typed-dense-matrices.md#choose-an-entry-point) |
 | Compatibility `IMatrix` code | `TMatrixKit` | [Compatibility design notes](#design-notes) |
 
@@ -131,6 +132,32 @@ axis order carefully when two dimensions happen to have the same length.
   rank-two array. Both directions isolate subsequent matrix writes.
 - Invalid shapes, sizes, indices, slices, uninitialized records and nil
   matrix inputs raise `ENDArrayError`. Available memory limits allocation.
+
+## Reorder array axes
+
+**New in 2.28.0.** In [Example 64](../../../examples/64_reorder_trials.pas)
+a recorder stores [channel, sample, trial]. To give a matrix consumer
+one row per sample and one column per channel, first move trials to
+the front with `Trials := Calibrated.PermuteAxes([2,1,0])`. Then
+`Trials.Slice(0,1,1).Reshape([2,3]).ToMatrix` copies trial 1 to a
+two-row matrix. Column 0 contains 14 and 20. Its mean is 17.
+A direct reshape of the original readings to [2,2,3] mixes trials
+and gives 4.75 for the same query.
+
+Read the order from left to right. Each entry names the input axis
+that supplies that output dimension. For example, `[2,0,1]` gives
+[trial, channel, sample]. Use `[1,2,0]` to undo that cycle.
+Supply every zero-based axis exactly once, even on empty arrays.
+A scalar takes `[]`. An invalid order raises `ENDArrayError`.
+
+- Use `Reshape` when keeping the flat sequence, for example to remove
+  the singleton trial axis after slicing.
+- Use `PermuteAxes` when another consumer needs every reading in a
+  different layout. A changed flat order needs a new contiguous buffer.
+  The [copy](../../../tasks/spec-2.28.md) preserves every Double bit.
+- For channel averages by trial, keep the source layout and use
+  `Calibrated.Mean(1)`. To extract just one trial, consider filling
+  the matrix directly from `Calibrated.ValueAt([c,s,t])`.
 
 ## Reduce one array axis
 

@@ -76,6 +76,7 @@ closest to your project. For a shorter task-first route, use the
 | [`61_fir_response.pas`](61_fir_response.pas) | EngineeringLib | [Design a low-pass FIR in hertz](../docs/guides/domains/engineering.md#fir-design-and-response-in-hertz), measure two tones and check the streaming tail (2.25.0) |
 | [`62_array_calibration.pas`](62_array_calibration.pas) | AlgebraLib | [Broadcast per-channel calibration](../docs/guides/domains/algebra.md#calibrate-multidimensional-arrays) and select a trial (2.26.0) |
 | [`63_center_trials.pas`](63_center_trials.pas) | AlgebraLib | [Center each trial](../docs/guides/domains/algebra.md#reduce-one-array-axis) and report channel spread and peak sample index (2.27.0) |
+| [`64_reorder_trials.pas`](64_reorder_trials.pas) | AlgebraLib | [Reorder array axes](../docs/guides/domains/algebra.md#reorder-array-axes) for a trial matrix (2.28.0) |
 
 ## Build and run
 
