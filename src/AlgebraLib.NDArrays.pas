@@ -52,6 +52,8 @@ type
     function ToArray: TDoubleArray;
     function ToMatrix: IDenseDoubleMatrix;
     function Reshape(const Dimensions: array of SizeInt): TDoubleNDArray;
+    { Output axis I comes from input axis Order[I]. }
+    function PermuteAxes(const Order: array of SizeInt): TDoubleNDArray;
     { Copy Count positions along Axis. Step must be positive. }
     function Slice(Axis, Start, Count: SizeInt; Step: SizeInt = 1): TDoubleNDArray;
     { Elementwise arithmetic with trailing-axis singleton expansion. }
@@ -241,6 +243,81 @@ begin
     raise ENDArrayError.Create('Reshape must preserve the element count.');
   Result.FShape := CopyShape(Dimensions);
   Result.FValues := FValues;
+end;
+
+function TDoubleNDArray.PermuteAxes(const Order: array of SizeInt): TDoubleNDArray;
+var
+  Position, Steps, Coordinates: TSizeIntArray;
+  Output: TDoubleNDArray;
+  I, Axis, BlockSize, Last, Source, Dest: SizeInt;
+begin
+  RequireValid;
+  if Length(Order) <> Length(FShape) then
+    raise ENDArrayError.Create('Permutation must contain one entry per axis.');
+  { One-based output positions leave zero for an unseen input axis. }
+  SetLength(Position, Length(Order));
+  SetLength(Output.FShape, Length(Order));
+  for I := 0 to High(Order) do
+  begin
+    Axis := Order[I];
+    if (Axis < 0) or (Axis >= Length(Order)) then
+      raise ENDArrayError.Create('Permutation axis out of bounds.');
+    if Position[Axis] <> 0 then
+      raise ENDArrayError.Create('Duplicate permutation axis.');
+    Position[Axis] := I + 1;
+    Output.FShape[I] := FShape[Axis];
+  end;
+  { A zero extent permits other extents whose product would overflow. }
+  if Length(FValues) = 0 then Exit(Output);
+
+  { The input byte count was checked at construction. Map its row-major
+    strides to the corresponding output axes. }
+  SetLength(Steps, Length(Order));
+  BlockSize := 1;
+  for I := High(Order) downto 0 do
+  begin
+    Steps[Position[I] - 1] := BlockSize;
+    BlockSize := BlockSize * FShape[I];
+  end;
+
+  { Copy contiguous trailing axes together. Singleton axes have no effect
+    on flat order, so moving only those axes can share immutable data. }
+  Last := High(Order);
+  BlockSize := 1;
+  while Last >= 0 do
+  begin
+    if (Output.FShape[Last] > 1) and (Steps[Last] <> BlockSize) then Break;
+    BlockSize := BlockSize * Output.FShape[Last];
+    Dec(Last);
+  end;
+  if Last < 0 then
+  begin
+    Output.FValues := FValues;
+    Exit(Output);
+  end;
+
+  SetLength(Output.FValues, Length(FValues));
+  SetLength(Coordinates, Last + 1);
+  Source := 0;
+  Dest := 0;
+  while Dest < Length(FValues) do
+  begin
+    Move(FValues[Source], Output.FValues[Dest], BlockSize * SizeOf(Double));
+    Inc(Dest, BlockSize);
+    { Advance one block in output order. Rewind each completed input axis. }
+    for I := Last downto 0 do
+    begin
+      Inc(Coordinates[I]);
+      if Coordinates[I] < Output.FShape[I] then
+      begin
+        Inc(Source, Steps[I]);
+        Break;
+      end;
+      Dec(Source, (Coordinates[I] - 1) * Steps[I]);
+      Coordinates[I] := 0;
+    end;
+  end;
+  Result := Output;
 end;
 
 function TDoubleNDArray.Slice(Axis, Start, Count, Step: SizeInt): TDoubleNDArray;

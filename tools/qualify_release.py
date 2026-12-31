@@ -347,6 +347,7 @@ def array_gates(qualification: Qualification, compiler: str, release: str) -> No
     for first, name, script in (
         ((2, 26, 0), "ndarray-mutations", "check_ndarray_mutations.py"),
         ((2, 27, 0), "array-reduction-mutations", "check_array_reduction_mutations.py"),
+        ((2, 28, 0), "axis-permutation-mutations", "check_axis_permutation_mutations.py"),
     ):
         if version >= first:
             qualification.run(

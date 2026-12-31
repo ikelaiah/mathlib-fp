@@ -437,6 +437,16 @@
         "Peak sample index = 1"
       ],
       "final_line": "Trial centering: success"
+    },
+    {
+      "path": "examples/64_reorder_trials.pas",
+      "contains": [
+        "Trial 1, channel 0 samples = 14.0, 20.0",
+        "Reordered mean = 17.00",
+        "Reshape alone = 4.75",
+        "Centered first reading = -3.0"
+      ],
+      "final_line": "Axis permutation: success"
     }
   ]
 }

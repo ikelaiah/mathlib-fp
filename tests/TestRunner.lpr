@@ -19,6 +19,7 @@ uses
   , TestDenseMatrices
   , TestNDArrays
   , TestArrayReductions
+  , TestAxisPermutation
   , TestDenseDecompositions
   , TestParallelMultiply
   , TestSparseMatrices
