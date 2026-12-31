@@ -25,6 +25,7 @@ documents the retained compatibility API, not the primary beginner path.
 | Calibrate channels across trials (2.26.0) | `TDoubleNDArray` | [Array shapes and broadcasting](#calibrate-multidimensional-arrays) |
 | Center a channel within each trial (2.27.0) | `TDoubleNDArray`, `TIndexNDArray` | [Reduce one array axis](#reduce-one-array-axis) |
 | Change axis order (2.28.0) | `TDoubleNDArray.PermuteAxes` | [Reorder array axes](#reorder-array-axes) |
+| Combine trials and samples per channel (2.29.0) | `A.Mean([0,2], True)` | [Reduce multiple axes](#reduce-multiple-axes) |
 | Matrix multiplication | `Multiply` | [Typed entry-point choice](typed-dense-matrices.md#choose-an-entry-point) |
 | Compatibility `IMatrix` code | `TMatrixKit` | [Compatibility design notes](#design-notes) |
 
@@ -158,6 +159,46 @@ A scalar takes `[]`. An invalid order raises `ENDArrayError`.
 - For channel averages by trial, keep the source layout and use
   `Calibrated.Mean(1)`. To extract just one trial, consider filling
   the matrix directly from `Calibrated.ValueAt([c,s,t])`.
+
+## Reduce multiple axes
+
+**New in 2.29.0.** Suppose a recorder supplies [trial, channel, sample].
+To combine trials and samples, list axes 0 and 2. In
+[Example 65](../../../examples/65_channel_statistics.pas) the shape is
+[2,3,2]. The three channels stay separate.
+
+| Goal | Call | Shape |
+| --- | --- | --- |
+| Mean of all readings for each channel | `A.Mean([0,2])` | [3] |
+| Subtract those means from the recording | `A.Subtract(A.Mean([0,2], True))` | [2,3,2] |
+| Population variance for each channel | `A.PopulationVariance([0,2])` | [3] |
+| Sample standard deviation across all readings | `A.SampleStandardDeviation([0,1,2])` | [] |
+
+Channel 0 has samples 2 and 8 in trial 0, then 14 and 20 in trial 1.
+The common mean is 11. Subtract it to get −9, −3, 3 and 9. Keeping
+the reduced axes at length one gives a [1,3,1] mean array that
+broadcasts over the original recording.
+
+The deviations have squared sum 180. Divide by four for population
+variance 45 or by three for sample variance 60. Averaging the two
+within-trial population variances gives 9 because it omits the change
+between trial means. Choose [one-axis centering](#reduce-one-array-axis)
+if each trial needs its own baseline.
+
+- `Sum`, `Mean`, `PopulationVariance`, `SampleVariance`,
+  `PopulationStandardDeviation` and `SampleStandardDeviation` accept
+  axis lists. The existing integer calls remain available.
+- Give each selected axis once. `[2,0]` gives the same result as `[0,2]`.
+  The list must be nonempty and use valid zero-based axes. A scalar
+  has no axis. Access a scalar result with `ValueAt([])`.
+- Use finite values. A retained zero extent yields no groups.
+  Only sum accepts an empty group, returning zero. Sample statistics
+  require at least two observations per group. Violations raise
+  `ENDArrayError`. See the [contract](../../../tasks/spec-2.29.md).
+- Separated axes can be reduced directly without reordering the full
+  input. For repeated work on the same layout, compare the
+  [measurements](../../../benchmarks/multi-axis-2.29.md#engineering-results)
+  with the cost of grouping once and reusing that buffer.
 
 ## Reduce one array axis
 

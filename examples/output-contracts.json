@@ -447,6 +447,17 @@
         "Centered first reading = -3.0"
       ],
       "final_line": "Axis permutation: success"
+    },
+    {
+      "path": "examples/65_channel_statistics.pas",
+      "contains": [
+        "Channel 0 mean = 11.0",
+        "Mean within-trial variance = 9.0",
+        "Overall population variance = 45.0",
+        "Overall sample variance = 60.0",
+        "Centered trial starts = -9.0, 3.0"
+      ],
+      "final_line": "Channel statistics: success"
     }
   ]
 }

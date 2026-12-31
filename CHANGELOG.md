@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [2.29.0] - 2026-12-31
+
+### Added
+
+- Reduce several axes of a `TDoubleNDArray` in one call. Sum, mean,
+  population and sample variance, and both standard deviations accept
+  a list of axes. Use `KeepDims` to broadcast the result.
+  [Example 65](examples/65_channel_statistics.pas) computes a baseline
+  and spread per channel across all trials and samples.
+
 ## [2.28.0] - 2026-12-31
 
 ### Added

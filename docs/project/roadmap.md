@@ -216,6 +216,7 @@ vector arithmetic is new public API and belongs to 1.4.0.
 | 2.26.0 | Multidimensional arrays | Apply per-channel calibration across samples and trials |
 | 2.27.0 | Single-axis array reductions | Center each channel within a trial and find its peak sample |
 | 2.28.0 | Axis permutation | Convert channel-first recordings into trial matrices |
+| 2.29.0 | Multi-axis statistics | Compute a channel baseline and spread across trials and samples |
 | 3.0.0 (unassigned major gate) | Compatibility review | A deliberate API migration only where previously announced breaking changes are still needed |
 
 The 2.1 and 2.2 scopes shipped in 2.2.0, stiff integration shipped in 2.3.0,
@@ -1412,7 +1413,15 @@ from [channel, sample, trial] to [trial, sample, channel]. The
 buffer. See the [measurements](../../benchmarks/axis-permutation-2.28.md)
 and [qualification](../releases/2.28.0/qualification.md).
 
-## Next release: 2.29.0 — Scope under review
+## Previous release: 2.29.0 — Multi-axis statistics
+
+[Example 65](../../examples/65_channel_statistics.pas) estimates a mean
+and spread per channel across trials and samples. The [API](../../tasks/spec-2.29.md)
+retains the existing one-axis calls. See the
+[engineering results](../../benchmarks/multi-axis-2.29.md#engineering-results)
+and [qualification](../releases/2.29.0/qualification.md).
+
+## Next release: 2.30.0 — Scope under review
 
 The next minor version has no committed scope or date.
 
