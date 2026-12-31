@@ -1399,7 +1399,8 @@ within a trial after calibration. The [feasibility study](../../benchmarks/array
 tests one-axis reductions and retaining a singleton axis for broadcasting.
 The [development API](../../tasks/spec-2.27.md) and
 [Example 63](../../examples/63_center_trials.pas) are available in the
-development checkout. Integrated engineering evidence and release
+development checkout. The [engineering results](../../benchmarks/array-reductions-2.27.md#phase-3-engineering-evidence)
+cover Linux x86-64, Win64 and Win32. Candidate preparation and release
 qualification remain on the [checklist](../../tasks/todo-2.27.md).
 
 ## Deferred workflow scopes

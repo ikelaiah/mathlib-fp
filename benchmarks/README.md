@@ -4,7 +4,10 @@ The [2.27 array reduction study](array-reductions-2.27.md) compares
 direct axis traversal with exporting or reordering the input. The
 [driver](run_array_reduction_feasibility.py) checks the prototype against
 NumPy and exact rational fixtures. Use `--library` to repeat the
-[numerical checks on the public methods](array-reductions-2.27.md#phase-2-public-api-checks).
+[numerical checks](array-reductions-2.27.md#phase-2-public-api-checks)
+and [measure public calls](array-reductions-2.27.md#phase-3-engineering-evidence).
+Run [the fault checks](../tools/check_array_reduction_mutations.py)
+separately against the library.
 
 The [2.24 checkpoint study](checkpoints-2.24.md) tests restarting a
 streaming SOS filter and polyphase resampler in a separate process.

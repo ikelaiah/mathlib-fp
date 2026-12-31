@@ -7,5 +7,6 @@
 - [x] Implement reductions with [unit tests](../tests/TestArrayReductions.pas) and a runnable [centering example](../examples/63_center_trials.pas). Preserve existing declarations and matrix semantics.
 - [x] Run the [public API comparison](../benchmarks/array-reductions-2.27.md#phase-2-public-api-checks) on Linux x86-64.
 - [x] Update the guides, library comparison and development capability inventory.
-- [ ] Measure integrated storage, timings and fault detection on Linux, Win64 and Win32. Repeat reference checks on Windows and verify Lazarus consumption.
+- [x] Measure [integrated storage, timings and fault detection](../benchmarks/array-reductions-2.27.md#phase-3-engineering-evidence) on Linux, Win64 and Win32.
+- [x] Repeat reference checks and build Example 63 through clean Lazarus profiles on [both Windows targets](https://github.com/ikelaiah/mathlib-fp/actions/runs/52911259147).
 - [ ] Regenerate the candidate API snapshot and remove the temporary interface hash allowance. Prepare release evidence. Follow [RELEASING.md](../RELEASING.md) for qualification and publication.

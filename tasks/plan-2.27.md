@@ -29,5 +29,15 @@ statistics APIs remain unchanged. Axis tuples and general permutations
 are deferred. Packing the selected axis into contiguous lines used an
 extra full input buffer in the prototype.
 
-The [checklist](todo-2.27.md) tracks engineering evidence and release
-qualification. The published API and downloads remain at 2.26.0.
+## Phase 3 engineering evidence
+
+The [integrated measurements](../benchmarks/array-reductions-2.27.md#phase-3-engineering-evidence)
+showed that reducing the sample axis retained 128 results as the input
+grew from 1 MiB to 8 MiB. Peak heap held steady on each target. Export
+and gather was faster for the mean on these inputs. The case for direct
+traversal is storage, shape safety and numerical behavior.
+
+Linux x86-64, Win64 and Win32 passed the reference, regression and fault
+checks. Both Windows targets also ran Example 63 through a Lazarus package
+link. Candidate preparation and release qualification remain on the
+[checklist](todo-2.27.md). The published API and downloads remain at 2.26.0.

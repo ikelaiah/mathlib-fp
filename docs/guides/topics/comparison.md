@@ -102,6 +102,13 @@ in 2.26.0. The [2.27.0 development API](../domains/algebra.md#reduce-one-array-a
 reduces one explicit axis of finite Double values. It returns shaped
 integer indices for extrema and supports sample and population statistics.
 Multiple axes and general permutations remain outside its scope.
+In the [development measurements](../../../benchmarks/array-reductions-2.27.md#phase-3-engineering-evidence),
+a sample-axis mean of 8 MiB of readings used 1,152 extra heap bytes on
+Linux x86-64. Exporting and gathering used 8,455,360 bytes and ran
+faster on that host. With the same data, the public mean took 1.20
+times the export time on Linux x86-64, 2.13 times on Win64 and 3.01 times
+on Win32. These timings compare two Pascal approaches. NumPy supplied
+reference values for correctness.
 
 - **Compiler focus:** mathlib-fp targets Free Pascal 3.2.2+ in `objfpc` mode;
   Delphi compatibility is not claimed.

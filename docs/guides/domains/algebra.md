@@ -191,6 +191,11 @@ has no axis. Invalid axes, insufficient data, nonfinite inputs and
 overflowing results raise `ENDArrayError`. See the
 [reduction contract](../../../tasks/spec-2.27.md) for range and size rules.
 
+Reductions scan the existing array directly. The
+[measurements](../../../benchmarks/array-reductions-2.27.md#phase-3-engineering-evidence)
+cover the result shape and values. Centering also allocates the full
+array returned by `Subtract`.
+
 ## Core Types
 
 ### Exception
