@@ -62,6 +62,10 @@ Use this checklist for every mathlib-fp release.
   clean archives. Compare [the independent Fourier sums](benchmarks/fir-2.25.md),
   all eight targeted faults and the gain and tail output of
   [Example 61](examples/61_fir_response.pas).
+- [ ] From 2.26.0, check Example 62, the clean control and all eight
+  `ndarray-mutations` faults on the extracted archives. Run
+  [the independent array comparison](benchmarks/arrays-2.26.md)
+  separately with NumPy and check temporary storage at fixed rank.
 - [ ] Register `packages/lazarus/mathlib_fp.lpk` as a package link in a clean
   Lazarus profile and compile a small consumer project. This is a runtime-only
   package and is not installed into the IDE.
@@ -215,6 +219,8 @@ lazbuild --build-all packages/lazarus/mathlib_fp.lpk
   across separate processes and compare the combined output with the uninterrupted run.
   Review the
   masked Kalman and smoothing checks in the tagged workflow.
+- [ ] From 2.26.0, verify [Example 62](examples/62_array_calibration.pas)
+  on both published source archives and check the tagged array fault results.
 - [ ] Register `packages/lazarus/mathlib_fp.lpk` as a package link in a clean
   Lazarus profile, then compile and run a consumer project.
 - [ ] Download the offline documentation ZIP, verify its adjacent SHA-256, and

@@ -63,6 +63,12 @@ The choice depends on which part of that job you need the library to own.
 | Apply Double calibration factors across trials and samples in the 2.26 development checkout | [mathlib-fp array guide](../domains/algebra.md#calibrate-multidimensional-arrays) | [Example 62](../../../examples/62_array_calibration.pas) uses immutable row-major arrays, copying slices and trailing-axis broadcasting. Keep channels last for a [C] vector. |
 | Slice a channels × samples × trials array and broadcast calibration factors | [numerik examples](https://github.com/ariaghora/numerik/blob/f687102ac26d36391813bc52157af415877b36ec/README.md) | The documented multidimensional array uses single precision. Check the optional BLAS dependencies and the precision needed by your filter. |
 
+For calibration, put channels last in [trials, samples, channels] to
+use one factor vector of shape [channels]. If the source order is
+[channels, samples, trials], reshape the factors to [channels, 1, 1].
+The [array checks](../../../benchmarks/arrays-2.26.md) compare shape
+rules and numerical results with NumPy. They do not measure relative speed.
+
 [Example 61](../../../examples/61_fir_response.pas) measures gains of
 0.99989675 and 0.00002029 at those two frequencies. The [wider sweep](../../../benchmarks/fir-2.25.md)
 found a stopband gain as high as 0.00182743 on a 100 Hz grid.
