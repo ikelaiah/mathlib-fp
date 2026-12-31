@@ -39,6 +39,8 @@ type
     procedure RequireValid;
     function Combine(const Other: TDoubleNDArray; Op: TOperation): TDoubleNDArray;
     function Reduce(Axis: SizeInt; KeepDims: Boolean; Op: TReduction): TDoubleNDArray;
+    function ReduceAxes(const Axes: array of SizeInt; KeepDims: Boolean;
+      Op: TReduction): TDoubleNDArray;
     function ArgExtreme(Axis: SizeInt; KeepDims, FindMax: Boolean): TIndexNDArray;
   public
     { [] denotes a scalar. A zero-sized axis denotes an empty array. }
@@ -71,6 +73,13 @@ type
     function SampleVariance(Axis: SizeInt; KeepDims: Boolean = False): TDoubleNDArray;
     function PopulationStandardDeviation(Axis: SizeInt; KeepDims: Boolean = False): TDoubleNDArray;
     function SampleStandardDeviation(Axis: SizeInt; KeepDims: Boolean = False): TDoubleNDArray;
+    { Reduce a nonempty set of distinct axes in source order. }
+    function Sum(const Axes: array of SizeInt; KeepDims: Boolean = False): TDoubleNDArray;
+    function Mean(const Axes: array of SizeInt; KeepDims: Boolean = False): TDoubleNDArray;
+    function PopulationVariance(const Axes: array of SizeInt; KeepDims: Boolean = False): TDoubleNDArray;
+    function SampleVariance(const Axes: array of SizeInt; KeepDims: Boolean = False): TDoubleNDArray;
+    function PopulationStandardDeviation(const Axes: array of SizeInt; KeepDims: Boolean = False): TDoubleNDArray;
+    function SampleStandardDeviation(const Axes: array of SizeInt; KeepDims: Boolean = False): TDoubleNDArray;
   end;
 
 implementation
@@ -546,36 +555,76 @@ begin
   end;
 end;
 
-function ScaledSum(const Values: TDoubleArray; Base, N, Step: SizeInt;
-  Scale: Double): Double;
+type
+  TReductionKind = TDoubleNDArray.TReduction;
+  TAxisStep = record
+    Extent, Stride: SizeInt;
+  end;
+  TAxisSteps = array of TAxisStep;
+  TGroupLayout = record
+    Width, Step, Blocks, BlockStep: SizeInt;
+    Outer: TAxisSteps;
+  end;
+
+{ Steps are stored fastest first. Only non-singleton extents contribute. }
+function OffsetAt(const Steps: TAxisSteps; Index: SizeInt): SizeInt;
 var
-  K: SizeInt;
+  I: SizeInt;
+begin
+  Result := 0;
+  for I := 0 to High(Steps) do
+  begin
+    if Index = 0 then Break;
+    Inc(Result, (Index mod Steps[I].Extent) * Steps[I].Stride);
+    Index := Index div Steps[I].Extent;
+  end;
+end;
+
+function BlockStart(const G: TGroupLayout; Base, J: SizeInt): SizeInt; inline;
+begin
+  if G.BlockStep <> 0 then Result := Base + J * G.BlockStep
+  else Result := Base + OffsetAt(G.Outer, J);
+end;
+
+function ScaledSum(const Values: TDoubleArray; const G: TGroupLayout;
+  Start: SizeInt; Scale: Double): Double;
+var
+  Base, Step, J, K: SizeInt;
   Total, Correction: Double;
 begin
+  Step := G.Step;
   Total := 0;
   Correction := 0;
-  for K := 0 to N - 1 do
-    AddTerm(Values[Base + K * Step] * Scale, Total, Correction);
+  for J := 0 to G.Blocks - 1 do
+  begin
+    Base := BlockStart(G, Start, J);
+    for K := 0 to G.Width - 1 do
+      AddTerm(Values[Base + K * Step] * Scale, Total, Correction);
+  end;
   Result := Total + Correction;
 end;
 
-function ScaledVariance(const Values: TDoubleArray; Base, N, Step: SizeInt;
-  Scale, Center: Double; Sample: Boolean): Double;
+function ScaledVariance(const Values: TDoubleArray; const G: TGroupLayout;
+  Start, N: SizeInt; Scale, Center: Double; Sample: Boolean): Double;
 var
-  K: SizeInt;
+  Base, J, K: SizeInt;
   D, Residual, Remainder, Squares, Extra: Double;
 begin
   Residual := 0;
   Remainder := 0;
   Squares := 0;
   Extra := 0;
-  for K := 0 to N - 1 do
+  for J := 0 to G.Blocks - 1 do
   begin
-    D := Values[Base + K * Step] * Scale - Center;
-    AddTerm(D, Residual, Remainder);
-    AddTerm(D * D, Squares, Extra);
+    Base := BlockStart(G, Start, J);
+    for K := 0 to G.Width - 1 do
+    begin
+      D := Values[Base + K * G.Step] * Scale - Center;
+      AddTerm(D, Residual, Remainder);
+      AddTerm(D * D, Squares, Extra);
+    end;
   end;
-  { The rounded center can be several ulps from the exact mean. }
+  { One correction and divisor across the entire group. }
   Residual := Residual + Remainder;
   Result := ((Squares + Extra) - Residual * (Residual / N)) / (N - Ord(Sample));
   if Result < 0 then Result := 0;
@@ -590,12 +639,53 @@ begin
   Result := X / Scale;
 end;
 
+function GroupStatistic(const Values: TDoubleArray; const G: TGroupLayout;
+  Base, N: SizeInt; Op: TReductionKind): Double;
+var
+  J: SizeInt;
+  Peak, Scale, X: Double;
+begin
+  Peak := 0;
+  for J := 0 to G.Blocks - 1 do
+  begin
+    X := LineMagnitude(Values, BlockStart(G, Base, J), G.Width, G.Step);
+    if X > Peak then Peak := X;
+  end;
+  if Peak = 0 then Exit(0);
+  { Exact binary scaling leaves room for up to 2^60 elements. For
+    moments also keep squared deviations away from the range limits. }
+  Scale := 1;
+  if Op in [TReductionKind.rdSum, TReductionKind.rdMean] then
+  begin
+    if Peak > 1e288 then
+      while Scale * N > 1 do Scale := Scale * 0.5;
+  end
+  else if Peak > 1e130 then Scale := IntPower(2, -600)
+  else if Peak < 1e-120 then Scale := IntPower(2, 700);
+  X := ScaledSum(Values, G, Base, Scale);
+  if Op <> TReductionKind.rdSum then
+  begin
+    X := X / N;
+    { A rounded average cannot exceed the magnitude of every input. }
+    if Abs(X) > Peak * Scale then
+      if X < 0 then X := -Peak * Scale else X := Peak * Scale;
+    if Op <> TReductionKind.rdMean then
+    begin
+      X := ScaledVariance(Values, G, Base, N, Scale, X,
+        Op in [TReductionKind.rdSampleVariance, TReductionKind.rdSampleStdDev]);
+      if Op in [TReductionKind.rdPopulationStdDev, TReductionKind.rdSampleStdDev] then X := Sqrt(X)
+      else X := Unscale(X, Scale);
+    end;
+  end;
+  Result := Unscale(X, Scale);
+end;
+
 function TDoubleNDArray.Reduce(Axis: SizeInt; KeepDims: Boolean;
   Op: TReduction): TDoubleNDArray;
 var
   L: TReductionLayout;
   Required, I, Base, K: SizeInt;
-  Peak, Scale, X: Double;
+  G: TGroupLayout;
 begin
   RequireValid;
   case Op of
@@ -608,6 +698,10 @@ begin
   Result.FValues := nil;
   SetLength(Result.FValues, L.Count);
   if L.Width = 0 then Exit;  { Empty sums are initialized to zero. }
+  G.Width := L.Width;
+  G.Step := L.Stride;
+  G.Blocks := 1;
+  G.BlockStep := 1;
   for I := 0 to L.Count - 1 do
   begin
     Base := LineStart(L, I);
@@ -617,35 +711,99 @@ begin
       Result.FValues[I] := FValues[Base + K * L.Stride];
       Continue;
     end;
-    Peak := LineMagnitude(FValues, Base, L.Width, L.Stride);
-    if Peak = 0 then Continue;
-    { Exact binary scaling leaves room for up to 2^60 elements. For
-      moments also keep squared deviations away from the range limits. }
-    Scale := 1;
-    if Op in [rdSum, rdMean] then
+    Result.FValues[I] := GroupStatistic(FValues, G, Base, L.Width, Op);
+  end;
+end;
+
+function TDoubleNDArray.ReduceAxes(const Axes: array of SizeInt;
+  KeepDims: Boolean; Op: TReduction): TDoubleNDArray;
+var
+  Selected: array of Boolean;
+  Retained: TAxisSteps;
+  G: TGroupLayout;
+  Axis, I, J, Last, Tail, Count, N, Stride, OuterCount, RetainedCount: SizeInt;
+begin
+  RequireValid;
+  if Length(Axes) = 1 then Exit(Reduce(Axes[0], KeepDims, Op));
+  if (Length(Axes) = 0) or (Length(Axes) > Length(FShape)) then
+    raise ENDArrayError.Create('Expected a nonempty set of array axes.');
+  SetLength(Selected, Length(FShape));
+  Last := -1;
+  for Axis in Axes do
+  begin
+    if (Axis < 0) or (Axis >= Length(FShape)) then
+      raise ENDArrayError.Create('Reduction axis out of bounds.');
+    if Selected[Axis] then raise ENDArrayError.Create('Duplicate reduction axis.');
+    Selected[Axis] := True;
+    if Axis > Last then Last := Axis;
+  end;
+
+  if KeepDims then SetLength(Result.FShape, Length(FShape))
+  else SetLength(Result.FShape, Length(FShape) - Length(Axes));
+  J := 0;
+  for I := 0 to High(FShape) do
+  begin
+    if Selected[I] and not KeepDims then Continue;
+    if Selected[I] then Result.FShape[J] := 1 else Result.FShape[J] := FShape[I];
+    Inc(J);
+  end;
+  { Removing the only zero can expose an oversized result. A retained
+    zero means there are no groups, even if selected extents are huge. }
+  Count := CheckedCount(Result.FShape);
+  Result.FValues := nil;
+  if Count = 0 then Exit;
+  N := Length(FValues) div Count;
+  if (Op <> rdSum) and (N = 0) then
+    raise ENDArrayError.Create('Reduction requires observations.');
+  if (Op in [rdSampleVariance, rdSampleStdDev]) and (N < 2) then
+    raise ENDArrayError.Create('Sample statistics require two observations.');
+  SetLength(Result.FValues, Count);
+  if N = 0 then Exit;
+
+  { The trailing run of selected axes forms a single strided block.
+    Adjacent axes therefore use exactly the same line kernel as one axis. }
+  Tail := Last;
+  G.Width := 1;
+  while (Tail >= 0) and Selected[Tail] do
+  begin
+    G.Width := G.Width * FShape[Tail];
+    Dec(Tail);
+  end;
+  G.Blocks := N div G.Width;
+  SetLength(Retained, Length(FShape) - Length(Axes));
+  SetLength(G.Outer, Length(Axes) - (Last - Tail));
+  OuterCount := 0;
+  RetainedCount := 0;
+  Stride := 1;
+  for I := High(FShape) downto 0 do
+  begin
+    if I = Last then G.Step := Stride;
+    if FShape[I] > 1 then
     begin
-      if Peak > 1e288 then
-        while Scale * L.Width > 1 do Scale := Scale * 0.5;
-    end
-    else if Peak > 1e130 then Scale := IntPower(2, -600)
-    else if Peak < 1e-120 then Scale := IntPower(2, 700);
-    X := ScaledSum(FValues, Base, L.Width, L.Stride, Scale);
-    if Op <> rdSum then
-    begin
-      X := X / L.Width;
-      { A rounded average cannot exceed the magnitude of every input. }
-      if Abs(X) > Peak * Scale then
-        if X < 0 then X := -Peak * Scale else X := Peak * Scale;
-      if Op <> rdMean then
+      if not Selected[I] then
       begin
-        X := ScaledVariance(FValues, Base, L.Width, L.Stride, Scale, X,
-          Op in [rdSampleVariance, rdSampleStdDev]);
-        if Op in [rdPopulationStdDev, rdSampleStdDev] then X := Sqrt(X)
-        else X := Unscale(X, Scale);
+        Retained[RetainedCount].Extent := FShape[I];
+        Retained[RetainedCount].Stride := Stride;
+        Inc(RetainedCount);
+      end
+      else if I <= Tail then
+      begin
+        G.Outer[OuterCount].Extent := FShape[I];
+        G.Outer[OuterCount].Stride := Stride;
+        Inc(OuterCount);
       end;
     end;
-    Result.FValues[I] := Unscale(X, Scale);
+    Stride := Stride * FShape[I];
   end;
+  SetLength(Retained, RetainedCount);
+  SetLength(G.Outer, OuterCount);
+  case OuterCount of
+    0: G.BlockStep := 1;
+    1: G.BlockStep := G.Outer[0].Stride;
+    else G.BlockStep := 0;
+  end;
+  for I := 0 to Count - 1 do
+    Result.FValues[I] := GroupStatistic(FValues, G, OffsetAt(Retained, I), N, Op);
 end;
 
 function TDoubleNDArray.Sum(Axis: SizeInt; KeepDims: Boolean): TDoubleNDArray;
@@ -699,6 +857,43 @@ function TDoubleNDArray.SampleStandardDeviation(
   Axis: SizeInt; KeepDims: Boolean): TDoubleNDArray;
 begin
   Result := Reduce(Axis, KeepDims, rdSampleStdDev);
+end;
+
+
+function TDoubleNDArray.Sum(
+  const Axes: array of SizeInt; KeepDims: Boolean): TDoubleNDArray;
+begin
+  Result := ReduceAxes(Axes, KeepDims, rdSum);
+end;
+
+function TDoubleNDArray.Mean(
+  const Axes: array of SizeInt; KeepDims: Boolean): TDoubleNDArray;
+begin
+  Result := ReduceAxes(Axes, KeepDims, rdMean);
+end;
+
+function TDoubleNDArray.PopulationVariance(
+  const Axes: array of SizeInt; KeepDims: Boolean): TDoubleNDArray;
+begin
+  Result := ReduceAxes(Axes, KeepDims, rdPopulationVariance);
+end;
+
+function TDoubleNDArray.SampleVariance(
+  const Axes: array of SizeInt; KeepDims: Boolean): TDoubleNDArray;
+begin
+  Result := ReduceAxes(Axes, KeepDims, rdSampleVariance);
+end;
+
+function TDoubleNDArray.PopulationStandardDeviation(
+  const Axes: array of SizeInt; KeepDims: Boolean): TDoubleNDArray;
+begin
+  Result := ReduceAxes(Axes, KeepDims, rdPopulationStdDev);
+end;
+
+function TDoubleNDArray.SampleStandardDeviation(
+  const Axes: array of SizeInt; KeepDims: Boolean): TDoubleNDArray;
+begin
+  Result := ReduceAxes(Axes, KeepDims, rdSampleStdDev);
 end;
 
 end.

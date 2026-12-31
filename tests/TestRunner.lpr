@@ -20,6 +20,7 @@ uses
   , TestNDArrays
   , TestArrayReductions
   , TestAxisPermutation
+  , TestMultiAxis
   , TestDenseDecompositions
   , TestParallelMultiply
   , TestSparseMatrices

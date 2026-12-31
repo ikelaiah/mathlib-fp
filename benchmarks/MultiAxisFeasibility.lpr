@@ -20,6 +20,24 @@ begin
   end;
 end;
 
+function MultiAxis(const A: TDoubleNDArray; const Axes: array of SizeInt;
+  Keep: Boolean; Op: SizeInt): TDoubleNDArray;
+begin
+  {$ifdef PUBLIC_API}
+  case Op of
+    0: Result := A.Sum(Axes, Keep);
+    1: Result := A.Mean(Axes, Keep);
+    2: Result := A.PopulationVariance(Axes, Keep);
+    3: Result := A.SampleVariance(Axes, Keep);
+    4: Result := A.PopulationStandardDeviation(Axes, Keep);
+    5: Result := A.SampleStandardDeviation(Axes, Keep);
+    else raise Exception.Create('Invalid selector');
+  end;
+  {$else}
+  Result := A.ProbeReduce(Axes, Keep, Op);
+  {$endif}
+end;
+
 function Same(const A, B: TDoubleNDArray): Boolean;
 var
   D, E: TSizeIntArray;
@@ -93,14 +111,14 @@ begin
     begin
       Failed := False;
       try
-        B := A.ProbeReduce(Axes, Keep = 1, Op);
+        B := MultiAxis(A, Axes, Keep = 1, Op);
       except
         on ENDArrayError do Failed := True;
       end;
       OtherFailed := False;
       try
         if Count = 1 then C := SingleAxis(A, Axes[0], Op, Keep = 1)
-        else C := A.ProbeReduce(Reversed, Keep = 1, Op);
+        else C := MultiAxis(A, Reversed, Keep = 1, Op);
       except
         on ENDArrayError do OtherFailed := True;
       end;
@@ -119,9 +137,9 @@ begin
     [2,8, 2,5, 1.5,3, 14,20, 8,11, 4.5,6]);
   Rows := A.PermuteAxes([1,0,2]).Reshape([3,4]);
   for Op := 0 to 5 do
-    if not Same(A.ProbeReduce([0,2], False, Op), SingleAxis(Rows, 1, Op)) then
+    if not Same(MultiAxis(A, [0,2], False, Op), SingleAxis(Rows, 1, Op)) then
       raise Exception.Create('Trial statistics differ from 2.28');
-  Means := A.ProbeReduce([0,2], True, 1);
+  Means := MultiAxis(A, [0,2], True, 1);
   Centered := A.Subtract(Means);
   if not Same(Centered, TDoubleNDArray.FromValues([2,3,2],
     [-9,-3, -4.5,-1.5, -2.25,-0.75, 3,9, 1.5,4.5, 0.75,2.25])) then
@@ -175,7 +193,7 @@ var
   procedure Run;
   begin
     case Path of
-      Direct: B := A.ProbeReduce(Axes, False, Op);
+      Direct: B := MultiAxis(A, Axes, False, Op);
       Grouped:
         if Separated then
           B := SingleAxis(A.PermuteAxes([1,0,2]).Reshape([Channels, Trials * Samples]), 1, Op)

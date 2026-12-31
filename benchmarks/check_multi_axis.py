@@ -1,4 +1,4 @@
-"""Run private multi-axis probes against coordinate groups, NumPy and 2.28."""
+"""Check the prototype or public multi-axis API against coordinate groups, NumPy and 2.28."""
 import argparse
 import math
 import os
@@ -29,17 +29,20 @@ def replace_once(text, old, new):
     return text.replace(old, new)
 
 
-def compile_probe(folder, compiler, flags, fault=None):
-    # Only the throwaway unit gains access to the immutable value buffer.
-    unit = (SRC / UNIT).read_text()
-    impl = (HERE / "MultiAxisPrototype.inc").read_text()
-    if fault:
-        impl = replace_once(impl, *fault)
-    marker = "    function PermuteAxes("
-    unit = replace_once(unit, marker, """    function ProbeReduce(const Axes: array of SizeInt;
+def compile_probe(folder, compiler, flags, fault=None, library=False):
+    if library:
+        flags = [*flags, "-dPUBLIC_API"]
+    else:
+        # Only the throwaway unit gains access to the immutable value buffer.
+        unit = (SRC / UNIT).read_text()
+        impl = (HERE / "MultiAxisPrototype.inc").read_text()
+        if fault:
+            impl = replace_once(impl, *fault)
+        marker = "    function PermuteAxes("
+        unit = replace_once(unit, marker, """    function ProbeReduce(const Axes: array of SizeInt;
       Keep: Boolean; Operation: SizeInt): TDoubleNDArray;
 """ + marker)
-    (folder / UNIT).write_text(replace_once(unit, "\nend.\n", "\n" + impl + "\nend.\n"))
+        (folder / UNIT).write_text(replace_once(unit, "\nend.\n", "\n" + impl + "\nend.\n"))
     build = subprocess.run([compiler, "-B", "-FcUTF8", *flags, "-Fu.", f"-Fu{SRC}",
                             f"-Fu{HERE}", "-FU.", "-FE.", HERE / (NAME + ".lpr")],
                            cwd=folder, text=True, stdout=subprocess.PIPE, timeout=120)
@@ -306,7 +309,10 @@ def main():
     parser.add_argument("--compiler", default="fpc")
     parser.add_argument("--mutations", action="store_true")
     parser.add_argument("--skip-profile", action="store_true")
+    parser.add_argument("--library", action="store_true", help="test the public overloads")
     args = parser.parse_args()
+    if args.library and args.mutations:
+        parser.error("Use tools/check_multi_axis_mutations.py for public API faults")
     version, cpu = [subprocess.check_output([args.compiler, "-i" + flag], text=True).strip()
                     for flag in ("V", "TP")]
     high = (1 << (63 if "64" in cpu else 31)) - 1
@@ -319,7 +325,7 @@ def main():
     for mode, flags in MODES.items():
         print(mode, *flags)
         with tempfile.TemporaryDirectory() as tmp:
-            exe = compile_probe(Path(tmp), args.compiler, flags)
+            exe = compile_probe(Path(tmp), args.compiler, flags, library=args.library)
             verify(execute(exe, data, mode == "checked"), fixtures, oracle)
             if mode == "checked":
                 print("Zero unfreed blocks")
