@@ -1412,9 +1412,16 @@ from [channel, sample, trial] to [trial, sample, channel]. The
 buffer. See the [measurements](../../benchmarks/axis-permutation-2.28.md)
 and [qualification](../releases/2.28.0/qualification.md).
 
-## Next release: 2.29.0 — Scope under review
+## Next release: 2.29.0 — Multi-axis statistics under evaluation
 
-The next minor version has no committed scope or date.
+The [proposed workflow](../../tasks/plan-2.29.md) uses all trials and
+samples to estimate one mean and spread per sensor channel. In the
+[worked example](../../tasks/plan-2.29.md#reproduce-on-v2280), averaging
+trial variances gives 9 while the full channel variance is 45.
+The [feasibility study](../../tasks/todo-2.29.md#phase-1-feasibility)
+will compare direct traversal with the 2.28 permutation and reshape
+workflow. The decision depends on numerical accuracy, bounded storage
+and compatibility with single-axis calls. Scope and timing remain open.
 
 ## Deferred workflow scopes
 
