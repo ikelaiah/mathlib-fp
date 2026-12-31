@@ -1392,10 +1392,12 @@ samples and trials with the [Double array contract](../../tasks/spec-2.26.md).
 Matrix kernels and their shape checks are unchanged. See the
 [qualification results](../releases/2.26.0/qualification.md).
 
-## Next release: 2.27.0 — Scope under review
+## Next release: 2.27.0 — Array reductions under evaluation
 
-Review feedback on array calibration and the remaining proposals below
-before choosing the next workflow. Scope and timing remain open.
+The [proposed workflow](../../tasks/plan-2.27.md) centers each channel
+within a trial after calibration. The [feasibility study](../../benchmarks/array-reductions-2.27.md)
+tests one-axis reductions and retaining a singleton axis for broadcasting.
+The public API and release date remain open.
 
 ## Deferred workflow scopes
 

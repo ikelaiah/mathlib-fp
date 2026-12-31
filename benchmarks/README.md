@@ -1,5 +1,10 @@
 # Representative benchmarks
 
+The [2.27 array reduction study](array-reductions-2.27.md) compares
+direct axis traversal with exporting or reordering the input. The
+[driver](run_array_reduction_feasibility.py) checks the prototype against
+NumPy and exact rational fixtures.
+
 The [2.24 checkpoint study](checkpoints-2.24.md) tests restarting a
 streaming SOS filter and polyphase resampler in a separate process.
 Use [the driver](checkpoints/run.py) to test the public adapters,
