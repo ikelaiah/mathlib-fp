@@ -1,7 +1,8 @@
 # Representative benchmarks
 
-The [2.29 multi-axis study](multi-axis-2.29.md) compares a private
-prototype with grouping the data and reducing one axis. The
+The [2.29 multi-axis study](multi-axis-2.29.md) compares direct
+statistics with grouping the data and reducing one axis. Add `--library`
+to exercise the public overloads. The
 [driver](check_multi_axis.py) checks coordinate groups, NumPy results,
 rational moments, fault detection and storage.
 

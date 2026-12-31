@@ -1,15 +1,15 @@
 # 2.29.0 plan — Statistics across multiple array axes
 
-**Proposed scope.** Implement one operation family on immutable
+**Scope.** Implement one operation family on immutable
 `TDoubleNDArray` values. Compute a sum, mean, population or sample
 variance, or the corresponding standard deviation over a caller-supplied
 set of axes. The first workflow uses all trials and samples to estimate
 one baseline and spread per sensor channel. Keep the channel means
 aligned for subtraction from the original recording.
 
-[2.28.0](../docs/releases/2.28.0/release-notes.md) remains the stable
+[2.28.0](../docs/releases/2.28.0/release-notes.md) is the comparison
 baseline. The [feasibility study](../benchmarks/multi-axis-2.29.md) supports
-proceeding to API design. Public names, final scope and timing remain open.
+the [six public overloads](spec-2.29.md).
 
 ## Why this workflow
 
@@ -109,7 +109,12 @@ direct sample variance took 1.54 times the grouped median. Keep the
 existing reshape recipe documented for adjacent axes and for consumers
 that can reuse grouped data.
 
-Phase 2 must settle the API, verify source compatibility and decide how
-to share arithmetic with the one-axis reducer. The probe selector is
-internal to the experiment. Windows evidence remains in Phase 3. No
-library API or version has changed.
+## Integrated API
+
+[Example 65](../examples/65_channel_statistics.pas) uses axis lists
+on the existing method names. The [contract](spec-2.29.md) retains
+all previous declarations. A single-axis group starts directly at its
+base offset. For irregular layouts the implementation computes each
+additional block offset from its index. The [engineering results](../benchmarks/multi-axis-2.29.md#engineering-results)
+compare timing and memory with existing calls.
+See the [release checklist](todo-2.29.md).

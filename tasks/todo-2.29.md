@@ -17,16 +17,17 @@
 
 ## Phase 2 API and implementation
 
-- [ ] Write the contract for axes, shapes, iteration order, errors, size limits, ownership and accuracy. Check FPC 3.2.2 overload and method-reference compatibility against existing consumers. Compare the API preview with all 3,480 [2.28 declarations](../docs/reference/api/public-api-2.28.0.json).
-- [ ] Implement the accepted scope in [AlgebraLib.NDArrays](../src/AlgebraLib.NDArrays.pas) with no new runtime dependencies. Add FPCUnit coverage, Example 65 and an output contract for per-channel centering and spread. Include a case where trial means differ.
-- [ ] Update the [array guide](../docs/guides/domains/algebra.md), [task index](../docs/guides/tasks.md), [examples](../examples/README.md), [capability inventory](../docs/reference/capabilities.md) and [library comparison](../docs/guides/topics/comparison.md) alongside the implementation.
+- [x] Write the contract for axes, shapes, iteration order, errors, size limits, ownership and accuracy. Check FPC 3.2.2 overload and method-reference compatibility against existing consumers. Compare the API preview with all 3,480 [2.28 declarations](../docs/reference/api/public-api-2.28.0.json).
+- [x] Implement the accepted scope in [AlgebraLib.NDArrays](../src/AlgebraLib.NDArrays.pas) with no new runtime dependencies. Add FPCUnit coverage, Example 65 and an output contract for per-channel centering and spread. Include a case where trial means differ.
+- [x] Update the [array guide](../docs/guides/domains/algebra.md), [task index](../docs/guides/tasks.md), [examples](../examples/README.md), [capability inventory](../docs/reference/capabilities.md) and [library comparison](../docs/guides/topics/comparison.md) alongside the implementation.
 
 ## Phase 3 engineering evidence
 
-- [ ] Repeat reference, fault, timing and storage checks on Linux x86-64, Win64 and Win32. Compare existing single-axis behavior and performance with the baseline. Verify normal, optimized and checked suites, zero heap leaks, all examples, output contracts and clean Lazarus 4.8 consumers.
-- [ ] Publish reproducible measurements, numerical provenance and limitations. Integrate the targeted fault checks into release qualification and verify earlier version selection.
+- [x] Repeat reference, fault, timing and storage checks on Linux x86-64, Win64 and Win32. Compare existing single-axis behavior and performance with the baseline. Verify normal, optimized and checked suites, zero heap leaks, all examples, output contracts and clean Lazarus 4.8 consumers.
+- [x] Publish reproducible measurements, numerical provenance and limitations. Integrate the targeted fault checks into release qualification and verify earlier version selection.
 
 ## Phase 4 release
 
-- [ ] Prepare the reviewed API snapshot, changelog, release notes, support matrix, package version and evidence. Verify hosted CI, extracted Linux and Windows archives, checksums and offline documentation before marking the PR ready.
+- [x] Prepare the reviewed API snapshot, changelog, release notes, support matrix, package version and [evidence](../docs/releases/2.29.0/qualification.md).
+- [ ] Verify hosted CI, extracted Linux and Windows archives, checksums and offline documentation before marking the PR ready.
 - [ ] Follow [RELEASING.md](../RELEASING.md) through merge, final CI on main, tagging, stable publication and verification of tagged evidence, downloads and live documentation.

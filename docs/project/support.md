@@ -1,5 +1,12 @@
 # Supported platform matrix
 
+## Version 2.29.0 support for multi-axis statistics
+
+[Channel statistics](../releases/2.29.0/workflow-qualification.md) use
+all selected axes of a finite Double array. See the
+[engineering results](../../benchmarks/multi-axis-2.29.md#engineering-results)
+and [qualification](../releases/2.29.0/qualification.md).
+
 ## Version 2.28.0 support for axis permutation
 
 [Reorder recordings](../releases/2.28.0/workflow-qualification.md) on immutable

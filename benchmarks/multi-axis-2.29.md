@@ -1,6 +1,7 @@
 # Multi-axis statistics feasibility for 2.29.0
 
-**Recommendation.** Proceed to API design for the six proposed operations.
+**Phase 1 recommendation.** Proceed to API design for six operations.
+See the [engineering results](#engineering-results) for the released overloads.
 The [trial workflow](../tasks/plan-2.29.md#reproduce-on-v2280) gives
 population variance 45 for channel 0. Averaging trial variances gives 9.
 Across the planned 8 MiB separated input, direct reduction took 288 extra
@@ -22,7 +23,7 @@ and optimized (`-O3`) builds with `-B -FcUTF8`. Use `--skip-profile`
 to run just the correctness checks and `--compiler PATH` to select FPC.
 The selector in the temporary unit is private to this experiment.
 The library and [2.28 API](../docs/reference/api/public-api-2.28.0.json)
-are unchanged. NumPy is a development dependency.
+were unchanged during Phase 1. NumPy is a development dependency.
 
 ## Traversal and arithmetic
 
@@ -228,3 +229,117 @@ The two chained means are shown only on the mean row.
 | separated (65536, 8, 2) | Sample variance | 52.52 (43.82–88.35) | 34.01 (28.35–40.63) | — | — |
 | separated (65536, 8, 2) | Population SD | 53.99 (48.13–77.52) | 38.41 (36.26–41.05) | — | — |
 | separated (65536, 8, 2) | Sample SD | 45.08 (36.59–75.24) | 39.85 (33.24–44.60) | — | — |
+
+## Engineering results
+
+Run these from the root of the 2.29.0 tree. The first command builds the
+probe directly against the public overloads. The second runs the public
+test suite against isolated source faults. Run the third command from
+each release tree to compare the original one-axis calls.
+
+```sh
+python3 benchmarks/check_multi_axis.py --library
+python3 tools/check_multi_axis_mutations.py
+python3 benchmarks/run_array_reduction_feasibility.py --library
+```
+
+The [implementation](../src/AlgebraLib.NDArrays.pas) now shares one
+arithmetic kernel across both calling conventions. It encodes retained
+and outer selected axes as extents and strides, with the fastest dimension
+first. Irregular block offsets come from mixed-radix index arithmetic.
+There is no mutable cursor to rewind. Adjacent axes share the single
+line kernel directly, saving four allocations against the prototype
+in the Linux rank-three test.
+
+Both Linux builds reproduced the Phase 1 case counts and error maxima
+through the public overloads. The [nine targeted faults](../tools/check_multi_axis_mutations.py)
+include both trial averaging and an incorrect sample divisor. All nine
+were caught, as were the 12 legacy one-axis faults. The earlier
+[one-axis driver](run_array_reduction_feasibility.py) reported the
+same 66,848 checked values per build and maximum scaled error
+1.586 × 10⁻¹⁶ for 2.28.0 and 2.29.0.
+
+### Linux measurement details
+
+The public operation used 288 peak extra bytes in five allocations
+for [16,8,8192] over [0,2], including 64 bytes for results. Permuting
+and reshaping then reducing one axis used 8,388,928 bytes in nine
+allocations. For [16,64,1024], only the result payload grew, by 448
+bytes. For adjacent axes with eight outputs the peak fell from 320
+bytes in the prototype to 224 bytes. These allocation observations depend on the
+compiler, allocator and platform.
+
+### Existing one-axis calls
+
+The first integrated implementation calculated a block offset even
+for one line. After seeing slower one-axis timings we changed the
+shared kernel to consume the first line directly. The table compares
+2.28.0, the initial implementation and the revised one on [8,8192,16].
+It reports median process CPU milliseconds per call on Linux, in a
+separate run from the wall-clock tables.
+
+| Axis | Method | 2.28.0 | Initial | Revised |
+| ---: | --- | ---: | ---: | ---: |
+| 0 | Mean | 14.98 | 18.51 | 16.59 |
+| 0 | Population variance | 27.39 | 29.76 | 25.63 |
+| 1 | Mean | 14.27 | 15.05 | 13.98 |
+| 1 | Population variance | 20.84 | 21.64 | 20.67 |
+| 2 | Mean | 15.11 | 15.66 | 15.14 |
+| 2 | Population variance | 20.90 | 29.30 | 21.48 |
+
+For this diagnostic run use the [one-axis benchmark](ArrayReductionFeasibility.lpr)
+with `-O3`, Linux `CLOCK_PROCESS_CPUTIME_ID` and only `PublicMean`
+and `PublicVariance`. Run one pass of six calls per axis per process.
+Rotate the three builds over nine rounds. The revised median improved
+over the initial implementation on all six comparisons, though the
+axis-zero mean remained about 11% slower than 2.28.0. The ranges
+overlapped (13.11–22.90 ms in 2.28.0 and 13.84–22.99 ms in 2.29.0).
+All measured one-axis results still used two allocations. This test
+does not establish a general speedup.
+
+On [65536,8,2] over [0,2], the public sample variance took a median
+40.25 ms compared with 38.22 ms for grouping. Short blocks remain
+worth measuring for applications that can afford the extra copy.
+
+### Public API on three targets
+
+The [Windows job](https://github.com/ikelaiah/mathlib-fp/actions/runs/52966459042)
+used Lazarus 4.8 and FPC 3.2.2 on the hosted Windows runner.
+Both Windows targets passed the same checked and optimized references,
+storage checks, targeted faults and clean package consumers. These tables
+use five rotated batches per method. Times are median milliseconds per
+operation with the minimum and maximum in parentheses. Peak heap and
+allocation calls were measured separately. Compare methods within a row.
+
+| Target | Shape [trial, channel, sample] | Statistic | Direct bytes / calls | Grouped bytes / calls | Direct ms | Grouped ms |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| Linux | [16,8,1024] | Mean | 288 / 5 | 1,048,896 / 9 | 1.83 (1.27–2.04) | 2.52 (1.81–3.11) |
+| Linux | [16,8,1024] | Population variance | 288 / 5 | 1,048,896 / 9 | 2.80 (2.40–8.15) | 4.00 (3.39–5.54) |
+| Linux | [16,8,8192] | Mean | 288 / 5 | 8,388,928 / 9 | 13.99 (12.12–18.34) | 20.50 (18.77–27.23) |
+| Linux | [16,8,8192] | Population variance | 288 / 5 | 8,388,928 / 9 | 20.17 (19.80–21.39) | 25.29 (21.33–36.85) |
+| Linux | [16,64,1024] | Mean | 736 / 5 | 8,389,376 / 9 | 12.48 (11.62–14.66) | 24.15 (17.08–36.09) |
+| Linux | [16,64,1024] | Population variance | 736 / 5 | 8,389,376 / 9 | 32.38 (20.98–35.37) | 37.05 (31.16–46.86) |
+| Linux | [65536,8,2] | Mean | 288 / 5 | 8,388,928 / 9 | 20.53 (17.00–21.53) | 25.85 (24.93–38.85) |
+| Linux | [65536,8,2] | Population variance | 288 / 5 | 8,388,928 / 9 | 33.33 (30.76–35.42) | 34.50 (33.08–39.19) |
+| WIN64 | [16,8,1024] | Mean | 288 / 5 | 1,048,896 / 9 | 1.02 (1.01–1.02) | 1.26 (1.25–1.26) |
+| WIN64 | [16,8,1024] | Population variance | 288 / 5 | 1,048,896 / 9 | 1.52 (1.50–1.58) | 1.84 (1.77–2.08) |
+| WIN64 | [16,8,8192] | Mean | 288 / 5 | 8,388,928 / 9 | 8.16 (8.16–9.02) | 9.84 (9.78–10.10) |
+| WIN64 | [16,8,8192] | Population variance | 288 / 5 | 8,388,928 / 9 | 11.86 (11.84–11.93) | 13.59 (13.53–13.62) |
+| WIN64 | [16,64,1024] | Mean | 736 / 5 | 8,389,376 / 9 | 8.08 (8.07–8.20) | 9.92 (9.91–9.98) |
+| WIN64 | [16,64,1024] | Population variance | 736 / 5 | 8,389,376 / 9 | 12.12 (12.06–12.15) | 14.07 (14.04–14.15) |
+| WIN64 | [65536,8,2] | Mean | 288 / 5 | 8,388,928 / 9 | 8.92 (8.89–9.04) | 11.45 (11.29–11.87) |
+| WIN64 | [65536,8,2] | Population variance | 288 / 5 | 8,388,928 / 9 | 12.68 (12.67–12.74) | 15.20 (15.09–15.25) |
+| WIN32 | [16,8,1024] | Mean | 176 / 5 | 1,048,768 / 9 | 3.67 (3.66–3.70) | 3.92 (3.92–3.92) |
+| WIN32 | [16,8,1024] | Population variance | 176 / 5 | 1,048,768 / 9 | 6.16 (6.15–6.17) | 6.42 (6.40–6.55) |
+| WIN32 | [16,8,8192] | Mean | 176 / 5 | 8,388,800 / 9 | 29.27 (29.23–29.31) | 31.19 (31.10–31.33) |
+| WIN32 | [16,8,8192] | Population variance | 176 / 5 | 8,388,800 / 9 | 49.14 (49.02–49.47) | 51.06 (50.96–51.27) |
+| WIN32 | [16,64,1024] | Mean | 624 / 5 | 8,389,248 / 9 | 29.33 (29.32–29.52) | 31.62 (31.33–31.66) |
+| WIN32 | [16,64,1024] | Population variance | 624 / 5 | 8,389,248 / 9 | 49.40 (49.35–50.15) | 51.76 (51.50–51.84) |
+| WIN32 | [65536,8,2] | Mean | 176 / 5 | 8,388,800 / 9 | 33.87 (33.78–33.92) | 33.58 (33.53–33.62) |
+| WIN32 | [65536,8,2] | Population variance | 176 / 5 | 8,388,800 / 9 | 53.70 (53.70–53.91) | 53.46 (53.34–54.61) |
+
+Both checked Windows suites reported zero unfreed blocks. The maximum
+scaled error against the rational reference was 2.214 × 10⁻¹⁶ on Win64
+and 2.212 × 10⁻¹⁶ on Win32. The maximum scaled difference from NumPy
+was 4.190 × 10⁻¹⁶ on both. All three targets agreed on the trial
+workflow, output shapes and rejection cases.

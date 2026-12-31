@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "release": "2.28.0",
+  "release": "2.29.0",
   "support_matrix": "docs/project/support.md",
   "portability_evidence": "docs/releases/1.9.6/portability-evidence.json",
   "migration_rehearsal": "docs/releases/1.9.7/migration-rehearsal.json",
@@ -110,6 +110,20 @@
       "tests": "tests/TestNDArrays.pas",
       "example": "examples/62_array_calibration.pas",
       "limitations": ["copying positive-step slices", "no type promotion"]
+    },
+    {
+      "family": "multi_axis_reductions",
+      "unit": "AlgebraLib.NDArrays",
+      "entry_points": ["TDoubleNDArray"],
+      "maturity": "stable",
+      "scalars": ["double"],
+      "shapes": ["row_major_nd", "multiple_axes", "keep_dims", "scalar_result"],
+      "complexity": "O(R * (1 + M + K)) worst-case time and O(R) auxiliary storage for M inputs, K outputs and rank R",
+      "accuracy": "compensated sum and corrected central moments across the full group",
+      "docs": "docs/guides/domains/algebra.md",
+      "tests": "tests/TestMultiAxis.pas",
+      "example": "examples/65_channel_statistics.pas",
+      "limitations": ["finite inputs", "distinct zero-based axes", "no multi-axis extrema or index tuples"]
     },
     {
       "family": "axis_permutation",

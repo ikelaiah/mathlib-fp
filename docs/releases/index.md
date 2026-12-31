@@ -2,7 +2,15 @@
 
 Release notes, qualification records, audits, manifests, and machine-readable evidence are grouped by release.
 
-## 2.28.0 — current stable release
+## 2.29.0 — current stable release
+
+- [Release notes](2.29.0/release-notes.md) and [review notes](2.29.0/pr-notes.md)
+- [Qualification](2.29.0/qualification.md) and [Channel statistics workflow](2.29.0/workflow-qualification.md)
+- [API reference](../reference/api/reference-2.29.0.md) and [snapshot](../reference/api/public-api-2.29.0.json)
+- [Numerical catalogue](2.29.0/numerical-evidence.json) and [provenance](2.29.0/numerical-evidence-provenance.md)
+- [Performance contract](2.29.0/performance-evidence.json) and [Multi-axis measurements](../../benchmarks/multi-axis-2.29.md)
+
+## 2.28.0 — Axis permutation
 
 - [Release notes](2.28.0/release-notes.md) and [review notes](2.28.0/pr-notes.md)
 - [Qualification](2.28.0/qualification.md) and [Axis permutation workflow](2.28.0/workflow-qualification.md)
