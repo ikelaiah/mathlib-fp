@@ -217,6 +217,7 @@ vector arithmetic is new public API and belongs to 1.4.0.
 | 2.27.0 | Single-axis array reductions | Center each channel within a trial and find its peak sample |
 | 2.28.0 | Axis permutation | Convert channel-first recordings into trial matrices |
 | 2.29.0 | Multi-axis statistics | Compute a channel baseline and spread across trials and samples |
+| 2.29.1 | Small upper tails | Preserve small gamma and chi-squared probabilities when the CDF rounds to one |
 | 3.0.0 (unassigned major gate) | Compatibility review | A deliberate API migration only where previously announced breaking changes are still needed |
 
 The 2.1 and 2.2 scopes shipped in 2.2.0, stiff integration shipped in 2.3.0,
@@ -1413,7 +1414,7 @@ from [channel, sample, trial] to [trial, sample, channel]. The
 buffer. See the [measurements](../../benchmarks/axis-permutation-2.28.md)
 and [qualification](../releases/2.28.0/qualification.md).
 
-## Previous published stable release: 2.29.0 — Multi-axis statistics
+## Previous release: 2.29.0 — Multi-axis statistics
 
 [Example 65](../../examples/65_channel_statistics.pas) estimates a mean
 and spread per channel across trials and samples. The [API](../../tasks/spec-2.29.md)
@@ -1421,12 +1422,13 @@ retains the existing one-axis calls. See the
 [engineering results](../../benchmarks/multi-axis-2.29.md#engineering-results)
 and [qualification](../releases/2.29.0/qualification.md).
 
-## Release candidate target: 2.29.1 — Small upper tails
+## Previous release: 2.29.1 — Small upper tails
 
-The [patch](../releases/2.29.1/release-notes.md) addresses the first
-row of the p-value study below. It preserves the existing public API.
-[Qualification](../releases/2.29.1/qualification.md) takes priority over
-the proposed minor feature.
+The [patch](../releases/2.29.1/release-notes.md) preserves representable
+gamma and chi-squared upper tails with the existing 2.29.0 API. For a
+statistic of 100 and two degrees of freedom, the p-value is about
+1.93 × 10⁻²². See [Example 7](../../examples/07_probability.pas) and
+[qualification on Linux, Win64 and Win32](../releases/2.29.1/qualification.md).
 
 ## Next release: 2.30.0 — Scope under review
 
@@ -1436,13 +1438,10 @@ for feasibility testing. This would let callers distinguish very small
 p-values when both probabilities fall below the range of `Double`.
 The next minor version has no committed scope or date.
 
-**Correctness comes first.** On 2.29.0, a [chi-squared test](../guides/domains/probability.md#common-mistakes)
-with statistic 100 and two degrees of freedom returns zero for a
-representable p-value of about 1.93 × 10⁻²². Prioritize a compatible
-2.29.1 correction to the existing gamma and chi-squared survival functions
-under the [maintenance policy](governance.md#2x-maintenance-policy).
-Require independent tail checks and supported-target evidence before
-advancing the minor feature. The 3.0.0 compatibility review remains unassigned.
+The [2.29.1 correction](../guides/domains/probability.md#common-mistakes)
+resolves the first row of the study below. The other two rows illustrate
+the remaining limit of ordinary probabilities. The 3.0.0 compatibility
+review remains unassigned.
 
 ### Post-2.29 priority review
 
@@ -1492,9 +1491,9 @@ scope only. This review made no cross-library accuracy or speed measurements.
 
 | Priority | Candidate | Decision and evidence that would change it |
 | --- | --- | --- |
-| 1 | Correctness and portability | Reproduce the first row on Win64 and Win32. Correct the existing survival functions and the downstream p-value before new feature work. |
+| 1 | Correctness and portability | Completed in 2.29.1. Keep the small-tail and contingency-table regression checks on supported targets. |
 | 2 | Statistical inference | Test direct log upper tails for gamma and chi-squared distributions. The last two rows give a concrete reporting task that ordinary probabilities cannot complete. Include nonintegral gamma shapes so the study goes beyond the two-degree shortcut. |
-| 3 | First-use guidance | Explain which tail to use in [Example 7](../../examples/07_probability.pas) and how to report a tiny p-value. Test the instructions from a clean download before considering a new convenience unit. |
+| 3 | First-use guidance | [Example 7](../../examples/07_probability.pas) now prints the upper tail in scientific notation. Check the instructions from a clean download before considering a new convenience unit. |
 | 4 | Linear algebra and solvers | mrMath offers dense decompositions. Our compact SVD and largest-magnitude partial eigensolvers leave other spectral targets open. Revisit a targeted solver with a real matrix, required eigenpairs, residual tolerance and a memory budget the existing paths exceed. |
 | 5 | Optimization and scientific computing | DMath and LMath cover optimization and differential equations. Our [dense constraints](../guides/domains/optimization.md#constrained-optimization) and dense stiff ODE solver have scale limits. Require a constrained model or stiff system with a reference solution and a measured failure of the dense path. |
 | 6 | Array coverage and performance | numerik offers slicing and broadcasting. Releases 2.26–2.29 already cover calibration through channel statistics. Require a recording that needs joint extrema or exceeds the copy budget before adding more array operations. Recheck the timing evidence below before changing a kernel. |
@@ -1522,8 +1521,8 @@ monitoring. Neither measurement establishes a persistent regression.
   degrees of freedom. Preserve the inference record and the portable
   Pascal runtime.
 - **Scope decision.** Advance only if this works across supported targets
-  with a documented accuracy range and failure behavior. Otherwise ship
-  the correction independently and reopen minor selection. Apply the
+  with a documented accuracy range and failure behavior. Otherwise
+  reopen minor selection. Apply the
   [contribution gate](governance.md#contribution-gate-for-new-domains)
   before implementation. Public names, other distributions, inverse tails
   and survival analysis remain outside this review.

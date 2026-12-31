@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://www.freepascal.org/"><img alt="Free Pascal 3.2.2+" src="https://img.shields.io/badge/Free%20Pascal-3.2.2+-blue.svg"></a>
   <a href="https://www.lazarus-ide.org/"><img alt="Lazarus 4.8+" src="https://img.shields.io/badge/Lazarus-4.8+-blue.svg"></a>
-  <img alt="Version 2.29.1 release candidate" src="https://img.shields.io/badge/version-2.29.1--rc-blue.svg">
+  <img alt="Version 2.29.1" src="https://img.shields.io/badge/version-2.29.1-brightgreen.svg">
   <a href="https://github.com/ikelaiah/mathlib-fp/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/ikelaiah/mathlib-fp/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE.md"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-yellow.svg"></a>
   <a href="https://ikelaiah.github.io/fp-toolkit/"><img alt="Part of FP Toolkit" src="https://img.shields.io/badge/part%20of-FP%20Toolkit-1D3EC2.svg"></a>
@@ -27,14 +27,12 @@
   release-qualified automated suite.
 
 > [!NOTE]
-> **2.29.1 release candidate** on `release/2.29.1` corrects small gamma
-> and chi-squared upper tails. See the [candidate notes](docs/releases/2.29.1/release-notes.md).
-> The downloads below are for the published stable release **2.29.0**.
-
-> **New in 2.29.0** — [Reduce multiple axes](docs/guides/domains/algebra.md#reduce-multiple-axes) with calls such as `A.Mean([0,2], True)`.
-> [Example 65](examples/65_channel_statistics.pas) computes each channel’s mean and spread across trials.
-> See the [release notes](docs/releases/2.29.0/release-notes.md) and
-> [Pascal library comparison](docs/guides/topics/comparison.md#choosing-for-a-sensor-workflow).
+> **Fixed in 2.29.1** — Gamma and chi-squared survival functions now preserve small
+> upper-tail probabilities. For example, `ChiSquaredSurvival(100, 2)`
+> returns about 1.93 × 10⁻²² where 2.29.0 returned zero.
+> See [Example 7](examples/07_probability.pas), the
+> [release notes](docs/releases/2.29.1/release-notes.md) and the
+> [Pascal library comparison](docs/guides/topics/comparison.md#small-p-values).
 
 ## 🚀 Quick start
 
@@ -45,7 +43,7 @@ domain.
 Get the source directly with git:
 
 ```bash
-git clone --depth 1 --branch v2.29.0 \
+git clone --depth 1 --branch v2.29.1 \
   https://github.com/ikelaiah/mathlib-fp.git
 ```
 
@@ -53,28 +51,28 @@ or as a source archive with `wget`:
 
 ```bash
 wget \
-  https://github.com/ikelaiah/mathlib-fp/archive/refs/tags/v2.29.0.tar.gz
+  https://github.com/ikelaiah/mathlib-fp/archive/refs/tags/v2.29.1.tar.gz
 ```
 
 or with `curl`:
 
 ```bash
 curl -L -o mathlib-fp.tar.gz \
-  https://github.com/ikelaiah/mathlib-fp/archive/refs/tags/v2.29.0.tar.gz
+  https://github.com/ikelaiah/mathlib-fp/archive/refs/tags/v2.29.1.tar.gz
 ```
 
 > No package manager or install step is required for direct source use; add
 > `src/` to the Free Pascal unit path, for example `fpc -Fusrc ...`.
 
 Direct source use is canonical. The
-[2.29.0 release page](https://github.com/ikelaiah/mathlib-fp/releases/tag/v2.29.0)
+[2.29.1 release page](https://github.com/ikelaiah/mathlib-fp/releases/tag/v2.29.1)
 is the source of published stable `.zip`, `.tar.gz`, offline documentation,
 and checksum artifacts.
 
-The release provides a [checksummed source tarball](https://github.com/ikelaiah/mathlib-fp/releases/download/v2.29.0/mathlib-fp-2.29.0.tar.gz)
-with its [SHA-256 sidecar](https://github.com/ikelaiah/mathlib-fp/releases/download/v2.29.0/mathlib-fp-2.29.0.tar.gz.sha256),
-and a [source ZIP](https://github.com/ikelaiah/mathlib-fp/releases/download/v2.29.0/mathlib-fp-2.29.0.zip)
-with its [SHA-256 sidecar](https://github.com/ikelaiah/mathlib-fp/releases/download/v2.29.0/mathlib-fp-2.29.0.zip.sha256).
+The release provides a [checksummed source tarball](https://github.com/ikelaiah/mathlib-fp/releases/download/v2.29.1/mathlib-fp-2.29.1.tar.gz)
+with its [SHA-256 sidecar](https://github.com/ikelaiah/mathlib-fp/releases/download/v2.29.1/mathlib-fp-2.29.1.tar.gz.sha256),
+and a [source ZIP](https://github.com/ikelaiah/mathlib-fp/releases/download/v2.29.1/mathlib-fp-2.29.1.zip)
+with its [SHA-256 sidecar](https://github.com/ikelaiah/mathlib-fp/releases/download/v2.29.1/mathlib-fp-2.29.1.zip.sha256).
 These checksum-bearing archives have repository files at their root; extract
 into a new directory, then add `src/` to the compiler unit path.
 

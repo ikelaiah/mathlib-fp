@@ -1,6 +1,6 @@
 # Release maintenance view
 
-The 2.29.1 candidate keeps the 2.29.0 API baseline. The example catalogue
+Version 2.29.1 keeps the 2.29.0 API baseline. The example catalogue
 includes [Example 65](../../examples/65_channel_statistics.pas).
 They are not a scorecard or a substitute for numerical and platform evidence.
 

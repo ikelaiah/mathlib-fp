@@ -1,6 +1,6 @@
 # Supported platform matrix
 
-## Version 2.29.1 release candidate
+## Version 2.29.1 support for small upper tails
 
 The [small p-value correction](../releases/2.29.1/workflow-qualification.md)
 keeps the 2.29.0 platform and compiler requirements. See the

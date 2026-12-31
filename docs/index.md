@@ -20,7 +20,7 @@ Version 2.26.0 adds [multidimensional calibration](guides/domains/algebra.md#cal
 
 Version 2.29.0 adds [multi-axis statistics](guides/domains/algebra.md#reduce-multiple-axes).
 
-The [2.29.1 candidate](releases/2.29.1/release-notes.md) corrects small
+[Version 2.29.1](releases/2.29.1/release-notes.md) corrects small
 gamma and chi-squared upper tails.
 
 Consult the [2.29.0 API reference](reference/api/reference-2.29.0.md),

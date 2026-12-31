@@ -1,8 +1,8 @@
-# 2.29.1 candidate qualification
+# 2.29.1 qualification
 
-Compare the public declarations against the [2.29.0 baseline](../../reference/api/public-api-2.29.0.json).
-Run [the reference checks](numerical-evidence-provenance.md) in checked
-and optimized builds and verify the [two-row contingency test](workflow-qualification.md).
+All 3,486 public declarations match the [2.29.0 baseline](../../reference/api/public-api-2.29.0.json).
+Checked and optimized builds passed [the reference checks](numerical-evidence-provenance.md)
+and the [two-row contingency test](workflow-qualification.md).
 The reference grid includes 74 results that are subnormal or zero.
 The relative error column covers normal results only.
 
@@ -13,18 +13,22 @@ The relative error column covers normal results only.
 | Win32 | 864 | 7.31 × 10⁻¹⁴ |
 
 The [Windows reference job](https://github.com/ikelaiah/mathlib-fp/actions/runs/53050479954)
-runs the same driver with Win64 and Win32 compilers. See the
-[candidate pull request](https://github.com/ikelaiah/mathlib-fp/pulls?q=is%3Apr+head%3Arelease%2F2.29.1)
-for target-specific results and the verified archive digests.
+ran the same driver with Win64 and Win32 compilers. Each build
+also passed 113 probability and applied numerics tests.
 
 ## Clean archives
 
-Run the [release procedure](../../../RELEASING.md) from extracted
-Linux and Windows archives. Check 1,221 tests per profile, clean heap
-reports, 66 examples, 47 example output contracts, the numerical fault
-checks and the [performance contract](performance-evidence.json).
-Check [Example 7](../../../examples/07_probability.pas) for a positive
-p-value near 1.93 × 10⁻²². Verify archive and offline manual checksums
-and retain both qualification bundles with the exact candidate commit.
-The [hosted runs](https://github.com/ikelaiah/mathlib-fp/actions/workflows/release-qualification.yml)
-record the outcomes for each commit.
+The [qualification run](https://github.com/ikelaiah/mathlib-fp/actions/runs/53050519310)
+for `69bf598` passed 209 Linux checks and 210 Windows checks. The
+[artifact audit](https://github.com/ikelaiah/mathlib-fp/actions/runs/53052873601)
+verified the source and manual checksums, 1,221 tests per profile, clean
+heap reports, 66 examples, 47 output contracts and 39 numerical fault
+injections. All 34 [performance rows](performance-evidence.json) passed
+on both targets. [Example 7](../../../examples/07_probability.pas)
+printed a p-value near 1.93 × 10⁻²² on both platforms.
+
+[PR #103](https://github.com/ikelaiah/mathlib-fp/pull/103) records the
+checks and archive digests for the release branch. Each archive identifies
+its source commit. Use the [release procedure](../../../RELEASING.md)
+and the [tagged runs](https://github.com/ikelaiah/mathlib-fp/actions?query=branch%3Av2.29.1)
+to verify the published packages separately.

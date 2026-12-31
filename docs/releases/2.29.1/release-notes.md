@@ -1,4 +1,4 @@
-# mathlib-fp 2.29.1 release candidate
+# mathlib-fp 2.29.1
 
 ## Small gamma and chi-squared probabilities
 
@@ -18,4 +18,4 @@ number of decimal places can still erase the tail.
 This patch retains the existing input validation, iteration limit and
 `Double` range. It adds no log-probability API. See the
 [accuracy checks](numerical-evidence-provenance.md) and
-[qualification procedure](qualification.md).
+[qualification results](qualification.md).
