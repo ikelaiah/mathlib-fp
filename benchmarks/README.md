@@ -1,5 +1,10 @@
 # Representative benchmarks
 
+The [2.29 multi-axis study](multi-axis-2.29.md) compares a private
+prototype with grouping the data and reducing one axis. The
+[driver](check_multi_axis.py) checks coordinate groups, NumPy results,
+rational moments, fault detection and storage.
+
 The [2.28 axis permutation study](axis-permutation-2.28.md) compares
 block copies, adjacent swaps and a public gather. Its [driver](check_axis_permutation.py)
 checks each output word against NumPy and coordinate enumeration.

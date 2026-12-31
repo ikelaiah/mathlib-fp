@@ -7,13 +7,13 @@
 
 ## Phase 1 feasibility
 
-- [ ] Build a private Pascal probe for direct traversal. Compare with `PermuteAxes`, `Reshape` and one-axis reduction. Include reshape alone for contiguous groups and chained means for equal-sized groups.
-- [ ] Enumerate ranks 1–4, extents 0–3 and every nonempty axis subset (4,340 shape/subset pairs). Exercise both `KeepDims` settings, reversed lists, singleton and all-axis cases, unequal extents and rank 32. Compare every shape and value with independent coordinate grouping and [NumPy](https://numpy.org/doc/stable/reference/generated/numpy.var.html) using explicit divisors on valid inputs.
-- [ ] Require exact agreement for the baseline table and centered data. Use rational sums and centered moments for cancellation, large offsets, tiny spreads and range boundaries. Apply the [2.27 error budget](../docs/releases/2.27.0/numerical-evidence.json) and separate relative checks for tiny nonzero results. Verify order independence and agreement with existing one-axis calls.
-- [ ] Test invalid lists, invalid records, scalars and nonfinite values. For [2,0,3], distinguish reducing [0,2] (no groups) from [0,1] (three empty groups). Test N = 1, output byte overflow after removing a zero extent and huge empty shapes without forming overflowing strides.
-- [ ] In checked and optimized builds inject wrong strides, reversed retained dimensions, averaged trial variances, the wrong sample divisor and lost compensation. Require each fault to fail a named check.
-- [ ] Profile [16,8,S] over [0,2] and [8,16,S] over [1,2] at S = 1,024 and 8,192 (1 and 8 MiB). Keep eight outputs. Separately vary output count to detect per-group allocations. Record peak extra bytes, allocation calls and median/range over at least five rotated timing batches per method. Require no input-sized temporary and no allocation per group.
-- [ ] Record commands, compiler flags, hardware, error maxima, memory and timing results. Apply the [decision criteria](plan-2.29.md#feasibility-decision) before committing to an API.
+- [x] Build a [private Pascal probe](../benchmarks/MultiAxisFeasibility.lpr) for direct traversal. Compare with `PermuteAxes`, `Reshape` and one-axis reduction. Include reshape alone for contiguous groups and chained means for equal-sized groups.
+- [x] Enumerate ranks 1–4, extents 0–3 and every nonempty axis subset (4,340 shape/subset pairs). Exercise both `KeepDims` settings, reversed lists, singleton and all-axis cases, unequal extents and rank 32. Compare every shape and value with independent coordinate grouping and [NumPy](https://numpy.org/doc/stable/reference/generated/numpy.var.html) using explicit divisors on valid inputs.
+- [x] Require exact agreement for the baseline table and centered data. Use rational sums and centered moments for cancellation, large offsets, tiny spreads and range boundaries. Apply the [2.27 error budget](../docs/releases/2.27.0/numerical-evidence.json) and separate relative checks for tiny nonzero results. Verify order independence and agreement with existing one-axis calls.
+- [x] Test invalid lists, invalid records, scalars and nonfinite values. For [2,0,3], distinguish reducing [0,2] (no groups) from [0,1] (three empty groups). Test N = 1, output byte overflow after removing a zero extent and huge empty shapes without forming overflowing strides.
+- [x] In checked and optimized builds inject wrong strides, reversed retained dimensions, averaged trial variances, the wrong sample divisor and lost compensation. Require each fault to fail a named check.
+- [x] Profile [16,8,S] over [0,2] and [8,16,S] over [1,2] at S = 1,024 and 8,192 (1 and 8 MiB). Keep eight outputs. Separately vary output count to detect per-group allocations. Record peak extra bytes, allocation calls and median/range over at least five rotated timing batches per method. Require no input-sized temporary and no allocation per group.
+- [x] Record [commands, compiler flags, hardware, error maxima, memory and timing results](../benchmarks/multi-axis-2.29.md). Apply the [decision criteria](plan-2.29.md#feasibility-decision) before committing to an API.
 
 ## Phase 2 API and implementation
 

@@ -1,6 +1,6 @@
 # 2.29.0 plan — Statistics across multiple array axes
 
-**Recommendation.** Evaluate one operation family on immutable
+**Proposed scope.** Implement one operation family on immutable
 `TDoubleNDArray` values. Compute a sum, mean, population or sample
 variance, or the corresponding standard deviation over a caller-supplied
 set of axes. The first workflow uses all trials and samples to estimate
@@ -8,8 +8,8 @@ one baseline and spread per sensor channel. Keep the channel means
 aligned for subtraction from the original recording.
 
 [2.28.0](../docs/releases/2.28.0/release-notes.md) remains the stable
-baseline. The [checklist](todo-2.29.md) starts with a private feasibility
-study. Public names, release scope and timing remain open.
+baseline. The [feasibility study](../benchmarks/multi-axis-2.29.md) supports
+proceeding to API design. Public names, final scope and timing remain open.
 
 ## Why this workflow
 
@@ -92,15 +92,24 @@ workaround. They measure no proposed implementation.
 
 ## Feasibility decision
 
-Compare direct traversal using rank-dependent coordinates and strides
-with grouping by permutation and reshape. Reuse the existing single-axis
-path where possible. Test individual operations without timing setup,
-reference generation or the final broadcast subtraction.
+**Proceed to Phase 2.** The [private prototype](../benchmarks/MultiAxisPrototype.inc)
+met the [Phase 1 checks](todo-2.29.md#phase-1-feasibility) in checked
+and optimized Linux x86-64 builds. Across 4,374 cases the largest scaled
+error against the rational reference was 2.214 × 10⁻¹⁶ (rounded).
+The [measurements](../benchmarks/multi-axis-2.29.md#what-the-measurements-support)
+show rank-dependent working storage. Reducing [16,8,8192] over [0,2]
+used 288 extra heap bytes including the eight results. Permuting to
+group the observations first used 8,388,928 bytes.
 
-Proceed only if the [Phase 1 checks](todo-2.29.md#phase-1-feasibility)
-establish correct group statistics, stable numerical behavior and
-auxiliary storage bounded by rank beyond the result. Report timing
-tradeoffs and review any slowdown against the best applicable 2.28
-route. If the direct path needs an input-sized temporary or cannot
-preserve the numerical contract, defer it and document the working
-2.28 recipe. No release date or version change follows from planning.
+Use the existing numerical rules and one-axis path for adjacent axes.
+For separated axes, preserve source order and carry compensation across
+blocks. Keep the general coordinate traversal for irregular layouts.
+Review short-block performance before integration. For [65536,8,2],
+direct sample variance took 1.54 times the grouped median. Keep the
+existing reshape recipe documented for adjacent axes and for consumers
+that can reuse grouped data.
+
+Phase 2 must settle the API, verify source compatibility and decide how
+to share arithmetic with the one-axis reducer. The probe selector is
+internal to the experiment. Windows evidence remains in Phase 3. No
+library API or version has changed.
