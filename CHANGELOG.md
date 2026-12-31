@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [2.29.1] - Release candidate
+
+### Fixed
+
+- `TProbabilityKit.GammaSurvival` and `ChiSquaredSurvival` retain small
+  upper-tail probabilities when the CDF rounds to one. This also corrects
+  zero p-values from `TInferenceKit.ChiSquareContingency` on strongly
+  associated tables. [Example 7](examples/07_probability.pas) shows how
+  to report a small p-value without rounding it to zero.
+
 ## [2.29.0] - 2026-12-31
 
 ### Added

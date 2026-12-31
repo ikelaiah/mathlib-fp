@@ -88,6 +88,10 @@ not imply that uncertainty was identifiable.
 | Family-wise p-value control | `AdjustBonferroni` | adjusted p-values in input order |
 | False-discovery-rate control | `AdjustBenjaminiHochberg` | monotone BH adjusted p-values in input order |
 
+For a small `ChiSquareContingency` p-value, report the statistic and
+degrees of freedom as well. See the [two-row example](../../releases/2.29.1/workflow-qualification.md)
+for a case where 2.29.0 returned zero.
+
 All test records include the statistic, p-value, degrees of freedom where
 applicable, and an effect size. T-test records also include a confidence
 interval. These are two-sided tests. The Mann-Whitney p-value uses the

@@ -203,7 +203,7 @@ type
     { CDF: P(X <= x), computed via regularised incomplete gamma function. }
     class function GammaCDF(const X, Alpha, Beta: Double; ADecimals: Integer = -1): Double; static;
 
-    { Survival: regularised upper incomplete gamma Q(Alpha, Beta * X). }
+    { Survival: P(X > x) = 1 - CDF. }
     class function GammaSurvival(const X, Alpha, Beta: Double; ADecimals: Integer = -1): Double; static;
 
     { Mean = Alpha / Beta }

@@ -1,5 +1,11 @@
 # Supported platform matrix
 
+## Version 2.29.1 release candidate
+
+The [small p-value correction](../releases/2.29.1/workflow-qualification.md)
+keeps the 2.29.0 platform and compiler requirements. See the
+[per-target evidence](../releases/2.29.1/qualification.md).
+
 ## Version 2.29.0 support for multi-axis statistics
 
 [Channel statistics](../releases/2.29.0/workflow-qualification.md) use

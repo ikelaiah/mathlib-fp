@@ -1413,13 +1413,20 @@ from [channel, sample, trial] to [trial, sample, channel]. The
 buffer. See the [measurements](../../benchmarks/axis-permutation-2.28.md)
 and [qualification](../releases/2.28.0/qualification.md).
 
-## Previous release: 2.29.0 — Multi-axis statistics
+## Previous published stable release: 2.29.0 — Multi-axis statistics
 
 [Example 65](../../examples/65_channel_statistics.pas) estimates a mean
 and spread per channel across trials and samples. The [API](../../tasks/spec-2.29.md)
 retains the existing one-axis calls. See the
 [engineering results](../../benchmarks/multi-axis-2.29.md#engineering-results)
 and [qualification](../releases/2.29.0/qualification.md).
+
+## Release candidate target: 2.29.1 — Small upper tails
+
+The [patch](../releases/2.29.1/release-notes.md) addresses the first
+row of the p-value study below. It preserves the existing public API.
+[Qualification](../releases/2.29.1/qualification.md) takes priority over
+the proposed minor feature.
 
 ## Next release: 2.30.0 — Scope under review
 
@@ -1466,7 +1473,7 @@ builds on Linux x86-64 gave these results with default rounding.
 `ChiSquaredSurvival(100, 2)` and `GammaSurvival(50, 1, 1)` also returned
 zero. `ExponentialSurvival(50, 1)` agreed with the first row's analytical
 value, evaluated independently using 60-digit decimal arithmetic.
-Windows reproduction is pending.
+See the [patch qualification](../releases/2.29.1/qualification.md) for Windows checks.
 
 The first row exposes a defect. Both survival functions subtract a
 [rounded lower tail](../../src/ProbabilityLib.Distributions.pas) from one.

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "release": "2.29.0",
+  "release": "2.29.1",
   "support_matrix": "docs/project/support.md",
   "portability_evidence": "docs/releases/1.9.6/portability-evidence.json",
   "migration_rehearsal": "docs/releases/1.9.7/migration-rehearsal.json",
@@ -9,6 +9,20 @@
   "provenance_audit": "docs/releases/1.9.9/provenance-audit.json",
   "api_snapshot_final": "docs/releases/1.9.9/api-snapshot-final.json",
   "capabilities": [
+    {
+      "family": "gamma_chi_squared_survival",
+      "unit": "ProbabilityLib.Distributions",
+      "entry_points": ["TProbabilityKit.GammaSurvival", "TProbabilityKit.ChiSquaredSurvival"],
+      "maturity": "stable",
+      "scalars": ["double"],
+      "shapes": ["scalar"],
+      "complexity": "Bounded series or continued fraction with constant storage",
+      "accuracy": "Relative checks for small normal probabilities and absolute checks for subnormals",
+      "docs": "docs/guides/domains/probability.md",
+      "tests": "tests/TestProbabilityLib.pas",
+      "example": "examples/07_probability.pas",
+      "limitations": ["finite inputs", "positive shape and rate or positive degrees of freedom", "Double underflow", "iteration limit"]
+    },
     {
       "family": "exact_integer_rational",
       "unit": "MathBase.ExactArithmetic",

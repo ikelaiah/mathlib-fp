@@ -444,13 +444,14 @@ No other external libraries required.
 
 - **Pick the correct tail.** Use `Survival` for `P(X > x)`. Subtracting a
   rounded CDF from one can erase a small probability.
-- **Check small p-values in 2.29.0.** `GammaSurvival` and `ChiSquaredSurvival`
-  still use this subtraction internally. For example,
-  `ChiSquaredSurvival(100, 2)` returns zero even though the upper tail is
-  `exp(-50)`, about 1.93 × 10⁻²². This also affects `ChiSquareContingency`.
-  Retain the statistic and degrees of freedom if a p-value prints as zero.
-  For two degrees of freedom, the exact upper-tail formula is `exp(-X/2)`
-  for nonnegative `X`.
+- **Keep small p-values visible.** With the 2.29.1 correction,
+  `ChiSquaredSurvival(100, 2)` returns about 1.93 × 10⁻²².
+  In 2.29.0 this returned zero. `GammaSurvival` and the p-value from
+  `ChiSquareContingency` share the [correction](../../releases/2.29.1/workflow-qualification.md).
+  Leave `ADecimals` at −1 and print in scientific notation as in
+  [Example 7](../../../examples/07_probability.pas). A probability smaller
+  than half the least positive `Double` still rounds to zero. Retain the
+  statistic and degrees of freedom for reporting.
 - **Out-of-domain input is not an error.** PDF/PMF return 0 and CDF clamps for
   `X` outside the distribution domain; invalid or non-finite *parameters* raise
   `EProbabilityError`.
