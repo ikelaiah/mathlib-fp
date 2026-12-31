@@ -42,8 +42,8 @@ def layout_path(name: str, legacy: str) -> Path:
 
 NEXT_RELEASE = "2.26.0"
 PUBLISHED_STABLE = "2.25.0"
-# The current release snapshot owns every source unit present in this tree.
-UNRELEASED_SOURCE_UNITS: set[str] = set()
+# Development only. Include this unit in the 2.26.0 snapshot at promotion.
+UNRELEASED_SOURCE_UNITS: set[str] = {"src/AlgebraLib.NDArrays.pas"}
 UNRELEASED_INTERFACE_CHANGES: dict[str, dict[str, str]] = {}
 API_BASELINE_RELEASE = "1.9.0"
 API_DECISION_RELEASE = "1.9.3"

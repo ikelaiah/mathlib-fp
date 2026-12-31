@@ -22,6 +22,7 @@ documents the retained compatibility API, not the primary beginner path.
 | Square dense solve | `Solve` / `SolveWithInfo` | [Dense solver choice](dense-linear-algebra.md#choose-a-dense-solver) |
 | Tall least squares | `LeastSquares` | [Least-squares recipe](../../start/recipes.md#dense-least-squares) |
 | Sparse positive-definite solve | `ConjugateGradient` | [Sparse solver choice](sparse-linear-algebra.md#choose-an-iterative-solver) |
+| Calibrate channels across trials (2.26 development) | `TDoubleNDArray` | [Array shapes and broadcasting](#calibrate-multidimensional-arrays) |
 | Matrix multiplication | `Multiply` | [Typed entry-point choice](typed-dense-matrices.md#choose-an-entry-point) |
 | Compatibility `IMatrix` code | `TMatrixKit` | [Compatibility design notes](#design-notes) |
 
@@ -40,6 +41,7 @@ forms of the same documented APIs and require no private conversion.
 | `AlgebraLib.Matrices` | [AlgebraLib.Matrices.pas](../../../src/AlgebraLib.Matrices.pas) | Core implementation — all logic lives here |
 | `AlgebraLib.Vectors` | [AlgebraLib.Vectors.pas](../../../src/AlgebraLib.Vectors.pas) | Re-exports vector-oriented type aliases |
 | `AlgebraLib.Determinants` | [AlgebraLib.Determinants.pas](../../../src/AlgebraLib.Determinants.pas) | Re-exports decomposition type aliases |
+| `AlgebraLib.NDArrays` | [AlgebraLib.NDArrays.pas](../../../src/AlgebraLib.NDArrays.pas) | Immutable Double arrays and broadcasting (2.26 development) |
 | `AlgebraLib.DenseMatrices` | [AlgebraLib.DenseMatrices.pas](../../../src/AlgebraLib.DenseMatrices.pas) | Typed aligned row-major storage, views, copies, and compatibility conversions |
 | `AlgebraLib.DenseKernels` | [AlgebraLib.DenseKernels.pas](../../../src/AlgebraLib.DenseKernels.pas) | Matching single/double real/complex allocating and `Into` kernels |
 | `AlgebraLib.DenseSolvers` | [AlgebraLib.DenseSolvers.pas](../../../src/AlgebraLib.DenseSolvers.pas) | Direct solve and reusable LU/Cholesky factors |
@@ -58,6 +60,77 @@ The
 `IMatrix` records below remain the source-compatible legacy surface.
 
 ---
+
+## Calibrate multidimensional arrays
+
+**2.26.0 development feature.** Use `AlgebraLib.NDArrays` from the
+development checkout. For a linear solve or matrix multiplication, use
+[typed matrices](typed-dense-matrices.md) directly.
+
+A recorder stores two trials with two samples each and three channels
+per sample. Put the channels last. One offset and one gain per channel
+then apply to every sample in every trial.
+
+```pascal
+program Calibrate;
+{$mode objfpc}{$H+}
+uses AlgebraLib.NDArrays;
+
+var
+  Raw, Bias, Gain, Calibrated: TDoubleNDArray;
+begin
+  Raw := TDoubleNDArray.FromValues([2,2,3],
+    [11,22,33, 14,25,36, 17,28,39, 20,31,42]);
+  Bias := TDoubleNDArray.FromValues([3], [10,20,30]);
+  Gain := TDoubleNDArray.FromValues([3], [2,1,0.5]);
+  Calibrated := Raw.Subtract(Bias).MultiplyElements(Gain);
+  WriteLn(Calibrated.ValueAt([1,1,2]):0:1);
+end.
+```
+
+Expected output:
+
+```text
+6.0
+```
+
+The last reading is (42 − 30) × 0.5. [Example 62](../../../examples/62_array_calibration.pas)
+also selects a trial with `Slice(0, 1, 1)`, reshapes [1,2,3] to [2,3]
+and converts it to an `IDenseDoubleMatrix`.
+
+### Choosing a shape
+
+Align axes from the right. An absent axis or an extent of one repeats
+the same input coordinate. Otherwise the extents must match. Check the
+axis order carefully when two dimensions happen to have the same length.
+
+| Operand shape | Effect on [2,2,3] |
+| --- | --- |
+| [] | One scalar for every reading |
+| [3] | One value per channel |
+| [2,1,1] | One value per trial |
+| [2,1] | One value per sample position, reused in both trials |
+| [2] | Rejected because the last extent is three |
+
+### Array API and ownership
+
+- `FromValues(Dimensions, Values)` copies values in row-major order.
+  `Rank` counts axes. `ElementCount` counts values. `Shape` returns a
+  detached `TSizeIntArray`. A scalar has one value. Any zero extent
+  produces an empty array. Broadcasting zero against one yields zero.
+- `ValueAt(Indices)` requires one zero-based index per axis. `ToArray`
+  returns a detached flat `TDoubleArray`. Assignment and
+  `Reshape(Dimensions)` share immutable storage. Reshape preserves count.
+- `Slice(Axis, Start, Count, Step)` copies a selection and keeps its
+  axis. Step defaults to one and must be positive. Count is the number
+  of positions to select. A zero count permits Start at the end.
+- `Add`, `Subtract` and `MultiplyElements` allocate a full result and
+  use O(rank) scratch space. Inputs stay compact. Combining [M,1] with
+  [1,N] still allocates M × N Doubles. Use native Double arithmetic.
+- `FromMatrix` copies a matrix or strided view. `ToMatrix` copies a
+  rank-two array. Both directions isolate subsequent matrix writes.
+- Invalid shapes, sizes, indices, slices, uninitialized records and nil
+  matrix inputs raise `ENDArrayError`. Available memory limits allocation.
 
 ## Core Types
 

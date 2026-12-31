@@ -85,6 +85,10 @@ THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRES
         <UnitName Value="AlgebraLib.DenseMatrices"/>
       </Item>
       <Item>
+        <Filename Value="..\..\src\AlgebraLib.NDArrays.pas"/>
+        <UnitName Value="AlgebraLib.NDArrays"/>
+      </Item>
+      <Item>
         <Filename Value="..\..\src\AlgebraLib.DenseKernels.pas"/>
         <UnitName Value="AlgebraLib.DenseKernels"/>
       </Item>

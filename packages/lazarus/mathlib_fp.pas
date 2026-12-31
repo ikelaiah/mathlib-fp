@@ -23,6 +23,7 @@ uses
   { AlgebraLib }
   AlgebraLib.Matrices,
   AlgebraLib.DenseMatrices,
+  AlgebraLib.NDArrays,
   AlgebraLib.DenseKernels,
   AlgebraLib.DenseSolvers,
   AlgebraLib.DenseDecompositions,

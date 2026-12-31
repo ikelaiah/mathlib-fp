@@ -26,6 +26,7 @@ If a task is not supported by a documented entry point, it is marked
 
 | Task | Unit | Entry point | Runnable example |
 | ---- | ---- | ----------- | ---------------- |
+| Calibrate channels across trials (2.26 development) | `AlgebraLib.NDArrays` | [`TDoubleNDArray`](domains/algebra.md#calibrate-multidimensional-arrays) | [`62_array_calibration.pas`](../../examples/62_array_calibration.pas) |
 | Solve a square dense system `A*X = B` | `AlgebraLib.DenseSolvers` | `Solve(A, B)` | [`15_typed_dense_solve.pas`](../../examples/15_typed_dense_solve.pas) |
 | Fit a tall model by least squares | `AlgebraLib.DenseDecompositions` | `LeastSquares(A, B, Info)` | [`16_dense_solver_selection.pas`](../../examples/16_dense_solver_selection.pas) |
 | Compute all eigenpairs of a symmetric matrix | `AlgebraLib.DenseDecompositions` | `FactorSymmetricEigen(A)` | [`16_dense_solver_selection.pas`](../../examples/16_dense_solver_selection.pas) |

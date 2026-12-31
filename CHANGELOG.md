@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- Calibrate multidimensional Double arrays using `TDoubleNDArray` in
+  `AlgebraLib.NDArrays`. Slice and reshape data, broadcast offsets and
+  gains, and convert one trial to a dense matrix. See
+  [Example 62](examples/62_array_calibration.pas).
+
 ## [2.25.0] - 2026-12-30
 
 ### Added

@@ -5,7 +5,8 @@ The other entries retain their 3 October 2026 review. This shortlist
 compares documented workflows, compiler support and licensing.
 See the [mathlib-fp 2.25.0 API](../../reference/api/reference-2.25.0.md)
 and the [sensor workflow](#choosing-for-a-sensor-workflow) for a worked
-comparison with mrMath and numerik.
+comparison with mrMath and numerik. The array example marked 2.26
+development requires the development checkout. It is absent from 2.25.0.
 
 ## GitHub-hosted projects
 
@@ -59,6 +60,7 @@ The choice depends on which part of that job you need the library to own.
 | Filter a live channel in Free Pascal on 2.24.0 | [mathlib-fp 2.24.0](https://github.com/ikelaiah/mathlib-fp/releases/tag/v2.24.0) | `TSignalKit.DesignFIRLowPass(0.1, 64, wtHamming)` uses cycles per sample and **order**. Use `TStreamingFIR` across blocks. For SOS filters and resamplers, [Example 60](../../../examples/60_streaming_dsp_checkpoints.pas) shows restart in another process. |
 | Specify the same design in Hz and measure the response | [mathlib-fp 2.25.0](../domains/engineering.md#fir-design-and-response-in-hertz) | `TDSPKit.DesignFIRLowPassHz(65, 48000, 4800)` takes **tap count**, returns 32 samples of delay and defaults to Hamming. `EvaluateFIRResponse` returns complex gain at requested frequencies. |
 | Analyze many recordings as matrices using Delphi or FPC | [mrMath feature list](https://github.com/mikerabat/mrmath/blob/87059cc10d243662bf4ef2f52e0d5213a6579766/Readme.md) | Look at its singular spectrum analysis, wavelets, incremental PCA and threaded matrix operations. Check compiler and CPU support for the selected kernels. |
+| Apply Double calibration factors across trials and samples in the 2.26 development checkout | [mathlib-fp array guide](../domains/algebra.md#calibrate-multidimensional-arrays) | [Example 62](../../../examples/62_array_calibration.pas) uses immutable row-major arrays, copying slices and trailing-axis broadcasting. Keep channels last for a [C] vector. |
 | Slice a channels × samples × trials array and broadcast calibration factors | [numerik examples](https://github.com/ariaghora/numerik/blob/f687102ac26d36391813bc52157af415877b36ec/README.md) | The documented multidimensional array uses single precision. Check the optional BLAS dependencies and the precision needed by your filter. |
 
 [Example 61](../../../examples/61_fir_response.pas) measures gains of
@@ -87,9 +89,10 @@ array semantics, and Delphi support.
 
 ## Current limitations of mathlib-fp
 
-These are the boundaries of the current source. The
-[capability inventory](../../reference/capabilities.md) describes the
-version 2.25.0.
+The [capability inventory](../../reference/capabilities.md) distinguishes
+stable 2.25.0 features from development work. The 2.26 array API covers
+Double elementwise arithmetic. Slices copy their data. There are no
+writable views, automatic type promotion or multidimensional reductions.
 
 - **Compiler focus:** mathlib-fp targets Free Pascal 3.2.2+ in `objfpc` mode;
   Delphi compatibility is not claimed.

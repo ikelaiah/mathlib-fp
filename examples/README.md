@@ -74,6 +74,7 @@ closest to your project. For a shorter task-first route, use the
 | [`59_polyphase_resampling.pas`](59_polyphase_resampling.pas) | EngineeringLib | Convert 48 kHz to 32 kHz in uneven blocks and check delay, tail length and alias rejection against batch output |
 | [`60_streaming_dsp_checkpoints.pas`](60_streaming_dsp_checkpoints.pas) | EngineeringLib, InterchangeLib | Pause a filtered 48 kHz recording, [resume at 32 kHz](../docs/guides/domains/interchange.md#streaming-dsp-checkpoints) and compare every output bit. |
 | [`61_fir_response.pas`](61_fir_response.pas) | EngineeringLib | [Design a low-pass FIR in hertz](../docs/guides/domains/engineering.md#fir-design-and-response-in-hertz), measure two tones and check the streaming tail (2.25.0) |
+| [`62_array_calibration.pas`](62_array_calibration.pas) | AlgebraLib | [Broadcast per-channel calibration](../docs/guides/domains/algebra.md#calibrate-multidimensional-arrays) and select a trial (2.26 development) |
 
 ## Build and run
 

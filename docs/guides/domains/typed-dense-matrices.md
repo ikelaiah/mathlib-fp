@@ -121,7 +121,9 @@ overlapping writes require caller synchronisation. See the
 [design decision record](../../design/typed-dense-1.5.md) for the full ownership,
 copy, alias, mutation, and thread-safety rules.
 
-There is no broadcasting. `Multiply` is ordinary matrix multiplication;
+Dense matrix arithmetic keeps its existing shape requirements. For
+[broadcasting across axes](algebra.md#calibrate-multidimensional-arrays),
+see the 2.26 development array API. `Multiply` is ordinary matrix multiplication;
 `ElementWiseMultiply` is the Hadamard product; `Transpose`, `Conjugate`, and
 `ConjugateTranspose` are distinct.
 

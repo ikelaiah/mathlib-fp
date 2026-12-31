@@ -98,6 +98,20 @@
       ]
     },
     {
+      "family": "multidimensional_arrays",
+      "unit": "AlgebraLib.NDArrays",
+      "entry_points": ["TDoubleNDArray"],
+      "maturity": "development",
+      "scalars": ["double"],
+      "shapes": ["scalar", "row_major_nd", "empty_axes", "trailing_axis_broadcast"],
+      "complexity": "O(NR + R) worst-case time and O(R) auxiliary storage for N outputs of rank R",
+      "accuracy": "exact integer fixtures and optional NumPy reference with scaled error <= 1e-12",
+      "docs": "docs/guides/domains/algebra.md",
+      "tests": "tests/TestNDArrays.pas",
+      "example": "examples/62_array_calibration.pas",
+      "limitations": ["copying positive-step slices", "no reductions or type promotion"]
+    },
+    {
       "family": "small_dense_value_arithmetic",
       "unit": "AlgebraLib.DenseMatrices",
       "entry_points": [
