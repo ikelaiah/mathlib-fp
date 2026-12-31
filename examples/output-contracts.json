@@ -418,6 +418,15 @@
         "Outputs including tail = 545"
       ],
       "final_line": "FIR response: success"
+    },
+    {
+      "path": "examples/62_array_calibration.pas",
+      "contains": [
+        "Calibrated values = 12",
+        "Trial 1, sample 0, channel 0 = 14.0",
+        "Trial 1, sample 1, channel 2 = 6.0"
+      ],
+      "final_line": "Array calibration: success"
     }
   ]
 }

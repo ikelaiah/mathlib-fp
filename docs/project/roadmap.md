@@ -213,6 +213,7 @@ vector arithmetic is new public API and belongs to 1.4.0.
 | 2.23.0 | Rational polyphase resampling | Convert a signal in uneven blocks with filtering and a known delay |
 | 2.24.0 | Streaming DSP checkpoints | Resume filtering and rate conversion across a process restart |
 | 2.25.0 | FIR design and response in hertz | Choose a delay and measure gain and phase at selected frequencies |
+| 2.26.0 | Multidimensional arrays | Apply per-channel calibration across samples and trials |
 | 3.0.0 (unassigned major gate) | Compatibility review | A deliberate API migration only where previously announced breaking changes are still needed |
 
 The 2.1 and 2.2 scopes shipped in 2.2.0, stiff integration shipped in 2.3.0,
@@ -1383,10 +1384,18 @@ the streaming tail. See the [API contract](../../tasks/spec-2.25.md),
 [measurements](../../benchmarks/fir-2.25.md) and
 [qualification results](../releases/2.25.0/qualification.md).
 
-## Next release: 2.26.0 — Scope under review
+## Previous release: 2.26.0 — Multidimensional arrays and broadcasting
 
-Review feedback on the FIR workflow and the remaining proposals below
-before choosing the next minor release. Scope and timing remain open.
+The [sensor calibration workflow](../../tasks/plan-2.26.md) revisits the
+earlier deferral of general arrays. Apply channel offsets and gains across
+samples and trials with the [Double array contract](../../tasks/spec-2.26.md).
+Matrix kernels and their shape checks are unchanged. See the
+[qualification results](../releases/2.26.0/qualification.md).
+
+## Next release: 2.27.0 — Scope under review
+
+Review feedback on array calibration and the remaining proposals below
+before choosing the next workflow. Scope and timing remain open.
 
 ## Deferred workflow scopes
 

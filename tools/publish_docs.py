@@ -20,9 +20,6 @@ from urllib.parse import quote, urlsplit
 from zipfile import ZipFile
 
 import build_docs as catalogue
-import docsprout
-from docsprout.build import build_site
-from docsprout.markdown import LINK_COMPONENTS, render_markdown
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
@@ -80,6 +77,8 @@ def prepare_layout(source, release, texts):
 
 
 def stage_markdown(snapshot, staging, release, ref):
+    from docsprout.markdown import LINK_COMPONENTS, render_markdown
+
     source = snapshot / "docs"
     docs = staging / "docs"
     docs.mkdir(parents=True)
@@ -167,6 +166,8 @@ def stage_markdown(snapshot, staging, release, ref):
 
 
 def publish(snapshot, staging, output, release, ref):
+    from docsprout.build import build_site
+
     layout, fragments, aliases = stage_markdown(snapshot, staging, release, ref)
     result = build_site(root=staging, output=output, release=release, versions=VERSIONS)
     metadata = f'<meta name="mathlib-release" content="{release}">'
@@ -263,14 +264,27 @@ def share_downloads(output):
             page.write_text(body, encoding="utf-8")
 
 
-def build_release(site, preview, row):
+def validate_source(row, preview, manifest):
     release, ref = row["release"], row["source_ref"]
     if not re.fullmatch(r"[0-9]+(?:\.[0-9]+){2}(?:-rc\.[0-9]+)?", release):
         raise ValueError(f"Invalid release path: {release}")
+    # A candidate branch identifies the local preview only. Never archive it.
+    if (
+        preview
+        and release == manifest["current"]
+        and manifest["release_state"] == "candidate"
+        and ref == "release/" + release
+    ):
+        return
     if ref not in ("v" + release, "V" + release, "v." + release) and not re.fullmatch(
         "[0-9a-f]{40}", ref
     ):
         raise ValueError(f"Expected a release tag or commit: {ref}")
+
+
+def build_release(site, preview, row):
+    validate_source(row, preview, MANIFEST)
+    release, ref = row["release"], row["source_ref"]
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(tmp)
         snapshot = base / "snapshot"
@@ -291,6 +305,8 @@ def build_release(site, preview, row):
 
 
 def main():
+    import docsprout
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--site-root", type=Path, default=Path("site"))
     parser.add_argument("--offline-dir", type=Path, default=Path("artifacts"))

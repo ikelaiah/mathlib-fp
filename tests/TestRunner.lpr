@@ -17,6 +17,7 @@ uses
   , TestComplexLib
   , TestAlgebraLib
   , TestDenseMatrices
+  , TestNDArrays
   , TestDenseDecompositions
   , TestParallelMultiply
   , TestSparseMatrices

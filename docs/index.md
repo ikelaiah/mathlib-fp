@@ -16,7 +16,9 @@ Version 2.24.0 adds [streaming DSP checkpoints](guides/domains/interchange.md#st
 For 2.25.0, see [FIR design in hertz](guides/domains/engineering.md#fir-design-and-response-in-hertz)
 and the [library comparison](guides/topics/comparison.md#choosing-for-a-sensor-workflow).
 
-Consult the [2.25.0 API reference](reference/api/reference-2.25.0.md),
+Version 2.26.0 adds [multidimensional calibration](guides/domains/algebra.md#calibrate-multidimensional-arrays).
+
+Consult the [2.26.0 API reference](reference/api/reference-2.26.0.md),
 [capability inventory](reference/capabilities.md),
 [support matrix](project/support.md), and
 [API conventions](reference/api/conventions-2.0.md).

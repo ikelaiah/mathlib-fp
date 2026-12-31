@@ -808,6 +808,14 @@ def main() -> int:
             )
         checkpoint_gates(qualification, args.compiler)
         fir_gates(qualification, args.compiler)
+        if tuple(int(part) for part in args.release.split('.')) >= (2, 26, 0):
+            qualification.run(
+                "ndarray-mutations",
+                [sys.executable, str(ROOT / "tools/check_ndarray_mutations.py"),
+                 "--compiler", args.compiler,
+                 "--work-dir", str(qualification.work / "ndarray-mutations")],
+                timeout=1200,
+            )
         convergence_gate(qualification)
         portability_gate(qualification, args.compiler)
         if not args.skip_package:

@@ -12,6 +12,7 @@ Target qualifications and platform-specific limitations are defined by the
 | Special Functions III | Stable (2.16.0) | Double real | Positive gamma shapes, zeta above one, two real Lambert W branches, Bessel orders 0–32, and Airy functions and derivatives on `[-100, 120]` |
 | Array vector kernels | Stable | Double real and complex | The 1.3 array facade is retained; typed matrices provide the new single paths |
 | Typed dense storage and views | Stable | Single/double real/complex | Dense row-major only; no broadcasting |
+| [Multidimensional arrays](../guides/domains/algebra.md#calibrate-multidimensional-arrays) | Stable (2.26.0) | Double | Immutable, copying positive-step slices, trailing-axis broadcasting, no reductions |
 | Small 2x2 value arithmetic | Stable | Single/double real/complex | 2x2 only; batch iteration is explicit |
 | Typed dense arithmetic | Stable | Single/double real/complex | Portable O(mkn) product with optional [Double SSE2](../guides/domains/portable-performance.md#opt-in-sse2-double-multiplication) |
 | Pivoted LU and direct solve | Stable | Single/double real/complex | Square systems only; no least squares |
@@ -89,7 +90,7 @@ Version 2.17.0 added exact integer
 and rational arithmetic. The library retains opt-in parallel dense multiplication
 for all four scalar kinds with bitwise agreement with the serial blocked
 kernel. Qualification status is recorded in the
-[release report](../releases/2.25.0/qualification.md). It retains
+[release report](../releases/2.26.0/qualification.md). It retains
 GLM/PLS prediction persistence, frequency-weighted offset/exposure GLMs, grouped and chronological validation,
 PLS1 regression, stable SOS IIR filtering and reusable spectral processing.
 Sparse direct solving now includes a
