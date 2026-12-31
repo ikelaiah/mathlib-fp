@@ -456,6 +456,9 @@ begin
 end;
 
 procedure TTestProbabilityLib.TestGammaSurvivalTails;
+var
+  Tiny: Double;
+  Bits: Int64;
   procedure CheckTail(const Expected, Actual: Double; const LabelText: String);
   begin
     AssertTrue(LabelText, (Actual > 0) and (Abs(Actual / Expected - 1) < 2E-12));
@@ -473,6 +476,11 @@ begin
     'one degree of freedom');
   CheckTail(9.859676543759771E-305, TProbabilityKit.ChiSquaredSurvival(1400, 2),
     'near smallest normal');
+  Tiny := TProbabilityKit.GammaSurvival(700, 0.01, 1);
+  Move(Tiny, Bits, SizeOf(Bits));
+  { The expected subnormal is 305695686376746 multiples of 2^-1074. }
+  AssertTrue('subnormal gamma tail within one spacing',
+    Abs(Bits - 305695686376746) <= 1);
   AssertTrue('subnormal tail', TProbabilityKit.GammaSurvival(740, 1, 1) > 0);
   AssertEquals('true underflow', 0.0, TProbabilityKit.ChiSquaredSurvival(1600, 2), 0);
 end;

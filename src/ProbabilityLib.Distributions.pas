@@ -869,6 +869,7 @@ const
   FPMin   = 1e-300;
 var
   LnGamA, AP, Sum, Del, B, C, D, H, An, Del2, Z: Double;
+  LogScale, HalfDecay: Double;
   N: Integer;
   Converged, SmallShape: Boolean;
 begin
@@ -933,6 +934,20 @@ begin
       raise EProbabilityError.Create('RegIncGamma: continued fraction did not converge');
     if X < 1.0 then
       Result := (GammaIntegralToOne(A, X) + Exp(-1.0) * H) * Exp(-LnGamA)
+    else if Tail = gtUpper then
+    begin
+      LogScale := A * Ln(Z) - LnGamA;
+      if (LogScale - Z < -680.0) and (LogScale < 700.0) then
+      begin
+        { Near underflow, adding a small log scale to -Z can lose many
+          ulps. Split the decay so only the final product is subnormal.
+          The scale bound keeps its separate exponential finite. }
+        HalfDecay := Exp(-0.5 * Z);
+        Result := HalfDecay * (HalfDecay * (Exp(LogScale) * H));
+      end
+      else
+        Result := Exp(LogScale - Z) * H;
+    end
     else
       Result := Exp(-Z + A * Ln(Z) - LnGamA) * H;
     if Tail = gtLower then Result := 1.0 - Result;
