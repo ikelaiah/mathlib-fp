@@ -1383,10 +1383,13 @@ the streaming tail. See the [API contract](../../tasks/spec-2.25.md),
 [measurements](../../benchmarks/fir-2.25.md) and
 [qualification results](../releases/2.25.0/qualification.md).
 
-## Next release: 2.26.0 — Scope under review
+## Next release: 2.26.0 — Multidimensional arrays and broadcasting
 
-Review feedback on the FIR workflow and the remaining proposals below
-before choosing the next minor release. Scope and timing remain open.
+The [sensor calibration workflow](../../tasks/plan-2.26.md) revisits the
+earlier deferral of general arrays. Apply channel offsets and gains across
+samples and trials with the [Double array contract](../../tasks/spec-2.26.md).
+Keep matrix kernels and their shape checks unchanged. Follow the
+[development checklist](../../tasks/todo-2.26.md) for validation.
 
 ## Deferred workflow scopes
 
