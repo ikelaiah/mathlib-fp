@@ -23,7 +23,7 @@ documents the retained compatibility API, not the primary beginner path.
 | Tall least squares | `LeastSquares` | [Least-squares recipe](../../start/recipes.md#dense-least-squares) |
 | Sparse positive-definite solve | `ConjugateGradient` | [Sparse solver choice](sparse-linear-algebra.md#choose-an-iterative-solver) |
 | Calibrate channels across trials (2.26.0) | `TDoubleNDArray` | [Array shapes and broadcasting](#calibrate-multidimensional-arrays) |
-| Center a channel within each trial (2.27.0 development) | `TDoubleNDArray`, `TIndexNDArray` | [Reduce one array axis](#reduce-one-array-axis) |
+| Center a channel within each trial (2.27.0 candidate) | `TDoubleNDArray`, `TIndexNDArray` | [Reduce one array axis](#reduce-one-array-axis) |
 | Matrix multiplication | `Multiply` | [Typed entry-point choice](typed-dense-matrices.md#choose-an-entry-point) |
 | Compatibility `IMatrix` code | `TMatrixKit` | [Compatibility design notes](#design-notes) |
 
@@ -134,7 +134,7 @@ axis order carefully when two dimensions happen to have the same length.
 
 ## Reduce one array axis
 
-**2.27.0 development.** Use a development checkout for these methods.
+**2.27.0 candidate.** Use `release/2.27.0` for these methods.
 In [Example 63](../../../examples/63_center_trials.pas), the axes are
 trial, sample and channel. Compute the mean over samples (axis 1).
 Keep the axis to broadcast the result back over the readings.

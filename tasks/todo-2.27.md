@@ -9,4 +9,7 @@
 - [x] Update the guides, library comparison and development capability inventory.
 - [x] Measure [integrated storage, timings and fault detection](../benchmarks/array-reductions-2.27.md#phase-3-engineering-evidence) on Linux, Win64 and Win32.
 - [x] Repeat reference checks and build Example 63 through clean Lazarus profiles on [both Windows targets](https://github.com/ikelaiah/mathlib-fp/actions/runs/52911259147).
-- [ ] Regenerate the candidate API snapshot and remove the temporary interface hash allowance. Prepare release evidence. Follow [RELEASING.md](../RELEASING.md) for qualification and publication.
+- [x] Regenerate the candidate API snapshot, remove the temporary interface hash allowance and prepare [candidate evidence](../docs/releases/2.27.0/qualification.md).
+- [ ] Verify hosted CI, qualification and both archive bundles for the candidate commit before review.
+- [ ] After review, finalize support and release metadata, then verify the final branch and merged commit.
+- [ ] Follow [RELEASING.md](../RELEASING.md) for tagged qualification, publication and download checks.
