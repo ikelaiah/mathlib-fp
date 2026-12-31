@@ -8,9 +8,11 @@ The relative error column covers normal results only.
 
 | FPC 3.2.2 target | Checks per build | Maximum relative error |
 | --- | ---: | ---: |
-| Linux x86-64 | 864 | 6.37 × 10⁻¹⁴ |
+| Linux x86-64 | 864 | 7.31 × 10⁻¹⁴ |
+| Win64 | 864 | 5.67 × 10⁻¹³ |
+| Win32 | 864 | 7.31 × 10⁻¹⁴ |
 
-The [Windows reference job](https://github.com/ikelaiah/mathlib-fp/actions/runs/53048443274)
+The [Windows reference job](https://github.com/ikelaiah/mathlib-fp/actions/runs/53050479954)
 runs the same driver with Win64 and Win32 compilers. See the
 [candidate pull request](https://github.com/ikelaiah/mathlib-fp/pulls?q=is%3Apr+head%3Arelease%2F2.29.1)
 for target-specific results and the verified archive digests.

@@ -25,6 +25,15 @@ alternate and decrease in magnitude. After n = 20 the next term has
 magnitude below `1/(21! × 21)`. The leading term tends to `-ln(z)`
 as the shape approaches zero.
 
+For a very small upper ratio, adding the log scale to a large negative
+argument can round away significant bits. The Win64 probe exposed a
+16-spacing error for `GammaSurvival(700, 0.01, 1)`. When the log factor
+is below −680 and the separate scale is safe to exponentiate (log scale
+below 700), multiply by `exp(-z/2)` twice. Apply the scale and fraction
+before the second multiplication to avoid premature underflow. The
+regression test checks the resulting binary64 value against 305695686376746
+multiples of 2⁻¹⁰⁷⁴, with one spacing of tolerance.
+
 ## Reproduce the accuracy checks
 
 Run `python3 benchmarks/check_gamma_tails.py` with FPC 3.2.2 and
