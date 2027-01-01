@@ -476,6 +476,16 @@
         "Zero power rejected, previous report retained"
       ],
       "final_line": "Vector transforms: success"
+    },
+    {
+      "path": "examples/67_strided_channels.pas",
+      "contains": [
+        "Selected samples = 3",
+        "Mean reading = 2.333333",
+        "Channel norm = 5.0",
+        "Calibrated volts = 1.5, 2.0, 0.0"
+      ],
+      "final_line": "Strided channels: success"
     }
   ]
 }
