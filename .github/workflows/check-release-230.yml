@@ -1,0 +1,35 @@
+name: Attach validated 2.30.0 source archives
+on:
+  push:
+    branches: ['verify/profiles-230']
+permissions:
+  contents: write
+jobs:
+  attach:
+    if: github.repository == 'ikelaiah/mathlib-fp'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: baa1853adc5337f05d4655e350f49edbd0ef2e1f
+          persist-credentials: false
+      - name: Rebuild and check pinned digests
+        run: |
+          test "$(git rev-parse HEAD)" = baa1853adc5337f05d4655e350f49edbd0ef2e1f
+          git archive --format=tar.gz -o mathlib-fp-2.30.0.tar.gz HEAD
+          git archive --format=zip -o mathlib-fp-2.30.0.zip HEAD
+          for file in mathlib-fp-2.30.0.tar.gz mathlib-fp-2.30.0.zip; do
+            sha256sum "$file" > "$file.sha256"
+            echo "::notice::$(cat "$file.sha256")"
+          done
+          grep -q '^3ec756848adac8ed6e9829834b5e31fe1e8a9bcb1e09bc6abcb3bd9890605ec2 ' mathlib-fp-2.30.0.tar.gz.sha256
+          grep -q '^7c67461ca9789497df5bd2d9afe596d94f7c3e2da1d47dabe203ca3388b46bea ' mathlib-fp-2.30.0.zip.sha256
+      - name: Attach source downloads to the 2.30.0 draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/ikelaiah/mathlib-fp/releases/506178411 | jq -e '.draft and (.prerelease == false) and .tag_name=="v2.30.0" and .target_commitish=="baa1853adc5337f05d4655e350f49edbd0ef2e1f" and (.assets|length)==0'
+          for file in mathlib-fp-2.30.0.tar.gz mathlib-fp-2.30.0.tar.gz.sha256 mathlib-fp-2.30.0.zip mathlib-fp-2.30.0.zip.sha256; do
+            gh api --method POST "https://uploads.github.com/repos/ikelaiah/mathlib-fp/releases/506178411/assets?name=$file" -H 'Content-Type: application/octet-stream' --input "$file" --jq '.name'
+          done

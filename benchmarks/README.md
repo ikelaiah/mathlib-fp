@@ -1,5 +1,7 @@
 # Representative benchmarks
 
+The [vector baseline](vector-2.30.md) measures validation, destination reuse and a NumPy comparison. Run `python3 benchmarks/vector_baseline.py --numpy`.
+
 The [2.29 multi-axis study](multi-axis-2.29.md) compares direct
 statistics with grouping the data and reducing one axis. Add `--library`
 to exercise the public overloads. The

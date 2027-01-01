@@ -2,6 +2,14 @@
   "schema_version": 1,
   "examples": [
     {
+      "path": "examples/07_probability.pas",
+      "contains": [
+        "Chi-square 1600, df 2, ln(p) = -800",
+        "Chi-square 2000, df 2, ln(p) = -1000"
+      ],
+      "final_line": "Done. All calls completed successfully."
+    },
+    {
       "path": "examples/12_geometry.pas",
       "contains": [
         "=== 2-D VECTOR ROTATION ===",

@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [2.30.0] - 2027-01-01
+
+### Added
+
+- `TProbabilityKit.GammaLogSurvival` and `ChiSquaredLogSurvival` compute
+  natural log probabilities directly. [Example 7](examples/07_probability.pas)
+  distinguishes two tests whose ordinary p-values both underflow to zero.
+
 ## [2.29.1] - 2027-01-01
 
 ### Fixed
