@@ -1,4 +1,4 @@
-# 2.30.0 candidate checklist
+# 2.30.0 release checklist
 
 ## Numerical workstream
 
@@ -9,9 +9,15 @@
 - [x] Check Linux profiles, heap use, independent log and ordinary grids,
   two injected log faults and compatibility with the 2.29.0 API.
 - [x] Check [Win64 and Win32](https://github.com/ikelaiah/mathlib-fp/actions/runs/53087509716) using the same log references.
-- [ ] Check both hosted CI jobs, release-branch archive qualification,
-  performance flags, evidence checksums and offline documentation.
-- [ ] Complete review, stable metadata, main CI, tagging and publication
+- [x] Verify both [CI jobs](https://github.com/ikelaiah/mathlib-fp/actions/runs/53088423006),
+  [clean archives](https://github.com/ikelaiah/mathlib-fp/actions/runs/53088391965),
+  [artifact checksums](https://github.com/ikelaiah/mathlib-fp/actions/runs/53090744646)
+  and the offline manual on `638bcce`. Investigate the
+  [Win64 FFT advisory](https://github.com/ikelaiah/mathlib-fp/actions/runs/53090861616).
+- [x] Mark [PR #104](https://github.com/ikelaiah/mathlib-fp/pull/104) ready for
+  review and prepare the stable metadata. Record the checks for the
+  updated commit on the PR.
+- [ ] Complete review, merge, main CI, tagging and publication
   per [RELEASING.md](../RELEASING.md). Verify tagged source downloads,
   package consumers, live documentation and all published checksums.
 
@@ -21,6 +27,9 @@
   and [comparison](../docs/guides/topics/comparison.md#evaluating-mtxvec-core).
 - [x] Record [vector timings and heap use](../benchmarks/vector-2.30.md),
   isolate validation costs and write the [2.31 feasibility proposal](spec-2.31.md).
+- [x] Check [Windows allocations](https://github.com/ikelaiah/mathlib-fp/actions/runs/53088639637)
+  and [repeat the validation experiment](https://github.com/ikelaiah/mathlib-fp/actions/runs/53089466646)
+  using longer batches on Win64 and Win32.
 - [ ] Independently run the [comparison panel](../benchmarks/competitive.md)
   with a licensed MtxVec installation. Record version, edition and
   distribution permissions before publishing vendor measurements.

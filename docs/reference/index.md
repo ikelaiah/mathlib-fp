@@ -1,6 +1,6 @@
 # Reference
 
-The 2.30.0 candidate adds [two log upper tails](../guides/domains/probability.md#report-log-probabilities)
+Version 2.30.0 adds [two log upper tails](../guides/domains/probability.md#report-log-probabilities)
 to `TProbabilityKit`. All [2.29 declarations](api/reference-2.29.0.md) remain available.
 
 - [2.25.0 API for FIR design and response in hertz](../guides/domains/engineering.md#fir-design-and-response-in-hertz)

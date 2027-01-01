@@ -1,4 +1,4 @@
-# mathlib-fp 2.30.0 release candidate
+# mathlib-fp 2.30.0
 
 Use `TProbabilityKit.GammaLogSurvival` and `ChiSquaredLogSurvival` to report
 natural log probabilities directly. [Example 7](../../../examples/07_probability.pas)

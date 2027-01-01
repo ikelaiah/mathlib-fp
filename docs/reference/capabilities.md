@@ -7,7 +7,7 @@ Target qualifications and platform-specific limitations are defined by the
 
 | Family | Maturity | Scalar paths | Important limitations |
 | --- | --- | --- | --- |
-| [Log upper tails](../guides/domains/probability.md#report-log-probabilities) | Stable API in 2.30.0 candidate | Double | Gamma and chi-squared only, finite scaled argument, bounded iteration |
+| [Log upper tails](../guides/domains/probability.md#report-log-probabilities) | Stable (2.30.0) | Double | Gamma and chi-squared only, finite scaled argument, bounded iteration |
 | [Gamma and chi-squared survival](../guides/domains/probability.md#common-mistakes) | Stable | Double | Small-tail correction in 2.29.1. Explicit decimal rounding and underflow can still produce zero |
 | Exact integer and rational arithmetic | Stable (2.17.0) | Scalar integers and reduced rationals | 131,072 bits per component, decimal and hexadecimal text, explicit binary64 conversion |
 | Complex scalar arithmetic | Stable | Single and double complex; elementary principal functions are double only | Single complex exposes the arithmetic needed by typed kernels, not the double elementary-function catalogue |

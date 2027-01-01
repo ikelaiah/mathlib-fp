@@ -1,6 +1,6 @@
 # Release maintenance view
 
-The 2.30.0 candidate adds two log upper tails. See [Example 7](../../examples/07_probability.pas)
+Version 2.30.0 adds two log upper tails. See [Example 7](../../examples/07_probability.pas)
 for the contingency-table report. The counts below describe coverage.
 
 - Units and declaration rows come from the [current API snapshot](../reference/api/public-api-2.30.0.json).

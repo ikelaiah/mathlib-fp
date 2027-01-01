@@ -218,7 +218,7 @@ vector arithmetic is new public API and belongs to 1.4.0.
 | 2.28.0 | Axis permutation | Convert channel-first recordings into trial matrices |
 | 2.29.0 | Multi-axis statistics | Compute a channel baseline and spread across trials and samples |
 | 2.29.1 | Small upper tails | Preserve small gamma and chi-squared probabilities when the CDF rounds to one |
-| 2.30.0 (candidate) | Direct log upper tails | Report log p-values after ordinary underflow |
+| 2.30.0 | Direct log upper tails | Report log p-values after ordinary underflow |
 | 2.31–2.39 (proposed) | [Performance and productivity](#priorities-for-230-through-30) | Test complete numerical workflows against named baselines |
 | 3.0.0 (unassigned major gate) | Compatibility review | A deliberate API migration only where previously announced breaking changes are still needed |
 
@@ -1424,7 +1424,7 @@ retains the existing one-axis calls. See the
 [engineering results](../../benchmarks/multi-axis-2.29.md#engineering-results)
 and [qualification](../releases/2.29.0/qualification.md).
 
-## Previous published stable release: 2.29.1 — Small upper tails
+## Previous release: 2.29.1 — Small upper tails
 
 The [patch](../releases/2.29.1/release-notes.md) preserves representable
 gamma and chi-squared upper tails with the existing 2.29.0 API. For a
@@ -1432,11 +1432,11 @@ statistic of 100 and two degrees of freedom, the p-value is about
 1.93 × 10⁻²². See [Example 7](../../examples/07_probability.pas) and
 [qualification on Linux, Win64 and Win32](../releases/2.29.1/qualification.md).
 
-## Release candidate target: 2.30.0 — Log probabilities
+## Previous release: 2.30.0 — Log probabilities
 
 The [post-2.29 review](#post-229-priority-review) identified a reporting
 failure. The 2.29.1 correction recovered representable probabilities.
-The [candidate](../releases/2.30.0/release-notes.md) now reports the
+[Version 2.30.0](../releases/2.30.0/release-notes.md) reports the
 two remaining examples as −800 and −1000 using the original statistic and
 degrees of freedom. Follow the [qualification checklist](../../tasks/todo-2.30.md)
 and [numerical contract](../../tasks/spec-2.30.md). The [vector study](../../benchmarks/vector-2.30.md)
@@ -1473,7 +1473,7 @@ A correctness issue can take precedence over any row.
 | 2.39 | Reduce the time from download to a correct result | Compile equivalent Pascal recipes, document units and ownership, measure temporaries, rehearse migration and clean Lazarus installation |
 | 3.0 review | Decide whether an incompatible change is warranted | [Migration gate](#unassigned-major-gate-300-compatibility-and-integrated-workflows), workflow evidence and a public review of remaining gaps |
 
-Only 2.30 has candidate scope. Reorder or split later studies when evidence
+The 2.31–2.39 studies are proposals. Reorder or split them as evidence
 changes. Continue compatible 2.x releases if a major change has no
 justification. GPU execution and a visualization companion remain outside
 the core schedule. No release date or broad performance claim follows

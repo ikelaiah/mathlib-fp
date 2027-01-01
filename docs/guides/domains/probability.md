@@ -442,7 +442,7 @@ No other external libraries required.
 
 ## Report log probabilities
 
-In the 2.30.0 candidate, retain the test statistic and degrees of freedom
+From 2.30.0, retain the test statistic and degrees of freedom
 even if the reported p-value is zero. For a `TContingencyResult` named
 `R`, use `TProbabilityKit.ChiSquaredLogSurvival(R.ChiSquare, R.DegreesOfFreedom)`.
 Taking `Ln(R.PValue)` after underflow loses the distinction between tests.

@@ -1,4 +1,4 @@
-# Reviewing the 2.30.0 candidate
+# Reviewing mathlib-fp 2.30.0
 
 - Compare the [two new declarations](../../reference/api/reference-2.30.0.md)
   with the [prior snapshot](../../reference/api/public-api-2.29.0.json).
