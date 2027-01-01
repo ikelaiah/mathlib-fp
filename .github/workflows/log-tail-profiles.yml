@@ -1,0 +1,141 @@
+name: Verify 2.30.0 log gamma and chi-square tails on Windows
+on:
+  push:
+    branches: ['verify/profiles-230']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+        with:
+          persist-credentials: false
+
+      - name: Install Lazarus 4.8 and Free Pascal 3.2.2
+        shell: pwsh
+        run: |
+          $installers = @(
+            @{
+              Name = 'lazarus-4.8-fpc-3.2.2-win64.exe'
+              Url = 'https://download.lazarus-ide.org/' + `
+                'Lazarus%20Windows%2064%20bits/Lazarus%204.8/' + `
+                'lazarus-4.8-fpc-3.2.2-win64.exe'
+              Hash = `
+                'ED25EE171D55E23CF14E0633159FDD2325EFBA56E186F8AB817AD3BF97D267D7'
+              Root = Join-Path $env:RUNNER_TEMP 'lazarus-win64'
+              Cpu = 'x86_64-win64'
+            }
+            @{
+              Name = 'lazarus-4.8-fpc-3.2.2-win32.exe'
+              Url = 'https://download.lazarus-ide.org/' + `
+                'Lazarus%20Windows%2032%20bits/Lazarus%204.8/' + `
+                'lazarus-4.8-fpc-3.2.2-win32.exe'
+              Hash = `
+                '81DA36A9AEAFEE55EAE29AAA636CCDB009F2BCEEE3215A87EC99F6F3F81B709E'
+              Root = Join-Path $env:RUNNER_TEMP 'lazarus-win32'
+              Cpu = 'i386-win32'
+            }
+          )
+
+          foreach ($item in $installers) {
+            $installer = Join-Path $env:RUNNER_TEMP $item.Name
+            Invoke-WebRequest -Uri $item.Url -OutFile $installer
+            $actualHash = (Get-FileHash -Algorithm SHA256 $installer).Hash
+            if ($actualHash -ne $item.Hash) {
+              throw "$($item.Name) checksum mismatch: $actualHash"
+            }
+
+            $install = Start-Process -FilePath $installer -ArgumentList @(
+              '/VERYSILENT'
+              '/SUPPRESSMSGBOXES'
+              '/NORESTART'
+              '/SP-'
+              "/DIR=$($item.Root)"
+            ) -Wait -PassThru
+            if ($install.ExitCode -ne 0) {
+              throw "$($item.Name) installer exited with $($install.ExitCode)"
+            }
+
+            $fpc = Join-Path $item.Root `
+              "fpc/3.2.2/bin/$($item.Cpu)/fpc.exe"
+            $lazbuild = Join-Path $item.Root 'lazbuild.exe'
+            if (-not (Test-Path $fpc) -or -not (Test-Path $lazbuild)) {
+              throw "Lazarus was not installed under $($item.Root)"
+            }
+            $version = (& $fpc '-iV').Trim()
+            if ($version -ne '3.2.2') {
+              throw "Expected $($item.Cpu) FPC 3.2.2, found $version"
+            }
+          }
+
+          $fpc64 = Join-Path $installers[0].Root `
+            'fpc/3.2.2/bin/x86_64-win64/fpc.exe'
+          $fpc386 = Join-Path $installers[1].Root `
+            'fpc/3.2.2/bin/i386-win32/fpc.exe'
+          $lazbuild64 = Join-Path $installers[0].Root 'lazbuild.exe'
+          $lazbuild386 = Join-Path $installers[1].Root 'lazbuild.exe'
+          @(
+            "FPC_WIN64=$fpc64"
+            "FPC_WIN32=$fpc386"
+            "LAZBUILD_WIN64=$lazbuild64"
+            "LAZBUILD_WIN32=$lazbuild386"
+          ) | Out-File `
+            -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Verify Free Pascal version
+        shell: pwsh
+        run: |
+          $version = (& $env:FPC_WIN64 '-iV').Trim()
+          Write-Host "Free Pascal version: $version"
+          if ($version -ne '3.2.2') {
+            throw "Expected FPC 3.2.2, found $version"
+          }
+
+      - name: Set up Python
+        uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38
+        with:
+          python-version: '3.13'
+      - name: Compare with independent gamma references
+        shell: pwsh
+        run: |
+          python -m pip install mpmath==1.3.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($target in @("WIN64", "WIN32")) {
+            $compiler = (Get-Item "Env:FPC_$target").Value
+            & python benchmarks/check_log_tails.py --compiler $compiler 2>&1 | ForEach-Object {
+              if ("$_" -match 'checks,|Error:|error:') { Write-Host "::notice::$target $_" }
+              else { Write-Host "$_" }
+            }
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Exercise ordinary and extreme p-values in checked and optimized builds
+        shell: pwsh
+        run: |
+          foreach ($target in @("WIN64","WIN32")) {
+            $compiler = (Get-Item "Env:FPC_$target").Value
+            foreach ($mode in @("checked","optimized")) {
+              $out = "build-temp/$target-$mode"
+              New-Item -ItemType Directory -Force $out | Out-Null
+              $flags = @('-O3')
+              if ($mode -eq 'checked') { $flags = @('-Cr','-Co','-Ci','-Sa','-gl') }
+              $compiled = & $compiler -B -FcUTF8 -Fusrc "-FU$out" "-FE$out" @flags tests/TestRunner.lpr 2>&1
+              if ($LASTEXITCODE -ne 0) {
+                $compiled | Select-Object -Last 10 | ForEach-Object { Write-Host "::error::$target $mode $_" }
+                exit 1
+              }
+              foreach ($name in @('TTestProbabilityLib','TAppliedNumericsTest')) {
+                $report = & "./$out/TestRunner.exe" "--suite=$name" '--format=plain' 2>&1
+                if ($LASTEXITCODE -ne 0) {
+                  $report | Select-Object -Last 12 | ForEach-Object {Write-Host "::error::$_"}
+                  exit 1
+                }
+                $summary = $report | Select-String 'Number of run tests:'
+                if ("$summary" -notmatch 'tests:\s+[1-9]') { throw "no tests in $name" }
+                Write-Host "::notice::$target $mode $name $summary"
+              }
+            }
+          }

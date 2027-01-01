@@ -206,6 +206,9 @@ type
     { Survival: P(X > x) = 1 - CDF. }
     class function GammaSurvival(const X, Alpha, Beta: Double; ADecimals: Integer = -1): Double; static;
 
+    { Natural log of the upper tail, including probabilities below Double range. }
+    class function GammaLogSurvival(const X, Alpha, Beta: Double): Double; static;
+
     { Mean = Alpha / Beta }
     class function GammaMean(const Alpha, Beta: Double): Double; static;
 
@@ -268,6 +271,9 @@ type
 
     { Survival: P(X > x).  This is the p-value from a chi-squared test. }
     class function ChiSquaredSurvival(const X: Double; DF: Integer; ADecimals: Integer = -1): Double; static;
+
+    { Natural log of the upper tail, including probabilities below Double range. }
+    class function ChiSquaredLogSurvival(const X: Double; DF: Integer): Double; static;
 
     { Mean = DF }
     class function ChiSquaredMean(DF: Integer): Double; static;
@@ -830,7 +836,7 @@ end;
 --------------------------------------------------------------------------- }
 
 type
-  TGammaTail = (gtLower, gtUpper);
+  TGammaTail = (gtLower, gtUpper, gtLogUpper);
 
 { For small shapes even the lower series can round to one. Integrate
   t^(A-1) exp(-t) from X to 1 using the power series of exp(-t), then
@@ -881,7 +887,10 @@ begin
   end;
 
   LnGamA := GammaLn(A);
-  SmallShape := (Tail = gtUpper) and (A < 0.125);
+  SmallShape := (Tail <> gtLower) and (A < 0.125);
+  { When X^A is small, log1p(-P) also preserves logs very close to zero. }
+  if (Tail = gtLogUpper) and SmallShape and (A * Ln(X) < -Ln(2.0)) then
+    SmallShape := False;
   Converged := False;
   if (X < A + 1) and not SmallShape then
   begin
@@ -901,6 +910,8 @@ begin
     end;
     if not Converged then
       raise EProbabilityError.Create('RegIncGamma: series did not converge');
+    if Tail = gtLogUpper then
+      Exit(LnXP1(-Exp(Ln(Sum) - X + A * Ln(X) - LnGamA)));
     Result := Sum * Exp(-X + A * Ln(X) - LnGamA);
     if Tail = gtUpper then Result := 1.0 - Result;
   end
@@ -932,6 +943,13 @@ begin
     end;
     if not Converged then
       raise EProbabilityError.Create('RegIncGamma: continued fraction did not converge');
+    if Tail = gtLogUpper then
+    begin
+      if X < 1.0 then
+        Exit(Ln(GammaIntegralToOne(A, X) + Exp(-1.0) * H) - LnGamA);
+      { Keep the exponential scale in log space, even for Q < 2^-1074. }
+      Exit((A * Ln(Z) - LnGamA) - Z + Ln(H));
+    end;
     if X < 1.0 then
       Result := (GammaIntegralToOne(A, X) + Exp(-1.0) * H) * Exp(-LnGamA)
     else if Tail = gtUpper then
@@ -983,6 +1001,27 @@ begin
   RequirePositive(Beta, 'GammaSurvival: Beta');
   if X <= 0 then Exit(RoundResult(1, ADecimals));
   Result := RoundResult(RegIncGamma(Alpha, Beta * X, gtUpper), ADecimals);
+end;
+
+class function TProbabilityKit.GammaLogSurvival(const X, Alpha, Beta: Double): Double;
+var
+  Scaled: Double;
+begin
+  RequireFinite(X, 'GammaLogSurvival: X');
+  RequirePositive(Alpha, 'GammaLogSurvival: Alpha');
+  RequirePositive(Beta, 'GammaLogSurvival: Beta');
+  if X <= 0 then Exit(0);
+  try
+    Scaled := Beta * X;
+    RequirePositive(Scaled, 'GammaLogSurvival: scaled argument');
+    Result := RegIncGamma(Alpha, Scaled, gtLogUpper);
+    RequireFinite(Result, 'GammaLogSurvival: result');
+    if Result > 0 then
+      raise EProbabilityError.Create('GammaLogSurvival: positive log probability');
+  except
+    on EMathError do
+      raise EProbabilityError.Create('GammaLogSurvival: numerical range exceeded');
+  end;
 end;
 
 class function TProbabilityKit.GammaMean(const Alpha, Beta: Double): Double;
@@ -1080,6 +1119,12 @@ begin
   RequireFinite(X, 'ChiSquaredSurvival: X');
   if X <= 0 then Exit(RoundResult(1, ADecimals));
   Result := RoundResult(RegIncGamma(DF / 2.0, X / 2.0, gtUpper), ADecimals);
+end;
+
+class function TProbabilityKit.ChiSquaredLogSurvival(const X: Double; DF: Integer): Double;
+begin
+  if DF < 1 then raise EProbabilityError.Create('ChiSquaredLogSurvival: DF must be >= 1');
+  Result := GammaLogSurvival(X, DF / 2.0, 0.5);
 end;
 
 class function TProbabilityKit.ChiSquaredMean(DF: Integer): Double;

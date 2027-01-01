@@ -61,10 +61,26 @@ def verify(lines, references):
     return f"{len(lines)} checks, {tiny} subnormal or zero, max relative error {maximum:.3g}"
 
 
-def main():
+def run_probe(driver, inputs, references, check):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--compiler", default="fpc")
     args = parser.parse_args()
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        probe = work / "GammaTailProbe.pas"
+        probe.write_text(driver, encoding="ascii")
+        exe = probe.with_suffix(".exe" if os.name == "nt" else "")
+        for flags in (["-Cr", "-Co", "-Ci", "-Sa", "-gl"], ["-O3"]):
+            subprocess.run([args.compiler, "-B", "-FcUTF8", *flags,
+                            f"-Fu{ROOT / 'src'}", f"-FU{work}", f"-FE{work}",
+                            str(probe)], check=True, cwd=work)
+            lines = subprocess.check_output(
+                [str(exe)], text=True, input="".join(inputs), cwd=work
+            ).splitlines()
+            print(" ".join(flags), check(lines, references))
+
+
+def main():
     inputs, references = [], []
     with mp.workdps(80):
         for a, x, df in cases():
@@ -74,19 +90,7 @@ def main():
             if df:
                 references.append((f"chi-square({2*x}, {df})", upper))
 
-    with tempfile.TemporaryDirectory() as tmp:
-        work = Path(tmp)
-        probe = work / "GammaTailProbe.pas"
-        probe.write_text(DRIVER, encoding="ascii")
-        exe = probe.with_suffix(".exe" if os.name == "nt" else "")
-        for flags in (["-Cr", "-Co", "-Ci", "-Sa", "-gl"], ["-O3"]):
-            subprocess.run([args.compiler, "-B", "-FcUTF8", *flags,
-                            f"-Fu{ROOT / 'src'}", f"-FU{work}", f"-FE{work}",
-                            str(probe)], check=True, cwd=work)
-            lines = subprocess.check_output(
-                [str(exe)], text=True, input="".join(inputs), cwd=work
-            ).splitlines()
-            print(" ".join(flags), verify(lines, references))
+    run_probe(DRIVER, inputs, references, verify)
 
 
 if __name__ == "__main__":
