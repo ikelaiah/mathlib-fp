@@ -17,7 +17,7 @@ program example07_probability;
 
 uses
   SysUtils, Math,
-  ProbabilityLib.Distributions;
+  ProbabilityLib.Distributions, MathBase.SharedTypes, StatsLib.Inference;
 
 { Small helper — print a labelled double value }
 procedure Show(const Label_: String; const Value: Double);
@@ -135,6 +135,21 @@ end;
   Used in goodness-of-fit tests and tests of independence.
   The p-value IS the Survival function.
 ============================================================ }
+procedure ReportLogP(Factor: Integer);
+var
+  Counts: TCountMatrix;
+  R: TContingencyResult;
+  LogP: Double;
+begin
+  SetLength(Counts, 2);
+  Counts[0] := TIntegerArray.Create(50 * Factor, 25 * Factor, 0);
+  Counts[1] := TIntegerArray.Create(0, 25 * Factor, 50 * Factor);
+  R := TInferenceKit.ChiSquareContingency(Counts);
+  LogP := TProbabilityKit.ChiSquaredLogSurvival(R.ChiSquare, R.DegreesOfFreedom);
+  WriteLn('  Chi-square ', R.ChiSquare:0:0, ', df ', R.DegreesOfFreedom,
+    ', ln(p) = ', LogP:0:0);
+end;
+
 procedure DemoChiSquared;
 var
   Chi_stat: Double;
@@ -164,6 +179,10 @@ begin
     Ask for the upper tail directly and print in scientific notation. }
   P_value := TProbabilityKit.ChiSquaredSurvival(100, 2);
   WriteLn('  Upper-tail p-value for chi-square 100, df 2: ', P_value);
+
+  { Both ordinary p-values underflow. Keep the original test results. }
+  ReportLogP(16);
+  ReportLogP(20);
 end;
 
 { ============================================================
