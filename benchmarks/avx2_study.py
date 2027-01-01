@@ -93,7 +93,15 @@ def summarize(path):
         if min(ratios) < 1 / 1.05:
             print("Review slowdown", shape)
     print("Qualified shapes:", sorted(passed))
-    return SHAPES[2] in passed and bool(passed.intersection(SHAPES[3:]))
+    return passed
+
+
+def timing_gate(panels):
+    common = set(SHAPES)
+    for path in panels:
+        print(path)
+        common.intersection_update(summarize(path))
+    return bool(panels and SHAPES[2] in common and common.intersection(SHAPES[3:]))
 
 
 def main():
@@ -109,9 +117,9 @@ def main():
         measure(args.compiler, work)
         fft(args.compiler, work)
         panels = [work / "matrix.csv"]
-    for path in panels:
-        print(path)
-        print("Timing gate:", "PASS" if summarize(path) else "DEFER")
+    if not timing_gate(panels):
+        sys.exit("Timing gate: DEFER")
+    print("Timing gate: PASS")
 
 
 if __name__ == "__main__":

@@ -42,3 +42,13 @@ Check for nonzero elapsed times across three fresh processes on each host.
 The [2.32 repeat](https://github.com/ikelaiah/mathlib-fp/actions/runs/53136462904)
 recorded a zero baseline with the old Windows timer. Investigate any
 advisory above 2× independently of the matrix decision.
+
+## Phase 1 decision
+
+**Advance to Phase 2.** [Five paired shapes on both hosts](../benchmarks/avx2-2.33.md)
+cleared the timing and correctness requirements. The next experiment
+should integrate the four-column loop behind an opt-in build flag,
+retain the portable default and qualify the real serial and parallel
+entry points. Preserve caller-selected tiling, views and overlap rules.
+Keep the existing SSE2 option usable on machines without AVX2. Investigate
+a second processor family before broadening the performance claim.

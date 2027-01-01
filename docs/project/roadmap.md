@@ -1516,9 +1516,13 @@ and [qualification report](../releases/2.32.0/qualification.md).
 
 ## Next release: 2.33.0 — AVX2 feasibility
 
-Select a measured hot loop. Compare portable code, existing SSE2 paths
-where applicable and an AVX2 prototype. Require CPU and OS checks,
-a tested fallback and a benefit on a complete workflow before adoption.
+The [Phase 1 study](../../benchmarks/avx2-2.33.md) found that a
+four-column Double matrix product beat SSE2 on all five measured
+shapes on Linux and Windows x86-64. Both hosts used the same processor
+model. Next, [test opt-in integration](../../tasks/spec-2.33.md)
+through the public serial and parallel calls. Require a measured benefit
+with validation, CPU and OS checks, safe fallback and unchanged numerical
+results before adoption.
 
 ## Post-2.29 priority review
 
