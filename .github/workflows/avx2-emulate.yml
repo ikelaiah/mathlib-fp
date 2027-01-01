@@ -35,7 +35,7 @@ jobs:
               x := x*x;
               WriteLn('scalar overflow untrapped ', x);
             except
-              on EOverflow do WriteLn('scalar overflow trapped');
+              on EMathError do WriteLn('scalar overflow trapped');
             end;
           end.
           EOF
@@ -43,7 +43,7 @@ jobs:
           "$out/overflow" 1e300 | grep 'scalar overflow trapped'
           echo "::notice::Native scalar overflow trapped"
           sed '/^  CheckDispatch;$/a\  SetExceptionMask(GetExceptionMask + [exOverflow]);' benchmarks/SimdDoubleEvidence.lpr > "$out/SimdDoubleEvidence.lpr"
-          fpc -B -gl -O3 -dMFP_STUDY_AVX2 -FcUTF8 -Fusrc -Fubenchmarks -FU"$out" -FE"$out" "$out/SimdDoubleEvidence.lpr"
+          fpc -B -gl -O3 -dMFP_STUDY_AVX2 -FcUTF8 -Fusrc -Fubenchmarks -Fibenchmarks -FU"$out" -FE"$out" "$out/SimdDoubleEvidence.lpr"
           echo "::notice::$(qemu-x86_64 --version | head -1)"
           ok=1
           for cpu in Nehalem SandyBridge Haswell; do
