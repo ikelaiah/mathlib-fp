@@ -1,5 +1,12 @@
 # Supported platform matrix
 
+## Version 2.31.0 support for real vector transforms
+
+[Real vector transforms](../releases/2.31.0/workflow-qualification.md)
+use contiguous Double inputs. Paired validation of real `AxpyInto`
+targets Linux x86-64 and Win64. Win32 retains separate validation passes.
+See [qualification](../releases/2.31.0/qualification.md).
+
 ## Version 2.30.0 support for log probabilities
 
 [Log upper tails](../releases/2.30.0/workflow-qualification.md) retain

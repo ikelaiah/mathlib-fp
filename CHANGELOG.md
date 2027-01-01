@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [2.31.0] - 2027-01-01
+
+### Added
+
+- `TVectorKit` gains `Sin`, `Exp`, `Ln`, `Sqrt` and their `Into` procedures
+  for [real vectors](docs/guides/domains/algebra.md#transform-real-vectors).
+  [Example 66](examples/66_vector_transforms.pas) keeps the last valid
+  log-power report when a new reading is zero.
+
+### Changed
+
+- Real `AxpyInto` checks paired inputs in a single scan on Linux x86-64
+  and Win64, preserving the existing order of validation errors.
+
 ## [2.30.0] - 2027-01-01
 
 ### Added

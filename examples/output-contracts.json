@@ -466,6 +466,16 @@
         "Centered trial starts = -9.0, 3.0"
       ],
       "final_line": "Channel statistics: success"
+    },
+    {
+      "path": "examples/66_vector_transforms.pas",
+      "contains": [
+        "Channel 2 power = 9.0 W",
+        "Channel 2 RMS voltage = 3.0 V",
+        "Channel 2 log power = 2.197225",
+        "Zero power rejected, previous report retained"
+      ],
+      "final_line": "Vector transforms: success"
     }
   ]
 }

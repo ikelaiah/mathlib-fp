@@ -349,6 +349,7 @@ def array_gates(qualification: Qualification, compiler: str, release: str) -> No
         ((2, 27, 0), "array-reduction-mutations", "check_array_reduction_mutations.py"),
         ((2, 28, 0), "axis-permutation-mutations", "check_axis_permutation_mutations.py"),
         ((2, 29, 0), "multi-axis-mutations", "check_multi_axis_mutations.py"),
+        ((2, 31, 0), "vector-mutations", "check_vector_mutations.py"),
     ):
         if version >= first:
             qualification.run(

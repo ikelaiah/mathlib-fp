@@ -339,6 +339,62 @@ of their inputs as the destination. Inputs must be finite and paired vectors
 must have equal length; empty-vector sums, dots, and norms are zero, while
 `Mean`, `Min`, `Max`, and zero-vector normalization raise `EVectorError`.
 
+### Transform real vectors
+
+Version 2.31.0 adds four elementwise operations for contiguous
+`TRealVector` data. Import `AlgebraLib.Vectors` or `AlgebraLib.VectorKernels`.
+Use the function when you need a new array. Use the procedure to reuse a
+buffer across reports or to transform the input in place.
+
+| Function | Reusable procedure | Input and result |
+| --- | --- | --- |
+| `Sin(X)` | `SinInto(X, Destination)` | Sine of radians in the inclusive range −65,536 to 65,536 |
+| `Exp(X)` | `ExpInto(X, Destination)` | Natural exponential up to an input of 709.78271289338397. Underflow may produce a subnormal or zero |
+| `Ln(X)` | `LnInto(X, Destination)` | Natural logarithm of strictly positive values |
+| `Sqrt(X)` | `SqrtInto(X, Destination)` | Nonnegative square root, preserving negative zero |
+
+[Example 66](../../../examples/66_vector_transforms.pas) calibrates three
+power readings, reports log power relative to one watt and computes RMS
+voltage across a one-ohm load. When the last reading drops to zero, the
+caller keeps the previous report. A zero input to `LnInto` raises
+`EVectorError` even when it appears at the end of a long vector.
+
+```pascal
+program PhaseSamples;
+{$mode objfpc}
+uses AlgebraLib.Vectors;
+var Angles: TRealVector;
+begin
+  Angles := TRealVector.Create(0, Pi / 2, -Pi / 2);
+  TVectorKit.SinInto(Angles, Angles);
+  WriteLn(Angles[1]:0:1, ' ', Angles[2]:0:1);
+end.
+```
+
+Expected output:
+
+```text
+1.0 -1.0
+```
+
+All four operations preserve order and length, including empty input.
+An allocating function returns independent storage. When destination
+length matches input length, the procedure writes to that array without
+allocating. Any other variable pointing to it sees those writes. A resize
+leaves other aliases to the old array intact.
+
+Each operation checks the complete input before writing. NaN, infinity,
+a domain error or exponential overflow raises `EVectorError` and preserves
+the destination. Sine and square root preserve the sign of zero. Use the
+normal Free Pascal floating-point environment. Nonempty calls require
+round-to-nearest with denormal, underflow and precision exceptions masked.
+A different setting raises `EVectorError` before any writes. The library
+leaves your settings alone.
+
+Inside a `with TVectorKit do` block or a descendant, write `System.Sin`,
+`System.Exp`, `System.Ln` and `System.Sqrt` for scalar calls. The vector
+method names take precedence there.
+
 ### Decomposition Entry Point (`AlgebraLib.Determinants`)
 
 ```pascal

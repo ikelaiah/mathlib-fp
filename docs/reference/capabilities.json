@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "release": "2.30.0",
+  "release": "2.31.0",
   "support_matrix": "docs/project/support.md",
   "portability_evidence": "docs/releases/1.9.6/portability-evidence.json",
   "migration_rehearsal": "docs/releases/1.9.7/migration-rehearsal.json",
@@ -9,6 +9,20 @@
   "provenance_audit": "docs/releases/1.9.9/provenance-audit.json",
   "api_snapshot_final": "docs/releases/1.9.9/api-snapshot-final.json",
   "capabilities": [
+    {
+      "family": "real_vector_transforms",
+      "unit": "AlgebraLib.VectorKernels",
+      "entry_points": ["TVectorKit.Sin", "TVectorKit.SinInto", "TVectorKit.Exp", "TVectorKit.ExpInto", "TVectorKit.Ln", "TVectorKit.LnInto", "TVectorKit.Sqrt", "TVectorKit.SqrtInto"],
+      "maturity": "stable",
+      "scalars": ["double"],
+      "shapes": ["contiguous vector"],
+      "complexity": "Linear time and constant extra space with prepared output",
+      "accuracy": "Scaled error at most 2e-12 on the independent reference grid",
+      "docs": "docs/guides/domains/algebra.md",
+      "tests": "tests/TestVectorTransforms.pas",
+      "example": "examples/66_vector_transforms.pas",
+      "limitations": ["finite inputs", "sine magnitude at most 65536 radians", "round to nearest with masked denormal, underflow and precision exceptions"]
+    },
     {
       "family": "gamma_chi_squared_log_survival",
       "unit": "ProbabilityLib.Distributions",

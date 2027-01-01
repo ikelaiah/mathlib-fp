@@ -17,9 +17,9 @@
 - [x] Mark [PR #104](https://github.com/ikelaiah/mathlib-fp/pull/104) ready for
   review and prepare the stable metadata. Record the checks for the
   updated commit on the PR.
-- [ ] Complete review, merge, main CI, tagging and publication
-  per [RELEASING.md](../RELEASING.md). Verify tagged source downloads,
-  package consumers, live documentation and all published checksums.
+- [x] Merge, verify [main CI](https://github.com/ikelaiah/mathlib-fp/actions/runs/53096743245),
+  tag and [publish](https://github.com/ikelaiah/mathlib-fp/releases/tag/v2.30.0).
+  Verify [tagged qualification artifacts](https://github.com/ikelaiah/mathlib-fp/actions/runs/53100276043).
 
 ## Performance workstream
 
