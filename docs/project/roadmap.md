@@ -221,7 +221,8 @@ vector arithmetic is new public API and belongs to 1.4.0.
 | 2.30.0 | Direct log upper tails | Report log p-values after ordinary underflow |
 | 2.31.0 | Reusable real vectors | Calibrate a channel and preserve the previous log report on failure |
 | 2.32.0 | Strided real channels | Reduce one sensor directly and choose when to gather |
-| 2.33–2.39 (proposed) | [Performance and productivity](#priorities-for-230-through-30) | Test complete numerical workflows against named baselines |
+| 2.33.0 | Opt-in AVX2 products | Process four Double columns with CPU and OS checks |
+| 2.34–2.39 (proposed) | [Performance and productivity](#priorities-for-230-through-30) | Test complete numerical workflows against named baselines |
 | 3.0.0 (unassigned major gate) | Compatibility review | A deliberate API migration only where previously announced breaking changes are still needed |
 
 The 2.1 and 2.2 scopes shipped in 2.2.0, stiff integration shipped in 2.3.0,
@@ -1475,7 +1476,7 @@ A correctness issue can take precedence over any row.
 | 2.39 | Reduce the time from download to a correct result | Compile equivalent Pascal recipes, document units and ownership, measure temporaries, rehearse migration and clean Lazarus installation |
 | 3.0 review | Decide whether an incompatible change is warranted | [Migration gate](#unassigned-major-gate-300-compatibility-and-integrated-workflows), workflow evidence and a public review of remaining gaps |
 
-The 2.33–2.39 studies are proposals. Reorder or split them as evidence
+The 2.34–2.39 studies are proposals. Reorder or split them as evidence
 changes. Continue compatible 2.x releases if a major change has no
 justification. GPU execution and a visualization companion remain outside
 the core schedule. No release date or broad performance claim follows
@@ -1506,7 +1507,7 @@ good report when a sensor reads zero. See the [API contract](../../tasks/spec-2.
 for storage and failure behavior and the [qualification report](../releases/2.31.0/qualification.md)
 for accuracy and performance evidence.
 
-## Previous release: 2.32.0 — Strided channel views
+## Previous published stable release: 2.32.0 — Strided channel views
 
 [Example 67](../../examples/67_strided_channels.pas) reads a single sensor
 without copying the channel. The [study](../../benchmarks/channel-2.32.md)
@@ -1514,15 +1515,19 @@ compares direct access and gathering once for repeated passes.
 See the [ownership and overlap contract](../../tasks/spec-2.32.md)
 and [qualification report](../releases/2.32.0/qualification.md).
 
-## Next release: 2.33.0 — AVX2 feasibility
+## Release candidate target: 2.33.0 — Opt-in AVX2 products
 
-The [Phase 1 study](../../benchmarks/avx2-2.33.md) found that a
-four-column Double matrix product beat SSE2 on all five measured
-shapes on Linux and Windows x86-64. Both hosts used the same processor
-model. Next, [test opt-in integration](../../tasks/spec-2.33.md)
-through the public serial and parallel calls. Require a measured benefit
-with validation, CPU and OS checks, safe fallback and unchanged numerical
-results before adoption.
+[Four-column Double products](../guides/domains/portable-performance.md#opt-in-avx2-double-multiplication)
+retain compensation and fall back to SSE2 or Pascal. See
+[qualified builds](../releases/2.33.0/qualification.md) and
+[public call timings](../../benchmarks/avx2-integrated-2.33.md).
+
+## Next release: 2.34.0 — Worker reuse feasibility
+
+Measure repeated independent products with 1, 2, 4 and 8 workers.
+Separate startup and steady-state cost. Require deterministic results,
+safe cancellation, exception propagation and clean shutdown before
+adding a reusable worker facility.
 
 ## Post-2.29 priority review
 

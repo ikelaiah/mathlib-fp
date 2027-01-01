@@ -1,43 +1,85 @@
-name: Test AVX2 fallback and public products on Ubuntu 24.04
+name: Verify 2.33 AVX2 Lazarus package consumer on Win64
 on:
   push:
     branches: ['verify/dense-233']
 permissions:
   contents: read
 jobs:
-  linux:
-    runs-on: ubuntu-24.04
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
         with:
+          ref: fa715322eb5a1df053747673e40916f00d2a47f5
           persist-credentials: false
-      - name: Check native and simulated hardware
+
+      - name: Install Lazarus 4.8 and Free Pascal 3.2.2
+        shell: pwsh
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y fp-compiler fp-units-fcl qemu-user
-          test "$(fpc -iV)" = 3.2.2
-          echo "::notice::$(grep -m1 'model name' /proc/cpuinfo)"
-          python3 tools/check_simd_mutations.py --avx2
-          echo "::notice::AVX2 dispatch and six mutations passed"
-          out=build-temp/emulation
-          mkdir -p "$out"
-          PYTHONPATH=tools python3 -c 'import check_simd_mutations as t;print(t.RUNNER)' > "$out/Probe.lpr"
-          fpc -B -O3 -dMFP_DENSE_AVX2 -dMFP_TEST_SIMD -Fusrc -Futests -FU"$out" -FE"$out" "$out/Probe.lpr"
-          for cpu in Nehalem SandyBridge Haswell; do
-            if qemu-x86_64 -d in_asm -D "$out/$cpu.asm" -cpu "$cpu" "$out/Probe" --suite=TParallelMultiplyTest.TestDoubleDispatch --format=plain > "$out/$cpu.log" 2>&1; then
-              echo "::notice::$cpu public dispatch passed"
-            else
-              echo "::error::$cpu $(tail -10 "$out/$cpu.log" | tr '\n' ' ')"
-              echo "::error::$cpu $(tail -19 "$out/$cpu.asm" | tr '\n' ' ')"
-              echo "$cpu" >> "$out/fail"
-            fi
-          done
-      - name: Measure both public builds
+          $installer = Join-Path $env:RUNNER_TEMP `
+            'lazarus-4.8-fpc-3.2.2-win64.exe'
+          $url = 'https://download.lazarus-ide.org/' + `
+            'Lazarus%20Windows%2064%20bits/Lazarus%204.8/' + `
+            'lazarus-4.8-fpc-3.2.2-win64.exe'
+          Invoke-WebRequest -Uri $url -OutFile $installer
+          $expected = `
+            'ED25EE171D55E23CF14E0633159FDD2325EFBA56E186F8AB817AD3BF97D267D7'
+          if ((Get-FileHash -Algorithm SHA256 $installer).Hash -ne $expected) {
+            throw 'Lazarus installer checksum mismatch'
+          }
+          $root = Join-Path $env:RUNNER_TEMP 'lazarus-win64'
+          $install = Start-Process -FilePath $installer -ArgumentList @(
+            '/VERYSILENT'
+            '/SUPPRESSMSGBOXES'
+            '/NORESTART'
+            '/SP-'
+            "/DIR=$root"
+          ) -WindowStyle Hidden -Wait -PassThru
+          if ($install.ExitCode -ne 0) { exit $install.ExitCode }
+          $fpc = Join-Path $root 'fpc/3.2.2/bin/x86_64-win64/fpc.exe'
+          $lazbuild = Join-Path $root 'lazbuild.exe'
+          if ((& $fpc '-iV').Trim() -ne '3.2.2') {
+            throw 'Expected FPC 3.2.2'
+          }
+          @(
+            "FPC_WIN64=$fpc"
+            "LAZBUILD_WIN64=$lazbuild"
+          ) | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Build and run Example 52 through a clean Lazarus package link
+        shell: pwsh
         run: |
-          python3 benchmarks/run_integrated_simd.py --avx2
-          for run in 1 2 3; do
-            for kind in sse2 avx2; do
-              echo "::notice::Samples $(grep "^API,$kind,$run," build-temp/simd-integrated/samples.csv | paste -sd ';')"
-            done
-          done
-          test ! -e build-temp/emulation/fail
+          $pcp = Join-Path $env:RUNNER_TEMP 'profile'
+          $dir = Join-Path $env:RUNNER_TEMP 'consumer'
+          New-Item -ItemType Directory -Path $pcp,$dir | Out-Null
+          $pkg = (Resolve-Path packages/lazarus/mathlib_fp.lpk).Path
+          $config = [IO.File]::ReadAllText($pkg)
+          if (-not $config.Contains('CustomOptions Value="-FcUTF8"')) { throw 'expected package options' }
+          [IO.File]::WriteAllText($pkg,$config.Replace('CustomOptions Value="-FcUTF8"', 'CustomOptions Value="-FcUTF8 -dMFP_DENSE_AVX2"'))
+          & $env:LAZBUILD_WIN64 "--pcp=$pcp" --add-package-link $pkg
+          if ($LASTEXITCODE -ne 0) { throw "package link failed" }
+          Copy-Item examples/52_parallel_multiply.pas "$dir/ParallelMultiply.lpr"
+          Set-Location $dir
+          @'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <CONFIG>
+            <ProjectOptions>
+              <Version Value="12"/>
+              <General><MainUnit Value="0"/><Title Value="ParallelMultiply"/></General>
+              <RequiredPackages Count="1"><Item1><PackageName Value="mathlib_fp"/></Item1></RequiredPackages>
+              <Units Count="1"><Unit0><Filename Value="ParallelMultiply.lpr"/><IsPartOfProject Value="True"/></Unit0></Units>
+            </ProjectOptions>
+            <CompilerOptions><Version Value="11"/><Target><Filename Value="ParallelMultiply"/></Target><Other><CustomOptions Value="-dMFP_DENSE_AVX2"/></Other></CompilerOptions>
+          </CONFIG>
+          '@ | Set-Content -Encoding utf8 ParallelMultiply.lpi
+          & $env:LAZBUILD_WIN64 "--pcp=$pcp" --build-all ParallelMultiply.lpi
+          if ($LASTEXITCODE -ne 0) { throw "consumer build failed" }
+          $result = @(& ./ParallelMultiply.exe)
+          if ($LASTEXITCODE -ne 0) { throw "Matrix example failed" }
+
+          if ($result[-1] -cne 'parallel multiply: success' -or $result[0] -notmatch 'bitwise identical') { throw 'consumer mismatch' }
+          Write-Host "::notice::Clean Lazarus AVX2 package consumer $result"

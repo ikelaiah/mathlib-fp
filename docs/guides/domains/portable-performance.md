@@ -56,6 +56,37 @@ validation failure.
 The blocked implementation is serial, and `MultiplyAutoInto` never starts
 threads. Every supported target retains the complete portable implementation.
 
+## Opt-in AVX2 Double multiplication
+
+Use this option for repeated products of contiguous Double matrices
+on Linux x86-64 or Win64. Rebuild all units in a separate output
+directory. For example, from the repository root on Linux run
+
+```sh
+mkdir -p build-temp/avx2
+fpc -B -O3 -FcUTF8 -dMFP_DENSE_AVX2 -Fusrc -FUbuild-temp/avx2 -FEbuild-temp/avx2 examples/52_parallel_multiply.pas
+./build-temp/avx2/52_parallel_multiply
+```
+
+For Lazarus, add `-dMFP_DENSE_AVX2` to the compiler options of the
+package and application and rebuild both. To restore the portable
+default, remove the SIMD defines and rebuild. No global AVX compiler
+target is needed. A global AVX target could emit unsupported instructions
+outside the guarded routine.
+
+The option applies to `MultiplyBlockedInto`, the blocked branch of
+`MultiplyAutoInto` and eligible worker partitions of `MultiplyParallelInto`.
+The default block size is 32. The kernel computes four columns at a time,
+then handles pairs with SSE2 and a final single column in Pascal.
+The [support matrix](../../project/support.md) describes detection and
+fallback. An SSE2-only build still limits the kernel to pairs.
+
+The inner sum keeps the same compensation and order as `MultiplyInto`.
+Custom block sizes, strided work buffers and other scalar types keep
+their portable paths. An overlapping output still requires temporary
+storage. See [public call timings](../../../benchmarks/avx2-integrated-2.33.md)
+before selecting a build for short products.
+
 ## Opt-in SSE2 Double multiplication
 
 For a repeated real Double product, allocate the destination once, keep

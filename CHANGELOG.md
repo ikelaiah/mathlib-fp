@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [2.33.0] - Release candidate
+
+### Added
+
+- Rebuild with `-dMFP_DENSE_AVX2` for [four-column Double matrix products](docs/guides/domains/portable-performance.md#opt-in-avx2-double-multiplication)
+  on Linux x86-64 and Win64. The library checks CPU and operating system
+  support and falls back to SSE2 or Pascal. The default remains portable.
+
+### Changed
+
+- The large FFT benchmark uses the spectral timer to distinguish short
+  batches on Windows. The FFT implementation and accuracy limits are unchanged.
+
 ## [2.32.0] - 2027-01-01
 
 ### Added

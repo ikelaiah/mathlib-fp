@@ -31,6 +31,13 @@ class IntegratedEvidenceTest(unittest.TestCase):
             data = BENCHMARKS / f"simd-integrated-{host}-2.19.csv"
             self.assertTrue(self.check_rows(data.read_text(encoding="ascii").splitlines()))
 
+    def test_avx2_public_products(self):
+        for host in ("win64", "linux", "local"):
+            data = BENCHMARKS / f"avx2-integrated-{host}-2.33.csv"
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertTrue(summarize(data.read_text(encoding="ascii").splitlines(),
+                                          ("sse2", "avx2")))
+
     def test_rejects_incomplete_duplicate_nonfinite_and_wrong_worker_count(self):
         rows = list(measurements())
         for invalid in (rows[1:], rows + rows[:1],
