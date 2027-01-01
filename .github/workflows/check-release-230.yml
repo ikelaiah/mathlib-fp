@@ -1,35 +1,103 @@
-name: Attach validated 2.30.0 source archives
+name: Check 2.30.0 Win64 probability and array package consumers
 on:
   push:
     branches: ['verify/profiles-230']
 permissions:
-  contents: write
+  contents: read
 jobs:
-  attach:
-    if: github.repository == 'ikelaiah/mathlib-fp'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+  package-consumer:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: baa1853adc5337f05d4655e350f49edbd0ef2e1f
-          persist-credentials: false
-      - name: Rebuild and check pinned digests
+      - name: Verify and extract published sources
+        shell: pwsh
         run: |
-          test "$(git rev-parse HEAD)" = baa1853adc5337f05d4655e350f49edbd0ef2e1f
-          git archive --format=tar.gz -o mathlib-fp-2.30.0.tar.gz HEAD
-          git archive --format=zip -o mathlib-fp-2.30.0.zip HEAD
-          for file in mathlib-fp-2.30.0.tar.gz mathlib-fp-2.30.0.zip; do
-            sha256sum "$file" > "$file.sha256"
-            echo "::notice::$(cat "$file.sha256")"
-          done
-          grep -q '^3ec756848adac8ed6e9829834b5e31fe1e8a9bcb1e09bc6abcb3bd9890605ec2 ' mathlib-fp-2.30.0.tar.gz.sha256
-          grep -q '^7c67461ca9789497df5bd2d9afe596d94f7c3e2da1d47dabe203ca3388b46bea ' mathlib-fp-2.30.0.zip.sha256
-      - name: Attach source downloads to the 2.30.0 draft
-        env:
-          GH_TOKEN: ${{ github.token }}
+          $zip = Join-Path $env:RUNNER_TEMP 'mathlib-fp-2.30.0.zip'
+          Invoke-WebRequest -Uri 'https://github.com/ikelaiah/mathlib-fp/releases/download/v2.30.0/mathlib-fp-2.30.0.zip' -OutFile $zip
+          if ((Get-FileHash -Algorithm SHA256 $zip).Hash -ne '7c67461ca9789497df5bd2d9afe596d94f7c3e2da1d47dabe203ca3388b46bea') { throw 'source checksum mismatch' }
+          Expand-Archive -LiteralPath $zip -DestinationPath $env:GITHUB_WORKSPACE
+      - name: Install Lazarus 4.8 and Free Pascal 3.2.2
+        shell: pwsh
         run: |
-          gh api repos/ikelaiah/mathlib-fp/releases/506178411 | jq -e '.draft and (.prerelease == false) and .tag_name=="v2.30.0" and .target_commitish=="baa1853adc5337f05d4655e350f49edbd0ef2e1f" and (.assets|length)==0'
-          for file in mathlib-fp-2.30.0.tar.gz mathlib-fp-2.30.0.tar.gz.sha256 mathlib-fp-2.30.0.zip mathlib-fp-2.30.0.zip.sha256; do
-            gh api --method POST "https://uploads.github.com/repos/ikelaiah/mathlib-fp/releases/506178411/assets?name=$file" -H 'Content-Type: application/octet-stream' --input "$file" --jq '.name'
-          done
+          $installer = Join-Path $env:RUNNER_TEMP `
+            'lazarus-4.8-fpc-3.2.2-win64.exe'
+          $url = 'https://download.lazarus-ide.org/' + `
+            'Lazarus%20Windows%2064%20bits/Lazarus%204.8/' + `
+            'lazarus-4.8-fpc-3.2.2-win64.exe'
+          Invoke-WebRequest -Uri $url -OutFile $installer
+          $expected = `
+            'ED25EE171D55E23CF14E0633159FDD2325EFBA56E186F8AB817AD3BF97D267D7'
+          if ((Get-FileHash -Algorithm SHA256 $installer).Hash -ne $expected) {
+            throw 'Lazarus installer checksum mismatch'
+          }
+          $root = Join-Path $env:RUNNER_TEMP 'lazarus-win64'
+          $install = Start-Process -FilePath $installer -ArgumentList @(
+            '/VERYSILENT'
+            '/SUPPRESSMSGBOXES'
+            '/NORESTART'
+            '/SP-'
+            "/DIR=$root"
+          ) -WindowStyle Hidden -Wait -PassThru
+          if ($install.ExitCode -ne 0) { exit $install.ExitCode }
+          $fpc = Join-Path $root 'fpc/3.2.2/bin/x86_64-win64/fpc.exe'
+          $lazbuild = Join-Path $root 'lazbuild.exe'
+          if ((& $fpc '-iV').Trim() -ne '3.2.2') {
+            throw 'Expected FPC 3.2.2'
+          }
+          @(
+            "FPC_WIN64=$fpc"
+            "LAZBUILD_WIN64=$lazbuild"
+          ) | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Build and run Examples 7 and 65 through a clean Lazarus package link
+        shell: pwsh
+        run: |
+          $pcp = Join-Path $env:RUNNER_TEMP 'profile'
+          $dir = Join-Path $env:RUNNER_TEMP 'consumer'
+          New-Item -ItemType Directory -Path $pcp,$dir | Out-Null
+          $pkg = (Resolve-Path packages/lazarus/mathlib_fp.lpk).Path
+          & $env:LAZBUILD_WIN64 "--pcp=$pcp" --add-package-link $pkg
+          if ($LASTEXITCODE -ne 0) { throw "package link failed" }
+          Copy-Item examples/65_channel_statistics.pas "$dir/ChannelStatistics.lpr"
+          Set-Location $dir
+          @'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <CONFIG>
+            <ProjectOptions>
+              <Version Value="12"/>
+              <General><MainUnit Value="0"/><Title Value="ChannelStatistics"/></General>
+              <RequiredPackages Count="1"><Item1><PackageName Value="mathlib_fp"/></Item1></RequiredPackages>
+              <Units Count="1"><Unit0><Filename Value="ChannelStatistics.lpr"/><IsPartOfProject Value="True"/></Unit0></Units>
+            </ProjectOptions>
+            <CompilerOptions><Version Value="11"/><Target><Filename Value="ChannelStatistics"/></Target></CompilerOptions>
+          </CONFIG>
+          '@ | Set-Content -Encoding utf8 ChannelStatistics.lpi
+          & $env:LAZBUILD_WIN64 "--pcp=$pcp" --build-all ChannelStatistics.lpi
+          if ($LASTEXITCODE -ne 0) { throw "consumer build failed" }
+          $result = @(& ./ChannelStatistics.exe)
+          if ($LASTEXITCODE -ne 0) { throw "Array example failed" }
+          $expected = @(
+            'Channel 0 mean = 11.0'
+            'Mean within-trial variance = 9.0'
+            'Overall population variance = 45.0'
+            'Overall sample variance = 60.0'
+            'Centered trial starts = -9.0, 3.0'
+            'Channel statistics: success'
+          )
+          Write-Host "::notice::Clean Lazarus package consumer produced $result"
+          if (($result -join '|') -cne ($expected -join '|')) { throw "Example 65 mismatch" }
+          Copy-Item "$env:GITHUB_WORKSPACE/examples/07_probability.pas" Probability.lpr
+          (Get-Content -Raw ChannelStatistics.lpi).Replace('ChannelStatistics', 'Probability') | Set-Content -Encoding utf8 Probability.lpi
+          & $env:LAZBUILD_WIN64 "--pcp=$pcp" --build-all Probability.lpi
+          if ($LASTEXITCODE -ne 0) { throw "probability package consumer build failed" }
+          $lines = @(& ./Probability.exe)
+          if ($LASTEXITCODE -ne 0) { throw "probability example failed" }
+          $marker = 'Upper-tail p-value for chi-square 100, df 2:'
+          $value = @($lines | Where-Object { $_.Contains($marker) })
+          if ($value.Count -ne 1) { throw 'probability output missing' }
+          $p = [double]::Parse($value[0].Split(':')[-1].Trim(), [CultureInfo]::InvariantCulture)
+          if (-not ([Math]::Abs($p / [Math]::Exp(-50.0) - 1.0) -lt 2e-12)) { throw "unexpected probability $p" }
+          Write-Host "::notice::Clean Lazarus probability consumer returned $p"
+          if (-not (($lines -join '|').Contains('Chi-square 1600, df 2, ln(p) = -800') -and ($lines -join '|').Contains('Chi-square 2000, df 2, ln(p) = -1000'))) { throw 'log probability mismatch' }
+          Write-Host "::notice::Log probabilities verified at -800 and -1000"
