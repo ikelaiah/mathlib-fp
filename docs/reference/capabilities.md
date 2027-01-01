@@ -7,6 +7,7 @@ Target qualifications and platform-specific limitations are defined by the
 
 | Family | Maturity | Scalar paths | Important limitations |
 | --- | --- | --- | --- |
+| [Gamma and chi-squared survival](../guides/domains/probability.md#common-mistakes) | Stable | Double | Small-tail correction in 2.29.1. Explicit decimal rounding and underflow can still produce zero |
 | Exact integer and rational arithmetic | Stable (2.17.0) | Scalar integers and reduced rationals | 131,072 bits per component, decimal and hexadecimal text, explicit binary64 conversion |
 | Complex scalar arithmetic | Stable | Single and double complex; elementary principal functions are double only | Single complex exposes the arithmetic needed by typed kernels, not the double elementary-function catalogue |
 | Special Functions III | Stable (2.16.0) | Double real | Positive gamma shapes, zeta above one, two real Lambert W branches, Bessel orders 0–32, and Airy functions and derivatives on `[-100, 120]` |
@@ -93,7 +94,7 @@ Version 2.17.0 added exact integer
 and rational arithmetic. The library retains opt-in parallel dense multiplication
 for all four scalar kinds with bitwise agreement with the serial blocked
 kernel. Qualification status is recorded in the
-[release report](../releases/2.29.0/qualification.md). It retains
+[release report](../releases/2.29.1/qualification.md). It retains
 GLM/PLS prediction persistence, frequency-weighted offset/exposure GLMs, grouped and chronological validation,
 PLS1 regression, stable SOS IIR filtering and reusable spectral processing.
 Sparse direct solving now includes a

@@ -160,6 +160,15 @@ reference values for correctness.
   or general decomposition and model-graph persistence.
   Other listed projects cover some of these areas as part of their own focus.
 
+## Small p-values
+
+For a chi-squared test, check the upper tail directly. For example, at
+100 with two degrees of freedom, the CDF rounds to one but the p-value is
+about 1.93 × 10⁻²². The [2.29.1 correction](../../releases/2.29.1/workflow-qualification.md)
+preserves that probability. Use the same statistic, degrees of freedom
+and unrounded output when comparing libraries. No cross-library speed or
+accuracy comparison was made for this case.
+
 ## Engineering differentiators
 
 mathlib-fp maintains several documentation and verification practices that are
@@ -196,4 +205,4 @@ library is declared superior on the basis of raw function counts.
 - GitHub projects — upstream repositories for [mrMath](https://github.com/mikerabat/mrmath), [numerik](https://github.com/ariaghora/numerik), [pas-core-math](https://github.com/joaopauloschuler/pas-core-math), [FastMath](https://github.com/neslib/FastMath), [CAI Neural API](https://github.com/joaopauloschuler/neural-api), [MPArith](https://github.com/JulStrat/MPArith), [TIntX](https://github.com/Xor-el/IntXLib4Pascal), [BigDecimalMath](https://github.com/benibela/bigdecimalmath), and [DelphiBigNumbers](https://github.com/rvelthuis/DelphiBigNumbers).
 - Other upstream sources — [JEDI Math](https://sourceforge.net/projects/jedimath/), [OptiVec](https://www.optivec.com/), [AMath/DAMath](https://www.wolfgang-ehrhardt.de/misc_en.html#amath), [MtxVec Core Edition](https://www.dewresearch.com/products/mtxvec/core/), and [ALGLIB Free Edition](https://www.alglib.net/download.php).
 - DFF Library — [community listing](https://github.com/juliomar/awesome-delphi#math) and [upstream collection](https://www.delphiforfun.org/Programs/Library/Default.htm).
-- mathlib-fp — [repository](https://github.com/ikelaiah/mathlib-fp), [2.29.0 qualification](../../releases/2.29.0/qualification.md), [2.25.0 FIR measurements](../../../benchmarks/fir-2.25.md) and the in-repository [capability inventory](../../reference/capabilities.md).
+- mathlib-fp — [repository](https://github.com/ikelaiah/mathlib-fp), [2.29.1 qualification](../../releases/2.29.1/qualification.md), [2.25.0 FIR measurements](../../../benchmarks/fir-2.25.md) and the in-repository [capability inventory](../../reference/capabilities.md).

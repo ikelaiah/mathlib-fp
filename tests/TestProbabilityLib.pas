@@ -109,6 +109,9 @@ type
     procedure Test18_Gamma_PDF;
     procedure Test19_Gamma_CDF;
     procedure Test20_Gamma_Survival;
+    procedure TestGammaSurvivalTails;
+    procedure TestGammaSurvivalSeries;
+    procedure TestGammaSurvivalContract;
     procedure Test21_Gamma_MeanVariance;
     procedure Test22_Gamma_BadParams_Raises;
 
@@ -450,6 +453,78 @@ procedure TTestProbabilityLib.Test20_Gamma_Survival;
 begin
   AssertNear(1.0 - TProbabilityKit.GammaCDF(2, 2, 1),
              TProbabilityKit.GammaSurvival(2, 2, 1), EPS, 'Gamma Survival');
+end;
+
+procedure TTestProbabilityLib.TestGammaSurvivalTails;
+var
+  Tiny: Double;
+  Bits: Int64;
+  procedure CheckTail(const Expected, Actual: Double; const LabelText: String);
+  begin
+    AssertTrue(LabelText, (Actual > 0) and (Abs(Actual / Expected - 1) < 2E-12));
+  end;
+begin
+  { Closed forms for shapes 1 and 3. Fractional shapes use 80-digit
+    regularized upper incomplete gamma references. }
+  CheckTail(1.9287498479639178E-22, TProbabilityKit.GammaSurvival(50, 1, 1),
+    'Gamma(1,1) survival at 50');
+  CheckTail(2.5093035522010570E-19, TProbabilityKit.GammaSurvival(25, 3, 2),
+    'rate scales the argument');
+  CheckTail(2.8406228986415317E-41, TProbabilityKit.GammaSurvival(100, 2.5, 1),
+    'fractional shape');
+  CheckTail(1.5239706048321052E-23, TProbabilityKit.ChiSquaredSurvival(100, 1),
+    'one degree of freedom');
+  CheckTail(9.859676543759771E-305, TProbabilityKit.ChiSquaredSurvival(1400, 2),
+    'near smallest normal');
+  Tiny := TProbabilityKit.GammaSurvival(700, 0.01, 1);
+  Move(Tiny, Bits, SizeOf(Bits));
+  { The expected subnormal is 305695686376746 multiples of 2^-1074. }
+  AssertTrue('subnormal gamma tail within one spacing',
+    Abs(Bits - 305695686376746) <= 1);
+  AssertTrue('subnormal tail', TProbabilityKit.GammaSurvival(740, 1, 1) > 0);
+  AssertEquals('true underflow', 0.0, TProbabilityKit.ChiSquaredSurvival(1600, 2), 0);
+end;
+
+procedure TTestProbabilityLib.TestGammaSurvivalSeries;
+var
+  Left, Middle, Right, Tiny: Double;
+begin
+  Tiny := TProbabilityKit.GammaSurvival(0.5, 1E-20, 1);
+  AssertTrue('small shape can have a tiny tail below the switch',
+    (Tiny > 0) and (Abs(Tiny / 5.597735947761608E-21 - 1) < 2E-12));
+  AssertNear(0.018135316050987344, TProbabilityKit.GammaSurvival(0.1, 0.01, 1),
+    3E-14, 'small shape');
+  Left := TProbabilityKit.GammaSurvival(3.49999, 2.5, 1);
+  Middle := TProbabilityKit.GammaSurvival(3.5, 2.5, 1);
+  Right := TProbabilityKit.GammaSurvival(3.50001, 2.5, 1);
+  AssertNear(0.2206417953663150, Left, 3E-14, 'below switch');
+  AssertNear(0.2206403079367108, Middle, 3E-14, 'at switch');
+  AssertNear(0.2206388205156062, Right, 3E-14, 'above switch');
+  AssertTrue('decreasing across switch', (Left > Middle) and (Middle > Right));
+end;
+
+procedure TTestProbabilityLib.TestGammaSurvivalContract;
+begin
+  AssertEquals('negative x', 1.0, TProbabilityKit.GammaSurvival(-1, 2, 3), 0);
+  AssertEquals('at zero', 1.0, TProbabilityKit.ChiSquaredSurvival(0, 1), 0);
+  AssertEquals('rounded result', 0.368, TProbabilityKit.ChiSquaredSurvival(2, 2, 3), 1E-15);
+  AssertEquals('requested rounding', 0.0, TProbabilityKit.GammaSurvival(50, 1, 1, 5), 0);
+  try
+    TProbabilityKit.GammaSurvival(-1, 1, 0);
+    Fail('invalid rate before support check');
+  except on EProbabilityError do ; end;
+  try
+    TProbabilityKit.ChiSquaredSurvival(0, 0);
+    Fail('invalid degrees of freedom before support check');
+  except on EProbabilityError do ; end;
+  try
+    TProbabilityKit.GammaSurvival(NaN, 1, 1);
+    Fail('nonfinite argument');
+  except on EProbabilityError do ; end;
+  try
+    TProbabilityKit.GammaSurvival(1E10, 1E10, 1);
+    Fail('iteration limit');
+  except on EProbabilityError do ; end;
 end;
 
 procedure TTestProbabilityLib.Test21_Gamma_MeanVariance;

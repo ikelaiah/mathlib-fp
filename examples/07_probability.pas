@@ -159,6 +159,11 @@ begin
     WriteLn('  → Reject H0 at 5% significance.')
   else
     WriteLn('  → Cannot reject H0.');
+
+  { A fixed number of decimal places would display zero here.
+    Ask for the upper tail directly and print in scientific notation. }
+  P_value := TProbabilityKit.ChiSquaredSurvival(100, 2);
+  WriteLn('  Upper-tail p-value for chi-square 100, df 2: ', P_value);
 end;
 
 { ============================================================

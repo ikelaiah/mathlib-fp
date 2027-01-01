@@ -827,38 +827,70 @@ end;
 
 { ---------------------------------------------------------------------------
   GAMMA
-  Uses the regularised incomplete gamma function via BetaInc identity:
-    GammaRegInc(a, x) = 1 - BetaInc(a, large, x/(x+large))  — not ideal.
-  We implement a dedicated series + continued-fraction evaluator here.
 --------------------------------------------------------------------------- }
 
-{ Internal: regularised incomplete gamma P(a, x) = γ(a,x)/Γ(a).
-  Uses series for x < a+1, continued fraction otherwise. }
-function RegIncGamma(const A, X: Double): Double;
+type
+  TGammaTail = (gtLower, gtUpper);
+
+{ For small shapes even the lower series can round to one. Integrate
+  t^(A-1) exp(-t) from X to 1 using the power series of exp(-t), then
+  add the upper integral from 1 to infinity. Here 0 < X < 1, A < 1/8.
+  The terms decrease at least factorially after the constant term. }
+function GammaIntegralToOne(const A, X: Double): Double;
+var
+  LogX, PowerX, Factor, Term: Double;
+  N: Integer;
+begin
+  LogX := Ln(X);
+  PowerX := Exp(A * LogX);
+  { (1-X^A)/A. Correct for rounding in X^A when X^A is close to 1. }
+  if PowerX = 1.0 then
+    Result := -LogX
+  else if PowerX > 0.5 then
+    Result := -LogX * ((PowerX - 1.0) / Ln(PowerX))
+  else
+    Result := (1.0 - PowerX) / A;
+  Factor := 1.0;
+  for N := 1 to 20 do
+  begin
+    PowerX := PowerX * X;
+    Factor := -Factor / N;
+    Term := Factor * (1.0 - PowerX) / (A + N);
+    Result := Result + Term;
+  end;
+end;
+
+{ Return the requested regularised incomplete gamma ratio. The fraction
+  gives Q directly. Forming Q as 1 - (1 - Q) can discard the entire tail. }
+function RegIncGamma(const A, X: Double; Tail: TGammaTail): Double;
 const
   MaxIter = 10000;
   Eps     = 1e-14;
   FPMin   = 1e-300;
 var
-  LnGamA, AP, Sum, Del, B, C, D, H, An, Del2: Double;
+  LnGamA, AP, Sum, Del, B, C, D, H, An, Del2, Z: Double;
+  LogScale, HalfDecay: Double;
   N: Integer;
-  Converged: Boolean;
+  Converged, SmallShape: Boolean;
 begin
   if X < 0 then raise EProbabilityError.Create('RegIncGamma: X must be >= 0');
-  if X = 0 then Exit(0);
+  if X = 0 then
+  begin
+    if Tail = gtUpper then Exit(1);
+    Exit(0);
+  end;
 
   LnGamA := GammaLn(A);
-
-  if X < A + 1 then
+  SmallShape := (Tail = gtUpper) and (A < 0.125);
+  Converged := False;
+  if (X < A + 1) and not SmallShape then
   begin
-    { Series expansion }
-    AP  := A;
+    AP := A;
     Del := 1.0 / A;
     Sum := Del;
-    Converged := False;
     for N := 1 to MaxIter do
     begin
-      AP  := AP + 1;
+      AP := AP + 1;
       Del := Del * X / AP;
       Sum := Sum + Del;
       if Abs(Del) < Abs(Sum) * Eps then
@@ -870,26 +902,28 @@ begin
     if not Converged then
       raise EProbabilityError.Create('RegIncGamma: series did not converge');
     Result := Sum * Exp(-X + A * Ln(X) - LnGamA);
+    if Tail = gtUpper then Result := 1.0 - Result;
   end
   else
   begin
-    { Continued fraction (Lentz method) }
-    B := X + 1 - A;
+    { Modified Lentz fraction. For small shapes start at least at 1
+      to keep the fraction away from its slow convergence near zero. }
+    Z := Max(X, 1.0);
+    B := Z + 1 - A;
     C := 1.0 / FPMin;
     D := 1.0 / B;
     H := D;
-    Converged := False;
     for N := 1 to MaxIter do
     begin
-      An   := -N * (N - A);
-      B    := B + 2;
-      D    := An * D + B;
+      An := -N * (N - A);
+      B := B + 2;
+      D := An * D + B;
       if Abs(D) < FPMin then D := FPMin;
-      C    := B + An / C;
+      C := B + An / C;
       if Abs(C) < FPMin then C := FPMin;
-      D    := 1.0 / D;
+      D := 1.0 / D;
       Del2 := D * C;
-      H    := H * Del2;
+      H := H * Del2;
       if Abs(Del2 - 1) < Eps then
       begin
         Converged := True;
@@ -898,7 +932,25 @@ begin
     end;
     if not Converged then
       raise EProbabilityError.Create('RegIncGamma: continued fraction did not converge');
-    Result := 1.0 - Exp(-X + A * Ln(X) - LnGamA) * H;
+    if X < 1.0 then
+      Result := (GammaIntegralToOne(A, X) + Exp(-1.0) * H) * Exp(-LnGamA)
+    else if Tail = gtUpper then
+    begin
+      LogScale := A * Ln(Z) - LnGamA;
+      if (LogScale - Z < -680.0) and (LogScale < 700.0) then
+      begin
+        { Near underflow, adding a small log scale to -Z can lose many
+          ulps. Split the decay so only the final product is subnormal.
+          The scale bound keeps its separate exponential finite. }
+        HalfDecay := Exp(-0.5 * Z);
+        Result := HalfDecay * (HalfDecay * (Exp(LogScale) * H));
+      end
+      else
+        Result := Exp(LogScale - Z) * H;
+    end
+    else
+      Result := Exp(-Z + A * Ln(Z) - LnGamA) * H;
+    if Tail = gtLower then Result := 1.0 - Result;
   end;
 end;
 
@@ -921,12 +973,16 @@ begin
   RequirePositive(Beta, 'GammaCDF: Beta');
   if X <= 0 then Exit(RoundResult(0, ADecimals));
   { CDF = P(Alpha, Beta*x) — regularised incomplete gamma }
-  Result := RoundResult(RegIncGamma(Alpha, Beta * X), ADecimals);
+  Result := RoundResult(RegIncGamma(Alpha, Beta * X, gtLower), ADecimals);
 end;
 
 class function TProbabilityKit.GammaSurvival(const X, Alpha, Beta: Double; ADecimals: Integer): Double;
 begin
-  Result := RoundResult(1.0 - GammaCDF(X, Alpha, Beta), ADecimals);
+  RequireFinite(X, 'GammaSurvival: X');
+  RequirePositive(Alpha, 'GammaSurvival: Alpha');
+  RequirePositive(Beta, 'GammaSurvival: Beta');
+  if X <= 0 then Exit(RoundResult(1, ADecimals));
+  Result := RoundResult(RegIncGamma(Alpha, Beta * X, gtUpper), ADecimals);
 end;
 
 class function TProbabilityKit.GammaMean(const Alpha, Beta: Double): Double;
@@ -1015,12 +1071,15 @@ begin
   if DF < 1 then raise EProbabilityError.Create('ChiSquaredCDF: DF must be >= 1');
   RequireFinite(X, 'ChiSquaredCDF: X');
   if X <= 0 then Exit(RoundResult(0, ADecimals));
-  Result := RoundResult(RegIncGamma(DF / 2.0, X / 2.0), ADecimals);
+  Result := RoundResult(RegIncGamma(DF / 2.0, X / 2.0, gtLower), ADecimals);
 end;
 
 class function TProbabilityKit.ChiSquaredSurvival(const X: Double; DF: Integer; ADecimals: Integer): Double;
 begin
-  Result := RoundResult(1.0 - ChiSquaredCDF(X, DF), ADecimals);
+  if DF < 1 then raise EProbabilityError.Create('ChiSquaredSurvival: DF must be >= 1');
+  RequireFinite(X, 'ChiSquaredSurvival: X');
+  if X <= 0 then Exit(RoundResult(1, ADecimals));
+  Result := RoundResult(RegIncGamma(DF / 2.0, X / 2.0, gtUpper), ADecimals);
 end;
 
 class function TProbabilityKit.ChiSquaredMean(DF: Integer): Double;

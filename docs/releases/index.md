@@ -2,7 +2,15 @@
 
 Release notes, qualification records, audits, manifests, and machine-readable evidence are grouped by release.
 
-## 2.29.0 — current stable release
+## 2.29.1 — current stable release
+
+- [Release notes](2.29.1/release-notes.md) and [review notes](2.29.1/pr-notes.md)
+- [Qualification](2.29.1/qualification.md) and [contingency table](2.29.1/workflow-qualification.md)
+- [Unchanged API](../reference/api/reference-2.29.0.md) and [snapshot](../reference/api/public-api-2.29.0.json)
+- [Numerical catalogue](2.29.1/numerical-evidence.json) and [provenance](2.29.1/numerical-evidence-provenance.md)
+- [Performance contract](2.29.1/performance-evidence.json)
+
+## 2.29.0 — Multi-axis statistics
 
 - [Release notes](2.29.0/release-notes.md) and [review notes](2.29.0/pr-notes.md)
 - [Qualification](2.29.0/qualification.md) and [Channel statistics workflow](2.29.0/workflow-qualification.md)

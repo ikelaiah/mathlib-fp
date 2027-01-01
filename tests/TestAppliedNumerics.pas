@@ -22,6 +22,7 @@ type
     procedure TestOnlineStatisticsAndMerge;
     procedure TestWeightedAndNonFinitePolicies;
     procedure TestInferenceDistributionsAndTests;
+    procedure TestContingencySmallPValue;
     procedure TestRegressionDiagnostics;
     procedure TestArbitraryFFTReferenceAndRoundTrip;
     procedure TestPowerOfTwoFFTReferenceAndRoundTrip;
@@ -310,6 +311,21 @@ begin
   AssertEquals('resample last endpoint', 10.0, Resampled[4], 0.0);
   AssertEquals('rational resample length', 8,
     Length(TDSPKit.ResampleRational(A, 3, 2)));
+end;
+
+procedure TAppliedNumericsTest.TestContingencySmallPValue;
+var
+  Counts: TCountMatrix;
+  R: TContingencyResult;
+begin
+  SetLength(Counts, 2);
+  Counts[0] := TIntegerArray.Create(50, 25, 0);
+  Counts[1] := TIntegerArray.Create(0, 25, 50);
+  R := TInferenceKit.ChiSquareContingency(Counts);
+  AssertEquals('chi-square', 100.0, R.ChiSquare, 0);
+  AssertEquals('df', 2, R.DegreesOfFreedom);
+  AssertTrue('two-degree tail is exp(-50)',
+    (R.PValue > 0) and (Abs(R.PValue / Exp(-50.0) - 1) < 2E-12));
 end;
 
 procedure TAppliedNumericsTest.TestInferenceDistributionsAndTests;

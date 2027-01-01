@@ -217,6 +217,7 @@ vector arithmetic is new public API and belongs to 1.4.0.
 | 2.27.0 | Single-axis array reductions | Center each channel within a trial and find its peak sample |
 | 2.28.0 | Axis permutation | Convert channel-first recordings into trial matrices |
 | 2.29.0 | Multi-axis statistics | Compute a channel baseline and spread across trials and samples |
+| 2.29.1 | Small upper tails | Preserve small gamma and chi-squared probabilities when the CDF rounds to one |
 | 3.0.0 (unassigned major gate) | Compatibility review | A deliberate API migration only where previously announced breaking changes are still needed |
 
 The 2.1 and 2.2 scopes shipped in 2.2.0, stiff integration shipped in 2.3.0,
@@ -1421,9 +1422,110 @@ retains the existing one-axis calls. See the
 [engineering results](../../benchmarks/multi-axis-2.29.md#engineering-results)
 and [qualification](../releases/2.29.0/qualification.md).
 
+## Previous release: 2.29.1 — Small upper tails
+
+The [patch](../releases/2.29.1/release-notes.md) preserves representable
+gamma and chi-squared upper tails with the existing 2.29.0 API. For a
+statistic of 100 and two degrees of freedom, the p-value is about
+1.93 × 10⁻²². See [Example 7](../../examples/07_probability.pas) and
+[qualification on Linux, Win64 and Win32](../releases/2.29.1/qualification.md).
+
 ## Next release: 2.30.0 — Scope under review
 
+The [post-2.29 priority review](#post-229-priority-review) recommends
+**log upper-tail probabilities for gamma and chi-squared distributions**
+for feasibility testing. This would let callers distinguish very small
+p-values when both probabilities fall below the range of `Double`.
 The next minor version has no committed scope or date.
+
+The [2.29.1 correction](../guides/domains/probability.md#common-mistakes)
+resolves the first row of the study below. The other two rows illustrate
+the remaining limit of ordinary probabilities. The 3.0.0 compatibility
+review remains unassigned.
+
+### Post-2.29 priority review
+
+The 2026-12-31 review used [v2.29.0](https://github.com/ikelaiah/mathlib-fp/releases/tag/v2.29.0)
+as the baseline. GitHub showed no open issues, pull requests or milestones.
+The ranking follows the [project priorities](#what-preferred-means-for-this-project)
+and the [documented tasks](../guides/tasks.md). It measures the effect on
+those tasks, without assuming how many users need each one.
+
+#### A p-value that disappears
+
+Pass the rows `[50, 25, 0]` and `[0, 25, 50]` as a `TCountMatrix` to
+[`TInferenceKit.ChiSquareContingency`](../guides/domains/statistics.md#test-selection).
+Each expected count is 25. Four cells contribute 25 each to the statistic,
+giving χ² = 100 with two degrees of freedom. For this distribution the
+upper tail is exactly `exp(-χ²/2)`. Multiplying every count by the same
+positive integer scales χ² by that factor and leaves the degrees of freedom
+unchanged.
+
+| Count multiplier | χ² | 2.29.0 p-value | Mathematical upper tail | Natural log |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 100 | 0 | 1.9287498479639178 × 10⁻²² | −50 |
+| 16 | 1,600 | 0 | exp(−800) | −800 |
+| 20 | 2,000 | 0 | exp(−1000) | −1000 |
+
+Both checked (`-Cr -Co -Ci -Sa -gl`) and optimized (`-O3`) FPC 3.2.2
+builds on Linux x86-64 gave these results with default rounding.
+`ChiSquaredSurvival(100, 2)` and `GammaSurvival(50, 1, 1)` also returned
+zero. `ExponentialSurvival(50, 1)` agreed with the first row's analytical
+value, evaluated independently using 60-digit decimal arithmetic.
+See the [patch qualification](../releases/2.29.1/qualification.md) for Windows checks.
+
+The first row exposes a defect. Both survival functions subtract a
+[rounded lower tail](../../src/ProbabilityLib.Distributions.pas) from one.
+The CDF can correctly round to one while the upper tail still fits in
+`Double`. A test of `CDF + Survival = 1` alone misses this error.
+The last two probabilities are smaller than the smallest positive
+binary64 subnormal. Even after the correction, taking the logarithm of
+the returned probability cannot recover either log value.
+
+#### Priorities and alternatives
+
+The [maintenance view](health.md) identifies gaps across domains.
+The [library comparison](../guides/topics/comparison.md) identifies
+alternatives for users. Its descriptions of other packages establish
+scope only. This review made no cross-library accuracy or speed measurements.
+
+| Priority | Candidate | Decision and evidence that would change it |
+| --- | --- | --- |
+| 1 | Correctness and portability | Completed in 2.29.1. Keep the small-tail and contingency-table regression checks on supported targets. |
+| 2 | Statistical inference | Test direct log upper tails for gamma and chi-squared distributions. The last two rows give a concrete reporting task that ordinary probabilities cannot complete. Include nonintegral gamma shapes so the study goes beyond the two-degree shortcut. |
+| 3 | First-use guidance | [Example 7](../../examples/07_probability.pas) now prints the upper tail in scientific notation. Check the instructions from a clean download before considering a new convenience unit. |
+| 4 | Linear algebra and solvers | mrMath offers dense decompositions. Our compact SVD and largest-magnitude partial eigensolvers leave other spectral targets open. Revisit a targeted solver with a real matrix, required eigenpairs, residual tolerance and a memory budget the existing paths exceed. |
+| 5 | Optimization and scientific computing | DMath and LMath cover optimization and differential equations. Our [dense constraints](../guides/domains/optimization.md#constrained-optimization) and dense stiff ODE solver have scale limits. Require a constrained model or stiff system with a reference solution and a measured failure of the dense path. |
+| 6 | Array coverage and performance | numerik offers slicing and broadcasting. Releases 2.26–2.29 already cover calibration through channel statistics. Require a recording that needs joint extrema or exceeds the copy budget before adding more array operations. Recheck the timing evidence below before changing a kernel. |
+
+For the [one-axis Linux mean](../../benchmarks/multi-axis-2.29.md#existing-one-axis-calls)
+on axis zero, the median rose from 14.98 to 16.59 ms with overlapping
+ranges. The [Windows FFT follow-up](https://github.com/ikelaiah/mathlib-fp/actions/runs/52976117322)
+passed five repeats after one advisory flag. Retain both workloads for
+monitoring. Neither measurement establishes a persistent regression.
+
+#### Decision criteria
+
+- **Patch.** Keep existing signatures, rounding, parameter checks and
+  convergence errors. Test the table, ordinary values and points on both
+  sides of the incomplete-gamma algorithm switch. Check small nonzero
+  probabilities against independent references with relative error bounds
+  and require positivity where representable. Include a regression test
+  that fails on 2.29.0 and publish results per supported target.
+- **Minor feasibility.** Evaluate a direct log result against the
+  [regularized upper incomplete gamma function](https://dlmf.nist.gov/8.2)
+  using independent high-precision fixtures. Require finite, ordered
+  results for −800 and −1000, absolute log-error bounds, and agreement
+  with the corrected ordinary tail where both are accurate. Include the
+  workflow of reporting log p-values from the existing statistic and
+  degrees of freedom. Preserve the inference record and the portable
+  Pascal runtime.
+- **Scope decision.** Advance only if this works across supported targets
+  with a documented accuracy range and failure behavior. Otherwise
+  reopen minor selection. Apply the
+  [contribution gate](governance.md#contribution-gate-for-new-domains)
+  before implementation. Public names, other distributions, inverse tails
+  and survival analysis remain outside this review.
 
 ## Deferred workflow scopes
 
