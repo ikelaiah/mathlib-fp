@@ -1,5 +1,5 @@
 { Extra checks and paired timings for the optional Phase 1 build. }
-{$ifdef MFP_DENSE_SSE2}{$fatal Keep the blocked Pascal control portable}{$endif}
+{$if defined(MFP_DENSE_SSE2) or defined(MFP_DENSE_AVX2)}{$fatal Keep the blocked Pascal control portable}{$endif}
 
 procedure CheckDispatch;
 const

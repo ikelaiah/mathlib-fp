@@ -162,6 +162,11 @@ class PortabilityEvidenceTests(unittest.TestCase):
     def test_source_audit_inspects_only_the_bundled_kernel_in_its_owner(self) -> None:
         directive = "{$i AlgebraLib.DenseSSE2.inc}"
         owner = "src/AlgebraLib.DenseKernels.pas"
+        quad = "{$i AlgebraLib.DenseAVX2.inc}"
+        self.assertFalse(audit_source_texts({owner: directive + quad}, dense_sse2="", dense_avx2=""))
+        self.assertTrue(audit_source_texts({owner: directive}, dense_sse2=quad, dense_avx2=""))
+        self.assertTrue(audit_source_texts({owner: quad}, dense_avx2="uses Dynlibs;"))
+        self.assertTrue(audit_source_texts({owner: quad * 2}, dense_avx2=""))
         source = {owner: directive}
         self.assertFalse(audit_source_texts(source, dense_sse2="asm end;"))
         self.assertTrue(audit_source_texts(source))

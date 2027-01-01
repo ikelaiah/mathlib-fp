@@ -10,7 +10,9 @@ uses
   SimdDoublePrototype;
 
 const
-  Build = {$ifdef MFP_DENSE_SSE2}'sse2'{$else}'default'{$endif};
+  Build = {$if defined(MFP_DENSE_AVX2)}'avx2'
+          {$elseif defined(MFP_DENSE_SSE2)}'sse2'
+          {$else}'default'{$endif};
   Workers = 4;
 
 type
@@ -64,6 +66,10 @@ begin
   QueryPerformanceFrequency(Frequency);
   {$else}
   Frequency := 1000000000;
+  {$endif}
+  {$ifdef MFP_DENSE_AVX2}
+  if not QuadAvailable then
+    raise Exception.Create('AVX2 unavailable, refusing to time fallback');
   {$endif}
   Run := StrToInt(ParamStr(1));
   Measure(64, 64, 64, Run);

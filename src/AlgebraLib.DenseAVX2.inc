@@ -1,4 +1,6 @@
-{ Benchmark only. All registers are volatile on Win64 and SysV except
+{$push}
+{$asmmode intel}
+{ Shared by the library and the benchmark. All registers are volatile on Win64 and SysV except
   RBX, saved across CPUID. Never execute XGETBV without OSXSAVE. }
 function BasicLeaf: LongWord; assembler; nostackframe;
 asm
@@ -96,3 +98,4 @@ asm
   vmovupd [rax], ymm0
   vzeroupper
 end;
+{$pop}

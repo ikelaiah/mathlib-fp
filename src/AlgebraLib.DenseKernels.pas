@@ -244,8 +244,13 @@ implementation
 uses DenseSimdProbe;
 {$endif}
 
-{$if defined(MFP_DENSE_SSE2) and defined(CPUX86_64) and (defined(WIN64) or defined(LINUX))}
-{$define DENSE_SSE2_ENABLED}
+{$if defined(CPUX86_64) and (defined(WIN64) or defined(LINUX))}
+  {$if defined(MFP_DENSE_SSE2) or defined(MFP_DENSE_AVX2)}
+    {$define DENSE_SSE2_ENABLED}
+  {$endif}
+  {$ifdef MFP_DENSE_AVX2}
+    {$define DENSE_AVX2_ENABLED}
+  {$endif}
 {$endif}
 
 procedure RequireAssigned(const AssignedValue: Boolean; const Operation: string);
@@ -1288,6 +1293,13 @@ end;
 
 var
   DenseHasSSE2: Boolean;
+  {$ifdef DENSE_AVX2_ENABLED}
+  DenseHasAVX2: Boolean;
+  {$endif}
+
+{$ifdef DENSE_AVX2_ENABLED}
+{$i AlgebraLib.DenseAVX2.inc}
+{$endif}
 
 { CPUID is available on x86-64. Both supported ABIs preserve XMM state.
   Save the nonvolatile RBX in a volatile register on both ABIs. }
@@ -1303,7 +1315,7 @@ asm
 end;
 {$pop}
 
-procedure SSE2RowsDouble(Left, Right, Dest: PDouble;
+procedure VectorRowsDouble(Left, Right, Dest: PDouble;
   const RowStart, RowEnd, Inner, Cols: SizeInt);
 var
   Pair: TPair;
@@ -1316,6 +1328,19 @@ begin
   begin
     Pair.Left := @Left[I * Inner];
     J := 0;
+    {$ifdef DENSE_AVX2_ENABLED}
+    if DenseHasAVX2 then
+      while J + 3 < Cols do
+      begin
+        Pair.Right := @Right[J];
+        Pair.Dest := @Dest[I * Cols + J];
+        VectorQuad(Pair);
+        {$ifdef MFP_TEST_SIMD}
+        DenseTestUsedAVX2 := True;
+        {$endif}
+        Inc(J, 4);
+      end;
+    {$endif}
     while J + 1 < Cols do
     begin
       Pair.Right := @Right[J];
@@ -1349,6 +1374,7 @@ var
 begin
   {$ifdef MFP_TEST_SIMD}
   DenseTestUsedSSE2 := False;
+  DenseTestUsedAVX2 := False;
   {$endif}
   {$ifdef DENSE_SSE2_ENABLED}
   { Validation and overlap handling precede partitioning. Preserve explicit
@@ -1361,7 +1387,7 @@ begin
     Dest := Work.DataPointer;
     if (Left <> nil) and (Right <> nil) and (Dest <> nil) then
     begin
-      SSE2RowsDouble(Left, Right, Dest, RowStart, RowEnd, A.Cols, B.Cols);
+      VectorRowsDouble(Left, Right, Dest, RowStart, RowEnd, A.Cols, B.Cols);
       Exit;
     end;
   end;
@@ -2474,6 +2500,15 @@ initialization
   DenseHasSSE2 := (CPUFeaturesEDX and (LongWord(1) shl 26)) <> 0;
   {$if defined(MFP_TEST_SIMD) and defined(MFP_TEST_NO_SSE2)}
   DenseHasSSE2 := False;
+  {$endif}
+  {$ifdef DENSE_AVX2_ENABLED}
+  DenseHasAVX2 := DenseHasSSE2 and DetectQuad;
+  {$ifdef MFP_TEST_SIMD}
+  DenseTestNativeAVX2 := DenseHasAVX2;
+  {$ifdef MFP_TEST_NO_AVX2}
+  DenseHasAVX2 := False;
+  {$endif}
+  {$endif}
   {$endif}
 {$endif}
 

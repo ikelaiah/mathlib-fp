@@ -5,6 +5,8 @@ unit SimdDoublePrototype;
 {$ifndef CPUX86_64}{$fatal This experiment requires x86-64}{$endif}
 {$asmmode intel}
 
+{$ifdef MFP_DENSE_AVX2}{$define MFP_STUDY_AVX2}{$endif}
+
 interface
 
 uses AlgebraLib.DenseMatrices;
@@ -33,7 +35,7 @@ uses Math, AlgebraLib.DenseKernels;
 {$i ../src/AlgebraLib.DenseSSE2.inc}
 
 {$ifdef MFP_STUDY_AVX2}
-{$i SimdAvx2.inc}
+{$i ../src/AlgebraLib.DenseAVX2.inc}
 var
   HasQuad: Boolean;
 

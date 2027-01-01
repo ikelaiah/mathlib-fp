@@ -52,3 +52,22 @@ retain the portable default and qualify the real serial and parallel
 entry points. Preserve caller-selected tiling, views and overlap rules.
 Keep the existing SSE2 option usable on machines without AVX2. Investigate
 a second processor family before broadening the performance claim.
+
+## Integration contract
+
+`MFP_DENSE_AVX2` opts Linux x86-64 and Win64 into a four-column
+path with SSE2 pairs and a single-column Pascal tail. The flag also
+enables the existing SSE2 fallback. Both flags together have the same
+effect. Require the existing SSE2 path conditions including default
+tiling, contiguous storage and a nonempty reduction. Detect CPU and
+OS support once at unit initialization. Worker threads read immutable
+capabilities and keep their own accumulators. Keep the public signatures,
+validation, temporary for overlap and worker selection unchanged.
+
+Compare separate optimized public builds with SSE2 and AVX2 enabled,
+using the [integrated protocol](../benchmarks/run_integrated_simd.py).
+For each of three fresh process pairs, require a median blocked speedup
+of at least 1.20× over SSE2 and 1.10× over paired scalar on the square
+and at least one common rectangle. Inspect all automatic and parallel
+results and repeat any slowdown above 5%. A machine without AVX2 can
+qualify fallback correctness but cannot give an AVX2 timing.

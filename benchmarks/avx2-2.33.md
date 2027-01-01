@@ -4,7 +4,7 @@
 [predeclared 1.20× threshold](../tasks/spec-2.33.md) on all five shapes
 on both hosts. Every measured product matched `MultiplyInto` bit for bit.
 All four paths used zero extra heap allocations in the prepared-output
-probe. The public library and its default dispatch are unchanged.
+probe. These measurements cover the prototype. See the [public API results](avx2-integrated-2.33.md) for the opt-in library build.
 
 ## Results
 
@@ -52,7 +52,7 @@ pointer access, finite checks and overlap handling. This isolates the
 benefit of wider vectors from the savings due to cheaper element access.
 SSE2 uses the [shipping two-column routine](../src/AlgebraLib.DenseSSE2.inc).
 
-The [four-column prototype](SimdAvx2.inc) broadcasts one left element,
+The [four-column prototype](../src/AlgebraLib.DenseAVX2.inc) broadcasts one left element,
 loads four adjacent right elements without requiring alignment and
 keeps four independent sums and corrections. Integer shifts on 256-bit
 lanes implement the absolute-magnitude comparison. The final pair uses
