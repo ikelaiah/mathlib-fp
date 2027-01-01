@@ -1,4 +1,4 @@
-name: Verify 2.30.0 log gamma and chi-square tails on Windows
+name: Measure 2.30 vector validation and storage on Windows
 on:
   push:
     branches: ['verify/profiles-230']
@@ -13,6 +13,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
         with:
+          ref: 638bcce8a73339fd6397948b8d157493644ee055
           persist-credentials: false
 
       - name: Install Lazarus 4.8 and Free Pascal 3.2.2
@@ -99,43 +100,42 @@ jobs:
         uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38
         with:
           python-version: '3.13'
-      - name: Compare with independent gamma references
+
+      - name: Three fresh processes per compiler
         shell: pwsh
         run: |
-          python -m pip install mpmath==1.3.0
+          python -m pip install numpy==2.3.5
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force reports | Out-Null
           foreach ($target in @("WIN64", "WIN32")) {
             $compiler = (Get-Item "Env:FPC_$target").Value
-            & python benchmarks/check_log_tails.py --compiler $compiler 2>&1 | ForEach-Object {
-              if ("$_" -match 'checks,|Error:|error:') { Write-Host "::notice::$target $_" }
-              else { Write-Host "$_" }
+            foreach ($trial in 1..3) {
+              $opts = @('--compiler', $compiler)
+              if ($target -eq 'WIN64') { $opts += '--numpy' }
+              python benchmarks/vector_baseline.py @opts > "reports/$target-$trial.json"
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             }
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
-      - name: Exercise ordinary and extreme p-values in checked and optimized builds
-        shell: pwsh
+      - name: Check warmed allocations and summarize process medians
+        shell: python
         run: |
-          foreach ($target in @("WIN64","WIN32")) {
-            $compiler = (Get-Item "Env:FPC_$target").Value
-            foreach ($mode in @("checked","optimized")) {
-              $out = "build-temp/$target-$mode"
-              New-Item -ItemType Directory -Force $out | Out-Null
-              $flags = @('-O3')
-              if ($mode -eq 'checked') { $flags = @('-Cr','-Co','-Ci','-Sa','-gl') }
-              $compiled = & $compiler -B -FcUTF8 -Fusrc "-FU$out" "-FE$out" @flags tests/TestRunner.lpr 2>&1
-              if ($LASTEXITCODE -ne 0) {
-                $compiled | Select-Object -Last 10 | ForEach-Object { Write-Host "::error::$target $mode $_" }
-                exit 1
-              }
-              foreach ($name in @('TTestProbabilityLib','TAppliedNumericsTest')) {
-                $report = & "./$out/TestRunner.exe" "--suite=$name" '--format=plain' 2>&1
-                if ($LASTEXITCODE -ne 0) {
-                  $report | Select-Object -Last 12 | ForEach-Object {Write-Host "::error::$_"}
-                  exit 1
-                }
-                $summary = $report | Select-String 'Number of run tests:'
-                if ("$summary" -notmatch 'tests:\s+[1-9]') { throw "no tests in $name" }
-                Write-Host "::notice::$target $mode $name $summary"
-              }
-            }
-          }
+          import json, statistics
+          from pathlib import Path
+          for target in ['WIN64','WIN32']:
+              runs = [json.loads(p.read_text(encoding='utf-8-sig')) for p in Path('reports').glob(target+'-*.json')]
+              assert len(runs)==3 and all(r['fpc']=='3.2.2' for r in runs)
+              for n in runs[0]['results']:
+                  stats = []
+                  for group,rows in runs[0]['results'][n].items():
+                      for k in rows:
+                          series = [r['results'][n][group][k] for r in runs]
+                          if group=='pascal' and k.endswith('_into'):
+                              assert all(m['calls']==0 and m['extra_bytes']==0 for m in series)
+                          stats.append(group+' '+k+'='+str(round(statistics.median(m['median_ns'] for m in series),3)))
+                  print(f'::notice::{target} {n} '+', '.join(stats))
+      - name: Keep raw samples
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: vector-baselines-2.30
+          path: reports
+          if-no-files-found: error
