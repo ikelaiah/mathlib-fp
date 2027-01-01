@@ -1,152 +1,253 @@
-name: Check 2.33.0 Win64 AVX2, channel, vector, probability and array package consumers
+name: Verify both 2.33.0 tagged qualification bundles
 on:
   push:
     branches: ['verify/dense-233']
 permissions:
+  actions: read
   contents: read
 jobs:
-  package-consumer:
-    runs-on: windows-latest
-    timeout-minutes: 20
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Fetch both evidence bundles from tagged run 53216173571
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for pair in linux:18432009922 windows:18433446931; do
+            platform=${pair%:*}
+            url="repos/$GITHUB_REPOSITORY/actions/artifacts/${pair#*:}"
+            gh api "$url" > "$platform.json"
+            gh api "$url/zip" > "$platform.zip"
+          done
+      - name: Verify pinned SHA-256, clean archives, gate counts, tests and enclosed ZIPs
+        run: |
+          python3 - <<'PY'
+          import hashlib, io, json, re, zipfile
+          from pathlib import Path
+          def require(ok, reason):
+              if not ok:
+                  print('::error::'+reason)
+                  raise ValueError(reason)
+          def inspect(platform, expected, count):
+              meta = json.loads(Path(platform + '.json').read_bytes())
+              run = meta['workflow_run']
+              require(run['id'] == 53216173571 and run['head_sha'] == 'e19be56b4c474e3ac8eb10026727cd33e5f032d0', 'release SHA')
+              require(meta['name'] == f'qualification-2.33.0-{platform}-x86-64', 'artifact name')
+              archive = Path(platform + '.zip')
+              with archive.open('rb') as f:
+                  sha = hashlib.file_digest(f,'sha256').hexdigest()
+              require(sha == expected and meta['digest'] == 'sha256:' + sha, 'outer checksum')
+              print(f'{platform} evidence {sha} verified')
+              with zipfile.ZipFile(archive) as z:
+                  require(z.testzip() is None, 'evidence CRC')
+                  def member(path):
+                      files = [n for n in z.namelist() if n == path or n.endswith('/' + path)]
+                      require(len(files) == 1, 'expected single member ' + path)
+                      return z.read(files[0])
+                  def data(name):
+                      return member('release-qualification/' + name)
+                  def log(name):
+                      return data('logs/' + name + '.log').decode(errors='replace')
+                  r = json.loads(data('results.json'))
+                  ctx = r['qualification_context']
+                  src = ctx['source_archive']
+                  require(r['release'] == '2.33.0' and r['compiler'] == '3.2.2', 'release and FPC')
+                  require(ctx['network_isolated'] == (platform == 'linux') and src['clean_tree'] and src['files'] == 1072, 'archive context')
+                  require(src['sha256']=={'linux': '54fe628f734f8730bcd3e5777d021de95e5a8c69db49562ec94dfd1cdd60c98c', 'windows': '778d16cb6d65d11c137c41f3cc8c1af8468cc455e4c252c74cdfc80ae61cf611'}[platform], 'independent source receipt')
+                  require(member(src['archive'] + '.sha256').decode().split()[0] == src['sha256'], 'source receipt')
+                  print(f"::notice::{platform} clean source {src['sha256']} files {src['files']}")
+                  require({'simd-mutations','truncated-pca-mutations','numerical-mutation'} <= {g['name'] for g in r['gates'] if g['status']=='passed'}, 'regression suites')
+                  ex07=log('example-07_probability-run')
+                  for expected in ('Chi-square 1600, df 2, ln(p) = -800', 'Chi-square 2000, df 2, ln(p) = -1000'):
+                      require(expected in ex07, expected)
+                  pval=float(ex07.split('Upper-tail p-value for chi-square 100, df 2:')[1].split()[0])
+                  require(abs(pval/1.9287498479639178e-22-1)<2e-12,'chi-square tail')
+                  print(f'{platform} log tails verified')
+                  ex67=log('example-67_strided_channels-run')
+                  for marker in ['Selected samples = 3','Mean reading = 2.333333','Channel norm = 5.0','Calibrated volts = 1.5, 2.0, 0.0','Strided channels: success']:
+                      require(marker in ex67, marker)
+                  faults67=log('view-mutations')
+                  require('View mutations detected: 10' in faults67 and 'control: passed' in faults67 and faults67.count(': detected by ')==10,'view faults')
+                  for marker in ['frame: detected by TestChannels', 'backward: detected by TestSliceBounds', 'snapshot: detected by TestLifetime', 'overlap: detected by TestOverlap', 'resize: detected by TestReuse', 'early-output: detected by TestLateFailure', 'missing-factor: detected by TestLateFailure', 'compensation: detected by TestReductionAccuracy', 'norm: detected by TestSelectedOnly', 'offset: detected by TestSelectionGrid']:
+                      require(marker in faults67,marker)
+                  ex66=log('example-66_vector_transforms-run')
+                  for marker in ['Channel 2 power = 9.0 W','Channel 2 RMS voltage = 3.0 V','Channel 2 log power = 2.197225','Zero power rejected, previous report retained','Vector transforms: success']:
+                      require(marker in ex66,marker)
+                  faults66=log('vector-mutations')
+                  require('Vector mutations detected: 11' in faults66 and 'control: passed' in faults66 and faults66.count(': detected by ')==11,'vector faults')
+                  for marker in ['skip-y-tail: detected by TestExceptionalPairs', 'scalar-priority: detected by TestAxpyTailAndErrorOrder', 'sine-reduction: detected by TestSinReduction', 'sine-sign: detected by TestReferenceGrid', 'positive-zero: detected by TestSignedZeros', 'early-write: detected by TestNonFiniteAndDomainErrors', 'silent-log: detected by TestCalibrationReport', 'exp-underflow: detected by TestExpBoundaries', 'silent-overflow: detected by TestExpBoundaries', 'drop-rounding-check: detected by TestFloatingPointEnvironment', 'replace-buffer: detected by TestStorageAndEmpty']:
+                      require(marker in faults66,marker)
+                  ex65=log('example-65_channel_statistics-run')
+                  for marker in ['Channel 0 mean = 11.0','Mean within-trial variance = 9.0','Overall population variance = 45.0','Overall sample variance = 60.0','Centered trial starts = -9.0, 3.0','Channel statistics: success']:
+                      require(marker in ex65,marker)
+                  faults65=log('multi-axis-mutations')
+                  require('Multi-axis mutations detected: 9' in faults65 and 'control: passed' in faults65 and faults65.count(': detected by ')==9,'multi-axis faults')
+                  for name in ['block-stride','retained-order','outer-index','duplicate','empty-mean','trial-average','sample-divisor','compensation','blocks']:
+                      require(name+': detected by ' in faults65,name)
+                  ex64=log('example-64_reorder_trials-run')
+                  for marker in ['Trial 1, channel 0 samples = 14.0, 20.0','Reordered mean = 17.00','Reshape alone = 4.75','Centered first reading = -3.0','Axis permutation: success']:
+                      require(marker in ex64,marker)
+                  faults64=log('axis-permutation-mutations')
+                  require('Axis permutation mutations detected: 8' in faults64 and 'control: passed' in faults64 and faults64.count(': detected by ')==8,'permutation faults')
+                  for name in ['direction','stride','duplicate','empty','singleton','block','rewind','bits']:
+                      require(name+': detected by ' in faults64,name)
+                  ex63=log('example-63_center_trials-run')
+                  for marker in ['Trial 1, channel 0 mean = 17.0','Centered first reading = -3.0','Population standard deviation = 3.0','Peak sample index = 1','Trial centering: success']:
+                      require(marker in ex63,marker)
+                  faults63=log('array-reduction-mutations')
+                  require('Array reduction mutations detected: 12' in faults63 and 'control: passed' in faults63 and faults63.count(': detected by ')==12,'reduction faults')
+                  for name in ['keep-dims','stride','last-min','last-max','index-export','compensation','center','denominator','deviation','tiny','empty-mean','finite-extrema']:
+                      require(name+': detected by ' in faults63,name)
+                  require('Numerical mutation gate passed: 45 faults detected.' in log('numerical-mutation'),'numerical faults')
+                  print(f'{platform} trial centering verified, 12 reduction faults and 45 catalogue mutations detected')
+                  ex62=log('example-62_array_calibration-run')
+                  for marker in ['Array calibration: success','Calibrated values = 12','Trial 1, sample 0, channel 0 = 14.0','Trial 1, sample 1, channel 2 = 6.0']:
+                      require(marker in ex62,marker)
+                  faults62=log('ndarray-mutations')
+                  require('Array mutations detected: 8' in faults62 and 'control: passed' in faults62 and faults62.count(': detected by ')==8,'array faults')
+                  for name in ['exports','coordinates','step','right-alignment','subtract','product','empty-axis','mismatch']:
+                      require(name+': detected by ' in faults62,name)
+                  ex61=log('example-61_fir_response-run')
+                  require('FIR response: success' in ex61 and 'Outputs including tail = 545' in ex61, 'example 61')
+                  for marker in ['Taps = 65, delay = 32 samples','Gain at 2400 Hz = 0.99989675','Gain at 9600 Hz = 0.00002029']:
+                      require(marker in ex61,marker)
+                  require('Truncated PCA mutations detected: 10/10' in log('truncated-pca-mutations'), 'PCA faults')
+                  vector=log('simd-mutations')
+                  for marker in ['enabled: passed','fallback: passed','SIMD mutations detected: 7/7']:
+                      require(marker in vector, marker)
+                  avx=log('avx2-integrated')
+                  q=log('avx2-mutations')
+                  require('native AVX2=TRUE' in log('avx2-probe') and 'SIMD mutations detected: 6/6' in q and q.count(': detected')==6,'AVX2 controls and mutations')
+                  require('parallel multiply: success' in log('example-52_parallel_multiply-run'),'example 52')
+                  avxsamples=data('avx2-integrated/samples.csv').decode().splitlines()
+                  require(len(avxsamples)==210 and avxsamples==[r for r in avx.splitlines() if r.startswith('API,')],'AVX2 samples')
+                  avxratios=[r.split() for r in avx.splitlines() if re.match('^[123] [0-9]+x',r)]
+                  require(len(avxratios)==15,'AVX2 ratios')
+                  avxmins=[min(float(r[i]) for r in avxratios) for i in range(4,8)]
+                  print(f"::notice::{platform} AVX2 native, six faults detected, Example 52 passed, 210 samples. Threshold {'Integrated timing threshold: PASS' in avx}, minimum gains {avxmins}, slowdowns {[line for line in avx.splitlines() if 'Review slowdown' in line]}")
+                  samples=data('simd-integrated/samples.csv').decode().splitlines()
+                  require(len(samples)==210 and samples==[line for line in log('simd-integrated').splitlines() if line.startswith('API,')], 'retained SIMD samples')
+                  ratios=[line.split() for line in log('simd-integrated').splitlines() if re.match('^[123] [0-9]+x',line)]
+                  require(len(ratios)==15, 'SIMD ratios')
+                  minimums=[min(float(row[i]) for row in ratios) for i in range(4,8)]
+                  mutations=log('fir-mutations')
+                  require('FIR mutations detected: 8' in mutations and 'control: passed' in mutations and mutations.count(': detected by ')==8, 'FIR mutations')
+                  fir=log('fir-response')
+                  require('16 filters, 1020 frequencies' in fir and '65-tap Hamming grid:' in fir,'FIR reference')
+                  [errors]=[line for line in fir.splitlines() if 'Max errors:' in line]
+                  taps, response = [float(t.split('=')[-1]) for t in errors.split(',')]
+                  require(0<=taps<=1e-12 and 0<=response<=1e-11, 'FIR error bounds')
+                  require('streaming DSP checkpoints: success' in log('example-60_streaming_dsp_checkpoints-run'), 'example 60')
+                  replay=log('checkpoint-replay')
+                  faults=log('checkpoint-mutations')
+                  require('Checkpoint mutations detected: 11' in faults and faults.count('control: passed')==2 and faults.count(': detected by ')==11,'checkpoint faults')
+                  for text in ['checked heap clean','2.23 reader preserved kinds 1-6 and rejected kinds 7-8','Checkpoint integration passed','2/3 blocks=100 bytes=586','2/3 blocks=10000 bytes=586']:
+                      require(text in replay,text)
+                  for text in ['invalid=649','splits=360','cases=12 exact=True']:
+                      require(replay.count(text)==2,text)
+                  require('polyphase resampling: success' in log('example-59_polyphase_resampling-run'), 'example 59')
+                  require('Resampling mutations detected: 8/8' in log('resampling-mutations') and 'control: passed' in log('resampling-mutations'), 'faults')
+                  details=log('resampling-evidence')
+                  require('Cases=60 outputs=22662' in details and 'Resampling evidence passed' in details, 'resampling')
+                  require('sensor dropout: success' in log('example-57_sensor_dropout-run'), 'example 57')
+                  gates = {g['name']:g['status'] for g in r['gates']}
+                  require(len(gates) == count == len(r['gates']) and set(gates.values()) == {'passed'}, 'gate count or failure')
+                  require(('lazarus-package' in gates) == (platform == 'windows'), 'Lazarus')
+                  require(sum(g.startswith('example-') and g.endswith('-run') for g in gates)==68, 'example count')
+                  for gate in ('multi-axis-mutations','axis-permutation-mutations','array-reduction-mutations','ndarray-mutations','fir-response','fir-mutations','checkpoint-fixtures','checkpoint-replay','checkpoint-mutations','resampling-reference','resampling-mutations','resampling-evidence','kalman-smoothing-reference','kalman-smoothing-fixture','kalman-smoothing-mutations','masked-kalman-mutations','example-58_historical_trajectory-run','example-output-contracts','benchmark-validate','documentation-offline-archive-links','simd-integrated','wavelet-dct-benchmark-run'):
+                      require(gate in gates, gate)
+                  for gate, marker in [('kalman-smoothing-mutations','17/17'), ('masked-kalman-mutations','13/13'),('example-58_historical_trajectory-run','historical trajectory: success'), ('example-output-contracts','50 contracts verified')]:
+                      require(marker in log(gate), gate)
+                  for mode in ['normal','optimized','checked-heap','dense-sse2','dense-avx2']:
+                      out = log('tests-'+mode+'-run')
+                      require([int(re.search('Number of '+k+r':\s+(\d+)',out)[1]) for k in ['run tests','errors','failures']] == [1245,0,0],mode)
+                  require(re.search(rb'(?m)^\s*0 unfreed memory blocks\s*:\s*0',data('tests/checked-heap/heaptrc.log')), 'heap')
+                  print(f'::notice::{platform} {count} gates, 1245 tests per profile, clean heap, 68 examples, 50 contracts, 45 numerical faults, 11 vector faults, 10 view faults, 9 multi-axis, 8 permutation, 12 reduction, 8 array, 8 FIR, 11 checkpoint, 8 resampling, 17 smoothing and 13 masked faults')
+                  perf = json.loads(data('performance-results.json'))
+                  require(len(perf['rows'])==34 and all(c['enforcement']=='advisory' or c['status']=='pass' for c in perf['comparisons']), 'performance requirements')
+                  fft=[r for r in perf['rows'] if r['id'].startswith('dsp-fft-large-')]
+                  require(len(fft)==2 and all(r['warm_iterations']==5 and r['warm_ms']>0 and r['cold_ms']>0 for r in fft),'FFT timing')
+                  flags = [(row['benchmark'], row['candidate_value'], row['baseline_value']) for row in perf['comparisons'] if row['status']!='pass']
+                  simd = log('simd-integrated')
+                  print(f"::notice::{platform} performance {perf['status']} rows {len(perf['rows'])} flags {flags} minimum ratios {minimums} SIMD pass {'Integrated timing threshold: PASS' in simd} slowdowns {simd.count('Review slowdown')}")
+                  for line in simd.splitlines():
+                      if 'Review slowdown' in line: print('::notice::'+platform+' '+line)
+                  name = 'mathlib-fp-docs-2.33.0.zip'
+                  blob = data(name)
+                  digest = hashlib.sha256(blob).hexdigest()
+                  if platform == 'windows':
+                      require(digest == '36c3b478e0ad2a11d7704fd958b9f50b43cf2fd8d1cf38fb4550dd39d2fb61ff', 'independent Windows ZIP')
+                  if platform == 'linux':
+                      require(digest == 'e038c01dc22b828f566ffd3f96cf0d0defa96697fa8c28dec26be57dd82f4031','independently rebuilt docs')
+                  [dense]=[v for v in perf['comparisons'] if v['benchmark']=='dense-gemm-large-auto' and v['baseline']=='dense-gemm-large-portable']
+                  require(dense['review_ratio']==1.5 and dense['enforcement']=='advisory','dense policy')
+                  print(f"{platform} 2x12 exact, 2x649 rejected, 2x360 splits, legacy preserved, FIR {errors}, dense {dense}")
+                  require(data(name+'.sha256').decode().split()[0] == digest,'inner checksum')
+                  with zipfile.ZipFile(io.BytesIO(blob)) as doc:
+                      require(doc.testzip() is None,'offline CRC')
+                      info=json.loads(doc.read(name[:-4]+'/release.json'))
+                      require(info['release']=='2.33.0' and info['page_count']==345 and info['source_ref']=='v2.33.0','docs release')
+                      hashes = {n:hashlib.sha256(doc.read(n).replace(b'\r\n',b'\n')).hexdigest() for n in doc.namelist()}
+                      print(f'::notice::{platform} docs {digest} paths {len(hashes)}')
+                      return hashes
+          linux = inspect('linux','73160095e7444e63d93118ff8dcf60d17f16f8bcdacb806f47033f90bd5ec8c2',224)
+          windows = inspect('windows','4af234fe8bca46b2fd48a1e91693b35a2306d6f80ced2ba3b6de18146e5701d0',225)
+          require(len(linux) == 870 and linux == windows,'documentation mismatch after normalizing line endings')
+          print('::notice::All 870 documentation paths and normalized contents matched, including both benchmark files')
+          PY
+
+  live-documentation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
-      - name: Verify and extract published sources
-        shell: pwsh
+      - name: Verify published landing page, version selector, AVX2 guide, comparison and API
         run: |
-          $zip = Join-Path $env:RUNNER_TEMP 'mathlib-fp-2.33.0.zip'
-          Invoke-WebRequest -Uri 'https://github.com/ikelaiah/mathlib-fp/releases/download/v2.33.0/mathlib-fp-2.33.0.zip' -OutFile $zip
-          if ((Get-FileHash -Algorithm SHA256 $zip).Hash -ne 'ce1f6929c4a2a607b9ca08c13c3a0de2406897b765dbda77516fd983dd450d8c') { throw 'source checksum mismatch' }
-          Expand-Archive -LiteralPath $zip -DestinationPath $env:GITHUB_WORKSPACE
-      - name: Install Lazarus 4.8 and Free Pascal 3.2.2
-        shell: pwsh
-        run: |
-          $installer = Join-Path $env:RUNNER_TEMP `
-            'lazarus-4.8-fpc-3.2.2-win64.exe'
-          $url = 'https://download.lazarus-ide.org/' + `
-            'Lazarus%20Windows%2064%20bits/Lazarus%204.8/' + `
-            'lazarus-4.8-fpc-3.2.2-win64.exe'
-          Invoke-WebRequest -Uri $url -OutFile $installer
-          $expected = `
-            'ED25EE171D55E23CF14E0633159FDD2325EFBA56E186F8AB817AD3BF97D267D7'
-          if ((Get-FileHash -Algorithm SHA256 $installer).Hash -ne $expected) {
-            throw 'Lazarus installer checksum mismatch'
-          }
-          $root = Join-Path $env:RUNNER_TEMP 'lazarus-win64'
-          $install = Start-Process -FilePath $installer -ArgumentList @(
-            '/VERYSILENT'
-            '/SUPPRESSMSGBOXES'
-            '/NORESTART'
-            '/SP-'
-            "/DIR=$root"
-          ) -WindowStyle Hidden -Wait -PassThru
-          if ($install.ExitCode -ne 0) { exit $install.ExitCode }
-          $fpc = Join-Path $root 'fpc/3.2.2/bin/x86_64-win64/fpc.exe'
-          $lazbuild = Join-Path $root 'lazbuild.exe'
-          if ((& $fpc '-iV').Trim() -ne '3.2.2') {
-            throw 'Expected FPC 3.2.2'
-          }
-          @(
-            "FPC_WIN64=$fpc"
-            "LAZBUILD_WIN64=$lazbuild"
-          ) | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-      - name: Build and run Examples 7, 65, 66 and 67 through a clean Lazarus package link
-        shell: pwsh
-        run: |
-          $pcp = Join-Path $env:RUNNER_TEMP 'profile'
-          $dir = Join-Path $env:RUNNER_TEMP 'consumer'
-          New-Item -ItemType Directory -Path $pcp,$dir | Out-Null
-          $pkg = (Resolve-Path packages/lazarus/mathlib_fp.lpk).Path
-          & $env:LAZBUILD_WIN64 "--pcp=$pcp" --add-package-link $pkg
-          if ($LASTEXITCODE -ne 0) { throw "package link failed" }
-          Copy-Item examples/65_channel_statistics.pas "$dir/ChannelStatistics.lpr"
-          Set-Location $dir
-          @'
-          <?xml version="1.0" encoding="UTF-8"?>
-          <CONFIG>
-            <ProjectOptions>
-              <Version Value="12"/>
-              <General><MainUnit Value="0"/><Title Value="ChannelStatistics"/></General>
-              <RequiredPackages Count="1"><Item1><PackageName Value="mathlib_fp"/></Item1></RequiredPackages>
-              <Units Count="1"><Unit0><Filename Value="ChannelStatistics.lpr"/><IsPartOfProject Value="True"/></Unit0></Units>
-            </ProjectOptions>
-            <CompilerOptions><Version Value="11"/><Target><Filename Value="ChannelStatistics"/></Target></CompilerOptions>
-          </CONFIG>
-          '@ | Set-Content -Encoding utf8 ChannelStatistics.lpi
-          & $env:LAZBUILD_WIN64 "--pcp=$pcp" --build-all ChannelStatistics.lpi
-          if ($LASTEXITCODE -ne 0) { throw "consumer build failed" }
-          $result = @(& ./ChannelStatistics.exe)
-          if ($LASTEXITCODE -ne 0) { throw "Array example failed" }
-          $expected = @(
-            'Channel 0 mean = 11.0'
-            'Mean within-trial variance = 9.0'
-            'Overall population variance = 45.0'
-            'Overall sample variance = 60.0'
-            'Centered trial starts = -9.0, 3.0'
-            'Channel statistics: success'
-          )
-          Write-Host "::notice::Clean Lazarus package consumer produced $result"
-          if (($result -join '|') -cne ($expected -join '|')) { throw "Example 65 mismatch" }
-          Copy-Item "$env:GITHUB_WORKSPACE/examples/07_probability.pas" Probability.lpr
-          (Get-Content -Raw ChannelStatistics.lpi).Replace('ChannelStatistics', 'Probability') | Set-Content -Encoding utf8 Probability.lpi
-          & $env:LAZBUILD_WIN64 "--pcp=$pcp" --build-all Probability.lpi
-          if ($LASTEXITCODE -ne 0) { throw "probability package consumer build failed" }
-          $lines = @(& ./Probability.exe)
-          if ($LASTEXITCODE -ne 0) { throw "probability example failed" }
-          $marker = 'Upper-tail p-value for chi-square 100, df 2:'
-          $value = @($lines | Where-Object { $_.Contains($marker) })
-          if ($value.Count -ne 1) { throw 'probability output missing' }
-          $p = [double]::Parse($value[0].Split(':')[-1].Trim(), [CultureInfo]::InvariantCulture)
-          if (-not ([Math]::Abs($p / [Math]::Exp(-50.0) - 1.0) -lt 2e-12)) { throw "unexpected probability $p" }
-          Write-Host "::notice::Clean Lazarus probability consumer returned $p"
-          if (-not (($lines -join '|').Contains('Chi-square 1600, df 2, ln(p) = -800') -and ($lines -join '|').Contains('Chi-square 2000, df 2, ln(p) = -1000'))) { throw 'log probability mismatch' }
-          Write-Host "::notice::Log probabilities verified at -800 and -1000"
-          Copy-Item "$env:GITHUB_WORKSPACE/examples/66_vector_transforms.pas" VectorTransforms.lpr
-          (Get-Content -Raw ChannelStatistics.lpi).Replace('ChannelStatistics', 'VectorTransforms') | Set-Content -Encoding utf8 VectorTransforms.lpi
-          & $env:LAZBUILD_WIN64 "--pcp=$pcp" --build-all VectorTransforms.lpi
-          if ($LASTEXITCODE -ne 0) { throw "vector package consumer build failed" }
-          $result = @(& ./VectorTransforms.exe)
-          if ($LASTEXITCODE -ne 0) { throw "vector example failed" }
-          if (($result -join '|') -cne 'Channel 2 power = 9.0 W|Channel 2 RMS voltage = 3.0 V|Channel 2 log power = 2.197225|Zero power rejected, previous report retained|Vector transforms: success') { throw 'Vector consumer mismatch' }
-          Write-Host "::notice::Clean Lazarus 4.8 vector consumer $result"
-          Copy-Item "$env:GITHUB_WORKSPACE/examples/67_strided_channels.pas" StridedChannels.lpr
-          (Get-Content -Raw ChannelStatistics.lpi).Replace('ChannelStatistics', 'StridedChannels') | Set-Content -Encoding utf8 StridedChannels.lpi
-          & $env:LAZBUILD_WIN64 "--pcp=$pcp" --build-all StridedChannels.lpi
-          if ($LASTEXITCODE -ne 0) { throw "channel package consumer build failed" }
-          $result = @(& ./StridedChannels.exe)
-          if ($LASTEXITCODE -ne 0) { throw "channel example failed" }
-          if (($result -join '|') -cne 'Selected samples = 3|Mean reading = 2.333333|Channel norm = 5.0|Calibrated volts = 1.5, 2.0, 0.0|Strided channels: success') { throw 'Channel consumer mismatch' }
-          Write-Host "::notice::Clean Lazarus 4.8 channel consumer $result"
-      - name: Build and run Example 52 through a clean Lazarus package link
-        shell: pwsh
-        run: |
-          $pcp = Join-Path $env:RUNNER_TEMP 'avx-profile'
-          $dir = Join-Path $env:RUNNER_TEMP 'avx-consumer'
-          New-Item -ItemType Directory -Path $pcp,$dir | Out-Null
-          $pkg = (Resolve-Path packages/lazarus/mathlib_fp.lpk).Path
-          $config = [IO.File]::ReadAllText($pkg)
-          if (-not $config.Contains('CustomOptions Value="-FcUTF8"')) { throw 'expected package options' }
-          [IO.File]::WriteAllText($pkg,$config.Replace('CustomOptions Value="-FcUTF8"', 'CustomOptions Value="-FcUTF8 -dMFP_DENSE_AVX2"'))
-          & $env:LAZBUILD_WIN64 "--pcp=$pcp" --add-package-link $pkg
-          if ($LASTEXITCODE -ne 0) { throw "package link failed" }
-          Copy-Item examples/52_parallel_multiply.pas "$dir/ParallelMultiply.lpr"
-          Set-Location $dir
-          @'
-          <?xml version="1.0" encoding="UTF-8"?>
-          <CONFIG>
-            <ProjectOptions>
-              <Version Value="12"/>
-              <General><MainUnit Value="0"/><Title Value="ParallelMultiply"/></General>
-              <RequiredPackages Count="1"><Item1><PackageName Value="mathlib_fp"/></Item1></RequiredPackages>
-              <Units Count="1"><Unit0><Filename Value="ParallelMultiply.lpr"/><IsPartOfProject Value="True"/></Unit0></Units>
-            </ProjectOptions>
-            <CompilerOptions><Version Value="11"/><Target><Filename Value="ParallelMultiply"/></Target><Other><CustomOptions Value="-dMFP_DENSE_AVX2"/></Other></CompilerOptions>
-          </CONFIG>
-          '@ | Set-Content -Encoding utf8 ParallelMultiply.lpi
-          & $env:LAZBUILD_WIN64 "--pcp=$pcp" --build-all ParallelMultiply.lpi
-          if ($LASTEXITCODE -ne 0) { throw "consumer build failed" }
-          $result = @(& ./ParallelMultiply.exe)
-          if ($LASTEXITCODE -ne 0) { throw "Matrix example failed" }
-
-          if ($result[-1] -cne 'parallel multiply: success' -or $result[0] -notmatch 'bitwise identical') { throw 'consumer mismatch' }
-          Write-Host "::notice::Clean Lazarus AVX2 package consumer $result"
+          python3 - <<'PY'
+          import json, sys, urllib.request, zipfile, hashlib
+          from pathlib import Path
+          def verify(get):
+           v=json.loads(get('versions.json'))
+           assert v['current']=='2.33.0' and v['api_baseline']=='2.33.0' and v['release_state']=='stable'
+           assert v['versions'][0]=={'release':'2.33.0','source_ref':'v2.33.0'}
+           versions={d['release'] for d in v['versions']}
+           assert len(versions)==47
+           r=json.loads(get('2.33.0/release.json'))
+           assert r['release']=='2.33.0' and r['source_ref']=='v2.33.0'
+           top=get('index.html')
+           assert b'0; url=2.33.0/index.html' in top
+           top=get('2.33.0/index.html')
+           assert b'id="version-select"' in top and b'id="visual-theme"' in top
+           assert b'value="index.html"' in top
+           for n in versions-{'2.33.0'}:
+            assert ('value="../'+n+'/index.html"').encode() in top,n
+           for n in ['2.32.0','2.33.0']:
+            assert n.encode() in get(n+'/index.html')
+           for path,terms in [('guides/domains/portable-performance',['MFP_DENSE_AVX2','opt-in-avx2-double-multiplication']),('guides/topics/comparison',['AVX2','MtxVec']),('project/roadmap',['2.34.0','Worker reuse']),('project/support',['AVX2','SSE2']),('releases/2.33.0/release-notes',['MFP_DENSE_AVX2']),('reference/api/reference-2.33.0',['MultiplyBlockedInto'])]:
+            text=get('2.33.0/'+path+'.html').decode()
+            assert all(term in text for term in terms+['version-select']),path
+            if path.startswith(('guides/','releases/')):
+             assert 'https://github.com/ikelaiah/mathlib-fp/blob/v2.33.0/benchmarks/avx2-integrated-2.33.md' in text
+           print('::notice::2.33.0 stable, 47 indexed versions, prior release, AVX2 guide, release notes, comparison, roadmap and API verified')
+           return versions
+          if len(sys.argv)==1:
+           def public(path):
+            with urllib.request.urlopen('https://ikelaiah.github.io/mathlib-fp/'+path,timeout=40) as response:
+             assert response.status==200
+             return response.read()
+           import time
+           for attempt in range(7):
+            try:
+             verify(public)
+             url='https://raw.githubusercontent.com/ikelaiah/mathlib-fp/49cf1a47a3929ce1a37bae4343000d4337cafd33/.github/release-banners/'
+             for file,sha in [('v2.33.0.png', 'e281b27308d016059902b0503b907228d342458fc47e165b072edb601781a760'), ('release-banner.svg', '6c477e7bd7960708f47c39bb0ffed68b781851db0f81fa365c378277a98cc686')]:
+              with urllib.request.urlopen(url+file,timeout=40) as r:
+               assert hashlib.sha256(r.read()).hexdigest()==sha
+             print('::notice::Release PNG and SVG match the pinned commit')
+             break
+            except (AssertionError,OSError):
+             if attempt==6: raise
+             time.sleep(30)
+          PY
