@@ -23,14 +23,35 @@ jobs:
           set -euo pipefail
           out=build-temp/emulate
           mkdir -p "$out"
-          fpc -B -gl -O3 -dMFP_STUDY_AVX2 -FcUTF8 -Fusrc -Fubenchmarks -FU"$out" -FE"$out" benchmarks/SimdDoubleEvidence.lpr
+          cat > "$out/overflow.lpr" <<'EOF'
+          program overflow;
+          {$mode objfpc}
+          uses Math, SysUtils;
+          var x: Double;
+          begin
+            SetExceptionMask(GetExceptionMask - [exOverflow]);
+            x := StrToFloat(ParamStr(1));
+            try
+              x := x*x;
+              WriteLn('scalar overflow untrapped ', x);
+            except
+              on EOverflow do WriteLn('scalar overflow trapped');
+            end;
+          end.
+          EOF
+          fpc -O3 -FU"$out" -FE"$out" "$out/overflow.lpr"
+          "$out/overflow" 1e300 | grep 'scalar overflow trapped'
+          echo "::notice::Native scalar overflow trapped"
+          sed '/^  CheckDispatch;$/a\  SetExceptionMask(GetExceptionMask + [exOverflow]);' benchmarks/SimdDoubleEvidence.lpr > "$out/SimdDoubleEvidence.lpr"
+          fpc -B -gl -O3 -dMFP_STUDY_AVX2 -FcUTF8 -Fusrc -Fubenchmarks -FU"$out" -FE"$out" "$out/SimdDoubleEvidence.lpr"
           echo "::notice::$(qemu-x86_64 --version | head -1)"
           ok=1
           for cpu in Nehalem SandyBridge Haswell; do
+            echo "::notice::$cpu $(qemu-x86_64 -cpu "$cpu" "$out/overflow" 1e300)"
             expected=FALSE
             if test "$cpu" = Haswell; then expected=TRUE; fi
             if qemu-x86_64 -cpu "$cpu" "$out/SimdDoubleEvidence" > "$out/$cpu.log" 2>&1 && grep -q "native AVX2=$expected" "$out/$cpu.log" && test "$(grep -c 'PASS bitwise parity' "$out/$cpu.log")" = 2; then
-              echo "::notice::$cpu native AVX2=$expected, bitwise tests passed with and without forced fallback"
+              echo "::notice::$cpu native AVX2=$expected, bitwise tests passed with and without forced fallback, overflow masked only for emulation"
             else
               echo "::error::$cpu $(tail -15 "$out/$cpu.log" | tr '\n' ' ')"
               ok=0
