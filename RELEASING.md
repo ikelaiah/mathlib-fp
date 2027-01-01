@@ -25,6 +25,11 @@ Use this checklist for every mathlib-fp release.
   timing movements without treating machine-specific timings as hard limits.
 - [ ] Confirm the Lazarus package and complete test suite compile and pass for
   both Win64 and Win32.
+- [ ] From 2.33.0, check `src/AlgebraLib.DenseAVX2.inc` and the
+  `dense-avx2` profile in each archive. On native AVX2 machines inspect
+  `avx2-probe`, six `avx2-mutations` faults and `avx2-integrated/samples.csv`.
+  Review all slowdowns and verify fallback on Win32 and with forced CPU
+  restrictions. Repeat [Example 52](examples/52_parallel_multiply.pas).
 - [ ] From 2.19.0, check the extracted archive includes
   `src/AlgebraLib.DenseSSE2.inc`. Verify the separate `dense-sse2` suite
   and Win32 fallback. On Windows and Linux x86-64, require both clean
@@ -243,6 +248,9 @@ lazbuild --build-all packages/lazarus/mathlib_fp.lpk
   published archives and check the tagged axis permutation fault results.
 - [ ] From 2.29.0, verify [Example 65](examples/65_channel_statistics.pas)
   in both published archives and inspect the tagged multi-axis fault results.
+- [ ] From 2.33.0, rebuild [Example 52](examples/52_parallel_multiply.pas)
+  from both downloads with `-B -dMFP_DENSE_AVX2`. Verify serial and
+  parallel output and inspect tagged AVX2 evidence on supported hosts.
 - [ ] From 2.32.0, run [Example 67](examples/67_strided_channels.pas)
   on both downloads and with the tagged Lazarus package. Inspect all ten
   strided view fault results.

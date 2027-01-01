@@ -1,5 +1,21 @@
 # Supported platform matrix
 
+## Version 2.33.0 release candidate
+
+[AVX2 Double products](../guides/domains/portable-performance.md#opt-in-avx2-double-multiplication)
+require an explicit `-dMFP_DENSE_AVX2` rebuild. The following paths apply
+to eligible contiguous products with default tiling.
+
+| Build and runtime | Selected path |
+| --- | --- |
+| Linux x86-64 or Win64 with SSE2, AVX, XSAVE, OSXSAVE, AVX2 and XCR0 bits 1 and 2 enabled | Four columns per iteration, then a pair and a scalar when needed |
+| Linux x86-64 or Win64 with SSE2 but missing a wider-vector prerequisite | Two columns per iteration and a scalar tail |
+| Win32, other targets, missing SSE2 or neither option enabled | Portable Pascal |
+
+Enabling both options selects the widest supported path. Existing
+SSE2-only builds retain their previous behavior. See
+[qualification](../releases/2.33.0/qualification.md).
+
 ## Version 2.32.0 support for channel views
 
 [Channel views](../releases/2.32.0/workflow-qualification.md) retain a

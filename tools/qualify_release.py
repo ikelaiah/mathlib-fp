@@ -594,6 +594,37 @@ def simd_gates(qualification: Qualification, compiler: str, benchmark: bool) -> 
         )
 
 
+def avx2_gates(qualification: Qualification, compiler: str, benchmark: bool) -> None:
+    """Exercise the public build everywhere. Only time a native AVX2 host."""
+    qualification.run("avx2-evidence-contract", [sys.executable, str(ROOT / "tools/test_avx2_study.py")])
+    compile_and_run_tests(qualification, compiler, "dense-avx2", ["-O3", "-dMFP_DENSE_AVX2"])
+    cpu = qualification.run("avx2-cpu", [compiler, "-iTP"]).strip()
+    system = qualification.run("avx2-os", [compiler, "-iTO"]).strip().lower()
+    if cpu != "x86_64" or system not in ("win64", "linux"):
+        return
+    out = qualification.work / "avx2-probe"
+    out.mkdir(parents=True, exist_ok=True)
+    qualification.run("avx2-probe-compile", [
+        compiler, "-B", "-O3", "-FcUTF8", "-dMFP_STUDY_AVX2",
+        f"-Fu{ROOT / 'src'}", f"-Fu{ROOT / 'benchmarks'}", f"-FU{out}", f"-FE{out}",
+        str(ROOT / "benchmarks/SimdDoubleEvidence.lpr"),
+    ])
+    probe = qualification.run("avx2-probe", [str(executable_path(out, "SimdDoubleEvidence"))])
+    if "native AVX2=FALSE" in probe:
+        return
+    if "native AVX2=TRUE" not in probe:
+        raise RuntimeError("Missing AVX2 dispatch evidence")
+    qualification.run("avx2-mutations", [
+        sys.executable, str(ROOT / "tools/check_simd_mutations.py"), "--avx2",
+        "--compiler", compiler, "--work-dir", str(qualification.work / "avx2-mutations"),
+    ], timeout=900)
+    if benchmark:
+        qualification.run("avx2-integrated", [
+            sys.executable, str(ROOT / "benchmarks/run_integrated_simd.py"), "--avx2",
+            "--compiler", compiler, "--work-dir", str(qualification.work / "avx2-integrated"),
+        ], timeout=1800)
+
+
 def portability_gate(
     qualification: Qualification, compiler: str,
 ) -> None:
@@ -759,6 +790,8 @@ def main() -> int:
             )
         if tuple(int(part) for part in args.release.split('.')) >= (2, 19, 0):
             simd_gates(qualification, args.compiler, not args.skip_benchmark)
+        if tuple(int(part) for part in args.release.split('.')) >= (2, 33, 0):
+            avx2_gates(qualification, args.compiler, not args.skip_benchmark)
         if tuple(int(part) for part in args.release.split('.')) >= (2, 20, 0):
             qualification.run(
                 "truncated-pca-fixture",

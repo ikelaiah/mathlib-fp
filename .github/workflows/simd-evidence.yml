@@ -6,6 +6,10 @@ on:
     paths:
       - '.github/workflows/simd-evidence.yml'
       - 'benchmarks/SimdDouble*'
+      - 'benchmarks/SimdAvx2*'
+      - 'benchmarks/avx2*'
+      - 'tools/test_avx2_study.py'
+      - 'src/AlgebraLib.DenseAVX2.inc'
       - 'benchmarks/summarize_simd.py'
       - 'benchmarks/run_integrated_simd.py'
       - 'tools/check_simd_mutations.py'
@@ -56,6 +60,7 @@ jobs:
       - name: Check integrated dispatch and arithmetic mutations
         run: |
           python3 tools/test_integrated_simd.py
+          python3 tools/test_avx2_study.py
           python3 tools/check_simd_mutations.py
       - name: Compare default and opt-in public calls
         run: python3 benchmarks/run_integrated_simd.py

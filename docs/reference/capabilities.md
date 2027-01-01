@@ -21,7 +21,7 @@ Target qualifications and platform-specific limitations are defined by the
 | [Axis permutation](../guides/domains/algebra.md#reorder-array-axes) | Stable (2.28.0) | Double values | Complete axis order, contiguous output, bit-exact copies |
 | [Array reductions](../guides/domains/algebra.md#reduce-one-array-axis) | Stable (2.27.0) | Double values, SizeInt indices | One axis, finite inputs, explicit sample or population divisor |
 | Small 2x2 value arithmetic | Stable | Single/double real/complex | 2x2 only; batch iteration is explicit |
-| Typed dense arithmetic | Stable | Single/double real/complex | Portable O(mkn) product with optional [Double SSE2](../guides/domains/portable-performance.md#opt-in-sse2-double-multiplication) |
+| Typed dense arithmetic | Stable | Single/double real/complex | Portable O(mkn) product with optional [AVX2](../guides/domains/portable-performance.md#opt-in-avx2-double-multiplication) or [Double SSE2](../guides/domains/portable-performance.md#opt-in-sse2-double-multiplication) |
 | Pivoted LU and direct solve | Stable | Single/double real/complex | Square systems only; no least squares |
 | Cholesky solve | Stable | Single/double real/complex | Positive-definite symmetric/Hermitian matrices only |
 | Triangular solve variants | Stable | Single/double real/complex | Dense lower/upper, unit/non-unit, ordinary/transposed/conjugate-transposed |
@@ -97,7 +97,7 @@ Version 2.17.0 added exact integer
 and rational arithmetic. The library retains opt-in parallel dense multiplication
 for all four scalar kinds with bitwise agreement with the serial blocked
 kernel. Qualification status is recorded in the
-[release report](../releases/2.32.0/qualification.md). It retains
+[release report](../releases/2.33.0/qualification.md). It retains
 GLM/PLS prediction persistence, frequency-weighted offset/exposure GLMs, grouped and chronological validation,
 PLS1 regression, stable SOS IIR filtering and reusable spectral processing.
 Sparse direct solving now includes a
