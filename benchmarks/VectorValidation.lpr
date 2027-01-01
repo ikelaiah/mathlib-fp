@@ -6,10 +6,9 @@ program VectorValidation;
 { x86 only. Compare classifications, traps and sticky flags without passing
   signaling NaNs through a floating-point return value or a text parser. }
 uses
-  SysUtils, Math;
+  SysUtils, Math, VectorPrototype;
 
 const
-  ExponentMask = QWord($7ff0000000000000);
   FractionMask = QWord($000fffffffffffff);
   Fractions: array[0..4] of QWord = (0, 1, $7ffffffffffff, $8000000000000, FractionMask);
 type
@@ -38,18 +37,14 @@ end;
 
 function Observe(const Value: Double; Probe: TProbe): TObservation;
 var
-  Bits, Exponent: QWord;
   Bad: Boolean;
 begin
   ResetFlags;
   try
-    Move(Value, Bits, SizeOf(Bits));
-    Exponent := Bits and ExponentMask;
-    if (Probe = RTLPair) or ((Probe = Guarded) and
-      ((Exponent = ExponentMask) or ((Exponent = 0) and (Bits and FractionMask <> 0)))) then
+    if (Probe = RTLPair) or ((Probe = Guarded) and NeedsRTL(Value)) then
       Bad := IsNan(Value) or IsInfinite(Value)
     else
-      Bad := Exponent = ExponentMask;
+      Bad := NonFinite(Value);
     Result.Flags := Flags;
     if Bad then Result.Outcome := 'nonfinite' else Result.Outcome := 'finite';
   except
