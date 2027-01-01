@@ -23,7 +23,7 @@ Version 2.29.0 adds [multi-axis statistics](guides/domains/algebra.md#reduce-mul
 [Version 2.29.1](releases/2.29.1/release-notes.md) corrects small
 gamma and chi-squared upper tails.
 
-The [2.31.0 candidate](releases/2.31.0/release-notes.md) adds
+[Version 2.31.0](releases/2.31.0/release-notes.md) adds
 [real vector transforms](guides/domains/algebra.md#transform-real-vectors)
 with reusable destinations and faster channel calibration.
 

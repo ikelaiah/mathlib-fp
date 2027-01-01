@@ -1,4 +1,4 @@
-# mathlib-fp 2.31.0 release candidate
+# mathlib-fp 2.31.0
 
 ## From sensor readings to log power
 

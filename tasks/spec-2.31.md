@@ -150,5 +150,18 @@ slowdown did not recur. At the largest size the first three ratios were
 0.816, 1.002 and 0.919, and the full set ranged from 0.816 to 1.325.
 Expect little benefit when the first pair forces the RTL fallback.
 
+### Subnormal input on Win64
+
+The [Windows run](https://github.com/ikelaiah/mathlib-fp/actions/runs/53112337961)
+used the same three-process comparison. The first position left little
+room for improvement. At the midpoint roughly half the validation work
+could use the paired checks.
+
+| Elements | First | Middle | Last |
+| --- | ---: | ---: | ---: |
+| 1,024 | 1.000× | 1.609× | 4.162× |
+| 65,536 | 1.003× | 1.614× | 4.191× |
+| 1,048,576 | 1.003× | 1.613× | 4.146× |
+
 Single precision, complex functions, strided storage, expression fusion and
 new instruction-set requirements remain outside this change.
