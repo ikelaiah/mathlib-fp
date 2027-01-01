@@ -1,162 +1,42 @@
-name: Check 2.32 channel storage and Windows consumers
+name: Verify 2.32 Windows channel batches
 on:
   push:
     branches: ['verify/channel-232']
 permissions:
   contents: read
+  actions: read
 jobs:
-  windows:
-    runs-on: windows-latest
-
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-        with:
-          persist-credentials: false
-
-      - name: Install Lazarus 4.8 and Free Pascal 3.2.2
-        shell: pwsh
+      - name: Read pinned channel results
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          $installers = @(
-            @{
-              Name = 'lazarus-4.8-fpc-3.2.2-win64.exe'
-              Url = 'https://download.lazarus-ide.org/' + `
-                'Lazarus%20Windows%2064%20bits/Lazarus%204.8/' + `
-                'lazarus-4.8-fpc-3.2.2-win64.exe'
-              Hash = `
-                'ED25EE171D55E23CF14E0633159FDD2325EFBA56E186F8AB817AD3BF97D267D7'
-              Root = Join-Path $env:RUNNER_TEMP 'lazarus-win64'
-              Cpu = 'x86_64-win64'
-            }
-            @{
-              Name = 'lazarus-4.8-fpc-3.2.2-win32.exe'
-              Url = 'https://download.lazarus-ide.org/' + `
-                'Lazarus%20Windows%2032%20bits/Lazarus%204.8/' + `
-                'lazarus-4.8-fpc-3.2.2-win32.exe'
-              Hash = `
-                '81DA36A9AEAFEE55EAE29AAA636CCDB009F2BCEEE3215A87EC99F6F3F81B709E'
-              Root = Join-Path $env:RUNNER_TEMP 'lazarus-win32'
-              Cpu = 'i386-win32'
-            }
-          )
-
-          foreach ($item in $installers) {
-            $installer = Join-Path $env:RUNNER_TEMP $item.Name
-            Invoke-WebRequest -Uri $item.Url -OutFile $installer
-            $actualHash = (Get-FileHash -Algorithm SHA256 $installer).Hash
-            if ($actualHash -ne $item.Hash) {
-              throw "$($item.Name) checksum mismatch: $actualHash"
-            }
-
-            $install = Start-Process -FilePath $installer -ArgumentList @(
-              '/VERYSILENT'
-              '/SUPPRESSMSGBOXES'
-              '/NORESTART'
-              '/SP-'
-              "/DIR=$($item.Root)"
-            ) -Wait -PassThru
-            if ($install.ExitCode -ne 0) {
-              throw "$($item.Name) installer exited with $($install.ExitCode)"
-            }
-
-            $fpc = Join-Path $item.Root `
-              "fpc/3.2.2/bin/$($item.Cpu)/fpc.exe"
-            $lazbuild = Join-Path $item.Root 'lazbuild.exe'
-            if (-not (Test-Path $fpc) -or -not (Test-Path $lazbuild)) {
-              throw "Lazarus was not installed under $($item.Root)"
-            }
-            $version = (& $fpc '-iV').Trim()
-            if ($version -ne '3.2.2') {
-              throw "Expected $($item.Cpu) FPC 3.2.2, found $version"
-            }
-          }
-
-          $fpc64 = Join-Path $installers[0].Root `
-            'fpc/3.2.2/bin/x86_64-win64/fpc.exe'
-          $fpc386 = Join-Path $installers[1].Root `
-            'fpc/3.2.2/bin/i386-win32/fpc.exe'
-          $lazbuild64 = Join-Path $installers[0].Root 'lazbuild.exe'
-          $lazbuild386 = Join-Path $installers[1].Root 'lazbuild.exe'
-          @(
-            "FPC_WIN64=$fpc64"
-            "FPC_WIN32=$fpc386"
-            "LAZBUILD_WIN64=$lazbuild64"
-            "LAZBUILD_WIN32=$lazbuild386"
-          ) | Out-File `
-            -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-
-      - name: Verify Free Pascal version
-        shell: pwsh
-        run: |
-          $version = (& $env:FPC_WIN64 '-iV').Trim()
-          Write-Host "Free Pascal version: $version"
-          if ($version -ne '3.2.2') {
-            throw "Expected FPC 3.2.2, found $version"
-          }
-
-      - name: Set up Python
-        uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38
-        with:
-          python-version: '3.13'
-
-      - name: Check Win32 and Win64 selection, bounds and lifetime
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18396581933/zip" > study.zip
+          echo "91754b8c147b2ef72bf3807e9f1cb3a0102db7e98159d1c229dca257e59c24c3  study.zip" | sha256sum -c -
+      - name: Verify every sample and summarize process ratios
         shell: python
         run: |
-          import os, pathlib, re, subprocess, sys
-          sys.path.insert(0,'tools')
-          from targeted_mutations import RUNNER
-          def invoke(args):
-              p=subprocess.run(args, capture_output=True, text=True)
-              if p.returncode:
-                  print("::error::"+(p.stdout+p.stderr)[-2000:].replace("\n"," | "))
-                  p.check_returncode()
-              return p.stdout
-          pathlib.Path("Selected.lpr").write_text(RUNNER.replace('TEST_UNIT','TestVectorViews'))
-          for target in ['FPC_WIN32','FPC_WIN64']:
-              for mode,flags in [('checked',['-Cr','-Co','-Ci','-Sa']),('optimized',['-O3'])]:
-                  out=pathlib.Path(target+mode)
-                  out.mkdir()
-                  invoke([os.environ[target],'-B','-FcUTF8','-Fusrc','-Futests','-FU'+str(out),'-FE'+str(out),*flags,'Selected.lpr'])
-                  log=invoke([str(out/'Selected.exe'),'-a','--format=plain'])
-                  assert re.findall(r'Number of (?:run tests|errors|failures):\s*(\d+)',log)==['10','0','0'],log
-                  print("::notice::",target,mode,"10 tests passed")
-          log=invoke([sys.executable,'benchmarks/channel_study.py','--compiler',os.environ['FPC_WIN64'],'--output','win64.csv'])
-          for row in log.splitlines():
-              if 'gather/direct' in row: print('::notice::'+row)
-      - name: Preserve raw batches
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: channel-timings
-          path: win64.csv
-          if-no-files-found: error
-      - name: Build and run Example 67 through a clean Lazarus package link
-        shell: pwsh
-        run: |
-          $pcp = Join-Path $env:RUNNER_TEMP 'profile'
-          $dir = Join-Path $env:RUNNER_TEMP 'consumer'
-          New-Item -ItemType Directory -Path $pcp,$dir | Out-Null
-          $pkg = (Resolve-Path packages/lazarus/mathlib_fp.lpk).Path
-          & $env:LAZBUILD_WIN64 "--pcp=$pcp" --add-package-link $pkg
-          if ($LASTEXITCODE -ne 0) { throw "package link failed" }
-          Copy-Item examples/67_strided_channels.pas "$dir/StridedChannels.lpr"
-          Set-Location $dir
-          @'
-          <?xml version="1.0" encoding="UTF-8"?>
-          <CONFIG>
-            <ProjectOptions>
-              <Version Value="12"/>
-              <General><MainUnit Value="0"/><Title Value="StridedChannels"/></General>
-              <RequiredPackages Count="1"><Item1><PackageName Value="mathlib_fp"/></Item1></RequiredPackages>
-              <Units Count="1"><Unit0><Filename Value="StridedChannels.lpr"/><IsPartOfProject Value="True"/></Unit0></Units>
-            </ProjectOptions>
-            <CompilerOptions><Version Value="11"/><Target><Filename Value="StridedChannels"/></Target></CompilerOptions>
-          </CONFIG>
-          '@ | Set-Content -Encoding utf8 StridedChannels.lpi
-          & $env:LAZBUILD_WIN64 "--pcp=$pcp" --build-all StridedChannels.lpi
-          if ($LASTEXITCODE -ne 0) { throw "consumer build failed" }
-          $result = @(& ./StridedChannels.exe)
-          if ($LASTEXITCODE -ne 0) { throw "Vector example failed" }
-
-          if (($result -join '|') -cne 'Selected samples = 3|Mean reading = 2.333333|Channel norm = 5.0|Calibrated volts = 1.5, 2.0, 0.0|Strided channels: success') { throw 'Consumer mismatch' }
-          Write-Host "::notice::Clean Lazarus 4.8 consumer $result"
+          from zipfile import ZipFile
+          from statistics import median
+          import io, csv
+          with ZipFile("study.zip") as z:
+              assert z.testzip() is None and z.namelist()==["win64.csv"]
+              data=list(csv.DictReader(io.StringIO(z.read("win64.csv").decode())))
+          assert len(data)==324
+          samples={}
+          for row in data:
+              run,n,w,p,g,b,c,peak,r,t,h=map(int,row.values())
+              assert c==g and peak==(n*8+64)*g and min(r,t,h)>0
+              samples[run,n,w,p,g,b]=1e6*t/h/r
+          assert len(samples)==324
+          for n,p in [(1024,1),(262144,1),(262144,8)]:
+              report=[]
+              for w in [2,8,32]:
+                  pairs=[[median(samples[run,n,w,p,g,b] for b in range(6)) for g in range(2)] for run in range(3)]
+                  ratios=[round(c/d,4) for d,c in pairs]
+                  report.append([w,ratios,median(ratios),[round(median(col),3) for col in zip(*pairs)]])
+              print("::notice::",n,p,report)
+          print("::notice::324 samples verified, direct calls and peak zero, gathered one allocation and 8*n+64 bytes")

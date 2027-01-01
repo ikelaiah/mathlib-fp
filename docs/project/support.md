@@ -1,5 +1,11 @@
 # Supported platform matrix
 
+## Version 2.32.0 release candidate
+
+[Channel views](../releases/2.32.0/workflow-qualification.md) retain a
+managed Double array and use SizeInt indices. The caller coordinates any
+concurrent writes. See [qualification](../releases/2.32.0/qualification.md).
+
 ## Version 2.31.0 support for real vector transforms
 
 [Real vector transforms](../releases/2.31.0/workflow-qualification.md)
