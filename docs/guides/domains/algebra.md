@@ -360,6 +360,8 @@ begin
 end.
 ```
 
+Expected output:
+
 ```text
 Mean = 4.0
 ```
