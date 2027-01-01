@@ -29,7 +29,7 @@ jobs:
           git checkout --detach "refs/tags/$TAG"
           version=$(jq -r .current docs/versions.json)
           [[ "$TAG" == "docs-v$version-docsprout-"* ]]
-      - uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38 # v5.4.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
       - run: python -m pip install -r tools/docs-requirements.txt
