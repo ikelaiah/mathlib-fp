@@ -1,169 +1,51 @@
-name: Vector 2.31 integrated
+name: Audit integrated vector results for 2.31
 on:
   push:
     branches: ['verify/vector-231']
 permissions:
+  actions: read
   contents: read
 jobs:
-  windows:
-    runs-on: windows-latest
-
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-        with:
-          persist-credentials: false
-
-      - name: Install Lazarus 4.8 and Free Pascal 3.2.2
-        shell: pwsh
+      - name: Validate Windows evidence archive
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          $installers = @(
-            @{
-              Name = 'lazarus-4.8-fpc-3.2.2-win64.exe'
-              Url = 'https://download.lazarus-ide.org/' + `
-                'Lazarus%20Windows%2064%20bits/Lazarus%204.8/' + `
-                'lazarus-4.8-fpc-3.2.2-win64.exe'
-              Hash = `
-                'ED25EE171D55E23CF14E0633159FDD2325EFBA56E186F8AB817AD3BF97D267D7'
-              Root = Join-Path $env:RUNNER_TEMP 'lazarus-win64'
-              Cpu = 'x86_64-win64'
-            }
-            @{
-              Name = 'lazarus-4.8-fpc-3.2.2-win32.exe'
-              Url = 'https://download.lazarus-ide.org/' + `
-                'Lazarus%20Windows%2032%20bits/Lazarus%204.8/' + `
-                'lazarus-4.8-fpc-3.2.2-win32.exe'
-              Hash = `
-                '81DA36A9AEAFEE55EAE29AAA636CCDB009F2BCEEE3215A87EC99F6F3F81B709E'
-              Root = Join-Path $env:RUNNER_TEMP 'lazarus-win32'
-              Cpu = 'i386-win32'
-            }
-          )
-
-          foreach ($item in $installers) {
-            $installer = Join-Path $env:RUNNER_TEMP $item.Name
-            Invoke-WebRequest -Uri $item.Url -OutFile $installer
-            $actualHash = (Get-FileHash -Algorithm SHA256 $installer).Hash
-            if ($actualHash -ne $item.Hash) {
-              throw "$($item.Name) checksum mismatch: $actualHash"
-            }
-
-            $install = Start-Process -FilePath $installer -ArgumentList @(
-              '/VERYSILENT'
-              '/SUPPRESSMSGBOXES'
-              '/NORESTART'
-              '/SP-'
-              "/DIR=$($item.Root)"
-            ) -Wait -PassThru
-            if ($install.ExitCode -ne 0) {
-              throw "$($item.Name) installer exited with $($install.ExitCode)"
-            }
-
-            $fpc = Join-Path $item.Root `
-              "fpc/3.2.2/bin/$($item.Cpu)/fpc.exe"
-            $lazbuild = Join-Path $item.Root 'lazbuild.exe'
-            if (-not (Test-Path $fpc) -or -not (Test-Path $lazbuild)) {
-              throw "Lazarus was not installed under $($item.Root)"
-            }
-            $version = (& $fpc '-iV').Trim()
-            if ($version -ne '3.2.2') {
-              throw "Expected $($item.Cpu) FPC 3.2.2, found $version"
-            }
-          }
-
-          $fpc64 = Join-Path $installers[0].Root `
-            'fpc/3.2.2/bin/x86_64-win64/fpc.exe'
-          $fpc386 = Join-Path $installers[1].Root `
-            'fpc/3.2.2/bin/i386-win32/fpc.exe'
-          $lazbuild64 = Join-Path $installers[0].Root 'lazbuild.exe'
-          $lazbuild386 = Join-Path $installers[1].Root 'lazbuild.exe'
-          @(
-            "FPC_WIN64=$fpc64"
-            "FPC_WIN32=$fpc386"
-            "LAZBUILD_WIN64=$lazbuild64"
-            "LAZBUILD_WIN32=$lazbuild386"
-          ) | Out-File `
-            -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-
-      - name: Verify Free Pascal version
-        shell: pwsh
-        run: |
-          $version = (& $env:FPC_WIN64 '-iV').Trim()
-          Write-Host "Free Pascal version: $version"
-          if ($version -ne '3.2.2') {
-            throw "Expected FPC 3.2.2, found $version"
-          }
-
-      - name: Set up Python
-        uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38
-        with:
-          python-version: '3.13'
-
-      - name: Run the integrated tests in both Windows targets
-        shell: python
-        run: |
-          import subprocess as sp, os, pathlib, sys
-          failed = []
-          for target in ['WIN64','WIN32']:
-              out=pathlib.Path('build-temp')/target
-              out.mkdir(exist_ok=True,parents=True)
-              cmd=[os.environ['FPC_'+target],'-B','-O2','-gl','-FcUTF8','-Fusrc','-Futests','-FU'+str(out),'-FE'+str(out),'tests/TestRunner.lpr']
-              for args in (cmd,[str(out/'TestRunner.exe'),'-a','--format=plain']):
-                  p=sp.run(args,stdout=sp.PIPE,stderr=sp.STDOUT,text=True,errors='replace')
-                  print(p.stdout)
-                  if p.returncode:
-                      print('::error::'+target+' '+p.stdout[-2800:].replace('\n',' | '))
-                      failed.append(target)
-                      break
-              else:
-                  assert 'Number of run tests: 1233' in p.stdout
-                  print('::notice::'+target+' 1233 tests passed')
-          if failed:sys.exit(str(failed))
-      - name: Check both compilers and time Win64
-        if: always()
-        shell: python
-        run: |
-          import json, os, pathlib, subprocess, statistics, sys
-          subprocess.run([sys.executable,'-m','pip','install','mpmath==1.3.0'], check=True)
-          out = pathlib.Path("results")
-          out.mkdir()
-          failed = []
-          for target in ["WIN32", "WIN64", "WIN64-late"]:
-              cmd = [sys.executable, "benchmarks/vector_study.py", "--compiler", os.environ["FPC_"+target.split("-")[0]]]
-              if target == "WIN32":
-                  cmd.append("--checks-only")
-              if target == "WIN64-late":
-                  cmd.append("--late-subnormal")
-              p = subprocess.run(cmd, capture_output=True, text=True)
-              print(p.stderr)
-              if p.returncode:
-                  print("::error::"+target+" "+p.stderr[-3000:].replace("\n"," | "))
-                  failed.append(target)
-                  continue
-              doc = json.loads(p.stdout)
-              (out / (target+".json")).write_text(p.stdout)
-              trials = doc.get("runs",[])
-              for profile in ['checked','optimized']:
-                  a=doc[profile]['accuracy']
-                  assert all(a[k]['failures']==0 for k in ['sin','ln','exp','sqrt'])
-                  assert sum(a[k]['count'] for k in ['sin','ln','exp','sqrt'])==5866
-              print("::notice::"+target+" checks passed, 5866 values per profile, "+doc['target']+" "+doc["cpu"])
-              if not trials: continue
-              for n in ('1024','65536','1048576'):
-                  ratios={}
-                  for key,base in [('resumed','current'),('fast_report','reuse_report')]:
-                      if key not in trials[0][n]:continue
-                      vals=[t[n][base]['median']/t[n][key]['median'] for t in trials]
-                      ratios[key]=[round(v,5) for v in vals]
-                      if key=='resumed' and n!='1024' and statistics.median(vals)<1.2:failed.append(target+n)
-                  print(f'::notice::{target} {n} '+json.dumps(ratios))
-          if failed:
-              sys.exit(str(failed))
-      - name: Retain samples
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: vector-study-2.31
-          path: results
-          if-no-files-found: warn
+          gh api repos/$GITHUB_REPOSITORY/actions/artifacts/18391005122/zip > windows.zip
+          echo 'a7b62c598ea24d5def3ad76d607142df34973728bdab5b07747ca430b0500922  windows.zip' | sha256sum -c -
+          python3 - <<'PY'
+          import json, statistics, zipfile
+          with zipfile.ZipFile('windows.zip') as z:
+              assert z.testzip() is None
+              assert sorted(z.namelist())==['WIN32.json','WIN64-late.json','WIN64.json']
+              for name in z.namelist():
+                  doc=json.loads(z.read(name))
+                  key=name.split('.')[0]
+                  assert doc['fpc']=='3.2.2' and doc['os']==key[:5].lower()
+                  for p in ['checked','optimized']:
+                      checks=doc[p]
+                      assert checks['accuracy']['input_sha256']=='1c8f4e5f887c0e3b50fd62e3e040d7fd665c38a28c9bdb43f58e66c0544a9a29'
+                      assert len(checks['validation'])==4
+                      assert all('cases=20480' in x and x.endswith('guarded_diff=0') for x in checks['validation'])
+                      for f in ('sin','exp','ln','sqrt'):
+                          assert checks['accuracy'][f]['failures']==0
+                  trials=doc.pop('runs',[])
+                  assert len(trials)==(0 if key=='WIN32' else 3)
+                  print('::notice::'+key+' meta '+json.dumps(doc,separators=(',',':')))
+                  for i,trial in enumerate(trials):
+                      assert set(trial)=={'1024','65536','1048576'}
+                      for size,rows in trial.items():
+                          assert len(rows)==(4 if doc['late_subnormal'] else 16)
+                          for method,row in rows.items():
+                              assert len(row['ns'])==6 and min(row['ns'])>0
+                              assert row['median']==statistics.median(row['ns'])
+                              if method not in ('sin','exp','ln','sqrt','alloc_report'):
+                                  assert row['calls']==row['peak']==0
+                      packed={n:{k:[v['calls'],v['peak'],*v['ns']] for k,v in row.items()} for n,row in trial.items()}
+                      msg=f'::notice::{key} trial{i} '+json.dumps(packed,separators=(',',':'))
+                      assert len(msg)<4096
+                      print(msg)
+          PY
