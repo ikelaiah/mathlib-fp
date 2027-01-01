@@ -17,7 +17,7 @@ procedure Calibrate(Scan: TScan; const Gain: Double; const X, Y: TRealVector;
 procedure TransformInto(Op: TTransform; const X: TRealVector; var D: TRealVector);
 function Transform(Op: TTransform; const X: TRealVector): TRealVector;
 
-function ReducedSin(const X: Double): Double;
+procedure BaselineAxpyInto(const Alpha: Double; const X, Y: TRealVector; var Destination: TRealVector);
 function NonFinite(const X: Double): Boolean; inline;
 function NeedsRTL(const X: Double): Boolean; inline;
 
@@ -25,24 +25,30 @@ implementation
 
 uses Math;
 
-{ For |X| <= 65536, K fits in 15 bits. Split pi after fractional bits
-  32, 66 and 101 so each of the first three products fits in binary64.
-  Subtract the high parts first, keeping a small remainder near k*pi. }
-function ReducedSin(const X: Double): Double;
-const
-  P1: Double = 3.14159265346825122833251953125;
-  P2: Double = 1.2154201012607931953191098273237003013e-10;
-  P3: Double = 4.0445324974223329115919912473103414036e-21;
-  P4: Double = 1.69568553207377992879174029387734038e-31;
+{ The pre-2.31 real AxpyInto control uses the original two RTL scans.
+  Keep it independent of the production validator, including on fallback. }
+procedure BaselineScan(const A: TRealVector);
 var
-  K: Integer;
-  R: Double;
+  I: Integer;
 begin
-  if Abs(X) <= Pi/2 then Exit(System.Sin(X));
-  K := Round(X / Pi);
-  R := ((X - K * P1) - K * P2) - K * P3;
-  Result := System.Sin(R - K * P4);
-  if Odd(K) then Result := -Result;
+  for I := 0 to High(A) do
+    if IsNan(A[I]) or IsInfinite(A[I]) then
+      raise EVectorError.Create('AxpyInto: vector values must be finite.');
+end;
+
+procedure BaselineAxpyInto(const Alpha: Double; const X, Y: TRealVector;
+  var Destination: TRealVector);
+var
+  I: Integer;
+begin
+  if Length(X) <> Length(Y) then
+    raise EVectorError.Create('AxpyInto: vector lengths must match.');
+  BaselineScan(X);
+  BaselineScan(Y);
+  if IsNan(Alpha) or IsInfinite(Alpha) then
+    raise EVectorError.Create('AxpyInto: scalar must be finite.');
+  if Length(Destination) <> Length(X) then SetLength(Destination, Length(X));
+  for I := 0 to High(X) do Destination[I] := Alpha * X[I] + Y[I];
 end;
 
 function NonFinite(const X: Double): Boolean; inline;
@@ -73,29 +79,12 @@ begin
   Result := True;
 end;
 
-procedure CheckTail(const X: TRealVector; First: Integer);
-var
-  I: Integer;
-begin
-  for I := First to High(X) do
-    if IsNan(X[I]) or IsInfinite(X[I]) then
-      raise EVectorError.Create('AxpyInto: vector values must be finite.');
-end;
-
-function OrdinaryPair(const X, Y: TRealVector; Resume: Boolean): Boolean;
+function OrdinaryPair(const X, Y: TRealVector): Boolean;
 var
   I: Integer;
 begin
   for I := 0 to High(X) do
-    if NeedsRTL(X[I]) or NeedsRTL(Y[I]) then
-    begin
-      if not Resume then Exit(False);
-      { The prefixes contain only normal numbers and zeros. Check the
-        remaining tails in the original operand order before any write. }
-      CheckTail(X, I);
-      CheckTail(Y, I);
-      Break;
-    end;
+    if NeedsRTL(X[I]) or NeedsRTL(Y[I]) then Exit(False);
   Result := True;
 end;
 
@@ -105,53 +94,48 @@ var
   I: Integer;
   Fast: Boolean;
 begin
+  if Scan = Resumed then
+  begin
+    TVectorKit.AxpyInto(Gain, X, Y, D);
+    Exit;
+  end;
   Fast := Length(X) = Length(Y);
   if Fast then
     case Scan of
       Separate: Fast := Ordinary(X) and Ordinary(Y);
-      Combined, Resumed: Fast := OrdinaryPair(X, Y, Scan = Resumed);
+      Combined: Fast := OrdinaryPair(X, Y);
     end;
   { Restart in the original order before writing anything. In particular,
     an early Y exception must never hide a later invalid X. }
   if not Fast or NeedsRTL(Gain) then
   begin
-    TVectorKit.AxpyInto(Gain, X, Y, D);
+    BaselineAxpyInto(Gain, X, Y, D);
     Exit;
   end;
   if Length(D) <> Length(X) then SetLength(D, Length(X));
   for I := 0 to High(X) do D[I] := Gain * X[I] + Y[I];
 end;
 
+{ Exercise the public entry points in both the numerical grid and timings. }
 procedure TransformInto(Op: TTransform; const X: TRealVector; var D: TRealVector);
-const
-  { Last binary64 input below ln(MaxDouble). }
-  MaxLog: Double = 709.78271289338397;
-var
-  I: Integer;
 begin
-  for I := 0 to High(X) do
-  begin
-    if NonFinite(X[I]) then raise EVectorError.Create('Nonfinite input');
-    case Op of
-      Sine: if Abs(X[I]) > 65536 then raise EVectorError.Create('Sine range');
-      Exponential: if X[I] > MaxLog then raise EVectorError.Create('Overflow');
-      Logarithm: if X[I] <= 0 then raise EVectorError.Create('Log domain');
-      SquareRoot: if X[I] < 0 then raise EVectorError.Create('Root domain');
-    end;
-  end;
-  if Length(X) <> Length(D) then SetLength(D, Length(X));
   case Op of
-    Sine: for I := 0 to High(X) do D[I] := ReducedSin(X[I]);
-    Exponential: for I := 0 to High(X) do D[I] := System.Exp(X[I]);
-    Logarithm: for I := 0 to High(X) do D[I] := System.Ln(X[I]);
-    SquareRoot: for I := 0 to High(X) do D[I] := System.Sqrt(X[I]);
+    Sine: TVectorKit.SinInto(X, D);
+    Exponential: TVectorKit.ExpInto(X, D);
+    Logarithm: TVectorKit.LnInto(X, D);
+    SquareRoot: TVectorKit.SqrtInto(X, D);
   end;
 end;
 
 function Transform(Op: TTransform; const X: TRealVector): TRealVector;
 begin
   Result := nil;
-  TransformInto(Op, X, Result);
+  case Op of
+    Sine: Result := TVectorKit.Sin(X);
+    Exponential: Result := TVectorKit.Exp(X);
+    Logarithm: Result := TVectorKit.Ln(X);
+    SquareRoot: Result := TVectorKit.Sqrt(X);
+  end;
 end;
 
 end.

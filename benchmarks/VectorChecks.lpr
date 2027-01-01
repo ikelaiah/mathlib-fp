@@ -42,7 +42,7 @@ begin
   Saved := Copy(D);
   Expected := '';
   try
-    TVectorKit.AxpyInto(Gain, X, Y, D);
+    BaselineAxpyInto(Gain, X, Y, D);
   except
     on E: Exception do Expected := E.ClassName + ' ' + E.Message;
   end;
@@ -78,7 +78,7 @@ begin
     Put(X[0], NegativeZero);
     Put(Y[0], NegativeZero);
   end;
-  TVectorKit.AxpyInto(1.5, X, Y, Ref);
+  BaselineAxpyInto(1.5, X, Y, Ref);
   D := TRealVector.Create(31, 32);
   Shared := D;
   Calibrate(Scan, 1.5, X, Y, D);
@@ -99,14 +99,14 @@ begin
   Calibrate(Scan, 1.5, X, A, A);
   Same(A, Ref, 'alias Y');
   A := Copy(X);
-  TVectorKit.AxpyInto(1.5, X, X, Ref);
+  BaselineAxpyInto(1.5, X, X, Ref);
   Calibrate(Scan, 1.5, A, A, A);
   Same(A, Ref, 'alias all');
   Gain := Infinity;
   CheckFailure(Scan, Gain, X, Y, D);
   if N = 0 then Exit;
   Put(X[N-1], 1);
-  TVectorKit.AxpyInto(1.5, X, Y, Ref);
+  BaselineAxpyInto(1.5, X, Y, Ref);
   Calibrate(Scan, 1.5, X, Y, D);
   Same(D, Ref, 'subnormal');
   for Bits in Invalid do

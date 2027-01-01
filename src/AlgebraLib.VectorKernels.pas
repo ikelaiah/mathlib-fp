@@ -33,6 +33,16 @@ type
     class procedure ScaleInto(const A: TRealVector; const Scalar: Double; var Destination: TRealVector); static;
     class function Axpy(const Alpha: Double; const X, Y: TRealVector): TRealVector; static;
     class procedure AxpyInto(const Alpha: Double; const X, Y: TRealVector; var Destination: TRealVector); static;
+    { Elementwise real transforms. Validate before writing, including in-place.
+      Sin takes radians in [-65536, 65536]. Ln requires positive values. }
+    class function Sin(const X: TRealVector): TRealVector; static;
+    class procedure SinInto(const X: TRealVector; var Destination: TRealVector); static;
+    class function Exp(const X: TRealVector): TRealVector; static;
+    class procedure ExpInto(const X: TRealVector; var Destination: TRealVector); static;
+    class function Ln(const X: TRealVector): TRealVector; static;
+    class procedure LnInto(const X: TRealVector; var Destination: TRealVector); static;
+    class function Sqrt(const X: TRealVector): TRealVector; static;
+    class procedure SqrtInto(const X: TRealVector; var Destination: TRealVector); static;
     class function Dot(const A, B: TRealVector): Double; static;
     class function Sum(const A: TRealVector): Double; static;
     class function Mean(const A: TRealVector): Double; static;
@@ -65,11 +75,12 @@ begin
     raise EVectorError.CreateFmt('%s: vector lengths must match.', [Operation]);
 end;
 
-procedure RequireFiniteRealVector(const A: TRealVector; const Operation: string);
+procedure RequireFiniteRealVector(const A: TRealVector; const Operation: string;
+  First: Integer = 0);
 var
   I: Integer;
 begin
-  for I := 0 to High(A) do
+  for I := First to High(A) do
     if IsNan(A[I]) or IsInfinite(A[I]) then
       raise EVectorError.CreateFmt('%s: vector values must be finite.', [Operation]);
 end;
@@ -243,19 +254,183 @@ begin
   AxpyInto(Alpha, X, Y, Result);
 end;
 
-class procedure TVectorKit.AxpyInto(const Alpha: Double; const X, Y: TRealVector;
-  var Destination: TRealVector);
+{$if defined(CPUX86_64) and (defined(LINUX) or defined(WIN64))}
+{ The measured binary64 fast path only skips normal numbers and zeros.
+  Resume both RTL scans at the first exceptional pair, in X then Y order.
+  The skipped prefixes cannot affect the first failure or raise FP flags. }
+function NeedsRTLCheck(const X: Double): Boolean; inline;
+var
+  Raw: QWord absolute X;
+  Magnitude: QWord;
+begin
+  Magnitude := Raw and QWord($7fffffffffffffff);
+  Result := (Magnitude >= QWord($7ff0000000000000)) or
+    ((Magnitude <> 0) and (Magnitude < QWord($0010000000000000)));
+end;
+
+function FirstUncheckedPair(const X, Y: TRealVector): Integer;
 var
   I: Integer;
 begin
+  for I := 0 to High(X) do
+    if NeedsRTLCheck(X[I]) or NeedsRTLCheck(Y[I]) then Exit(I);
+  Result := Length(X);
+end;
+{$else}
+function FirstUncheckedPair(const X, Y: TRealVector): Integer; inline;
+begin
+  Result := 0;
+end;
+{$endif}
+
+class procedure TVectorKit.AxpyInto(const Alpha: Double; const X, Y: TRealVector;
+  var Destination: TRealVector);
+var
+  First, I: Integer;
+begin
   RequireSameLength(Length(X), Length(Y), 'AxpyInto');
-  RequireFiniteRealVector(X, 'AxpyInto');
-  RequireFiniteRealVector(Y, 'AxpyInto');
+  First := FirstUncheckedPair(X, Y);
+  if First < Length(X) then
+  begin
+    RequireFiniteRealVector(X, 'AxpyInto', First);
+    RequireFiniteRealVector(Y, 'AxpyInto', First);
+  end;
   if IsNan(Alpha) or IsInfinite(Alpha) then
     raise EVectorError.Create('AxpyInto: scalar must be finite.');
   PrepareRealDestination(X, Destination);
   for I := 0 to High(X) do
     Destination[I] := Alpha * X[I] + Y[I];
+end;
+
+{ For |X| <= 65536, K fits in 15 bits. Split pi after fractional bits
+  32, 66 and 101 so each of the first three products fits in binary64.
+  Subtract the high parts first, keeping a small remainder near k*pi. }
+function ReducedVectorSin(const X: Double): Double;
+const
+  P1: Double = 3.14159265346825122833251953125;
+  P2: Double = 1.2154201012607931953191098273237003013e-10;
+  P3: Double = 4.0445324974223329115919912473103414036e-21;
+  P4: Double = 1.69568553207377992879174029387734038e-31;
+var
+  K: Integer;
+  R: Double;
+begin
+  if Abs(X) <= Pi/2 then Exit(System.Sin(X));
+  K := Round(X / Pi);
+  R := ((X - K * P1) - K * P2) - K * P3;
+  Result := System.Sin(R - K * P4);
+  if Odd(K) then Result := -Result;
+end;
+
+type
+  TRealTransform = (vtSin, vtExp, vtLn, vtSqrt);
+
+function NonFiniteInput(const X: Double): Boolean; inline;
+{$if (defined(CPUX86_64) and (defined(LINUX) or defined(WIN64))) or defined(WIN32)}
+const
+  ExponentMask = QWord($7ff0000000000000);
+var
+  Bits: QWord absolute X;
+begin
+  Result := (Bits and ExponentMask) = ExponentMask;
+end;
+{$else}
+begin
+  Result := IsNan(X) or IsInfinite(X);
+end;
+{$endif}
+
+procedure TransformRealVector(Op: TRealTransform; const X: TRealVector;
+  var Destination: TRealVector);
+const
+  { Largest binary64 input below ln(MaxDouble). }
+  MaxLog: Double = 709.78271289338397;
+var
+  I: SizeInt;
+begin
+  { Unmasked underflow, denormals or inexact arithmetic could otherwise
+    trap part way through an in-place call. Never change the caller's FPU. }
+  if (Length(X) <> 0) and ((GetRoundMode <> rmNearest) or
+    not ([exDenormalized, exUnderflow, exPrecision] <= GetExceptionMask)) then
+    raise EVectorError.Create('Vector transforms require round-to-nearest and masked denormal, underflow and precision exceptions.');
+
+  for I := 0 to High(X) do
+  begin
+    if NonFiniteInput(X[I]) then
+      raise EVectorError.Create('Vector transforms require finite values.');
+    case Op of
+      vtSin:
+        if Abs(X[I]) > 65536 then
+          raise EVectorError.Create('SinInto: magnitude must not exceed 65536 radians.');
+      vtExp:
+        if X[I] > MaxLog then
+          raise EVectorError.Create('ExpInto: result exceeds Double range.');
+      vtLn:
+        if X[I] <= 0 then
+          raise EVectorError.Create('LnInto: values must be positive.');
+      vtSqrt:
+        if X[I] < 0 then
+          raise EVectorError.Create('SqrtInto: values must be nonnegative.');
+    end;
+  end;
+
+  PrepareRealDestination(X, Destination);
+  case Op of
+    vtSin:
+      for I := 0 to High(X) do Destination[I] := ReducedVectorSin(X[I]);
+    vtExp:
+      for I := 0 to High(X) do
+        if X[I] < -746.0 then Destination[I] := 0.0
+        else Destination[I] := System.Exp(X[I]);
+    vtLn:
+      for I := 0 to High(X) do Destination[I] := System.Ln(X[I]);
+    vtSqrt:
+      for I := 0 to High(X) do Destination[I] := System.Sqrt(X[I]);
+  end;
+end;
+
+class function TVectorKit.Sin(const X: TRealVector): TRealVector;
+begin
+  Result := nil;
+  SinInto(X, Result);
+end;
+
+class procedure TVectorKit.SinInto(const X: TRealVector; var Destination: TRealVector);
+begin
+  TransformRealVector(vtSin, X, Destination);
+end;
+
+class function TVectorKit.Exp(const X: TRealVector): TRealVector;
+begin
+  Result := nil;
+  ExpInto(X, Result);
+end;
+
+class procedure TVectorKit.ExpInto(const X: TRealVector; var Destination: TRealVector);
+begin
+  TransformRealVector(vtExp, X, Destination);
+end;
+
+class function TVectorKit.Ln(const X: TRealVector): TRealVector;
+begin
+  Result := nil;
+  LnInto(X, Result);
+end;
+
+class procedure TVectorKit.LnInto(const X: TRealVector; var Destination: TRealVector);
+begin
+  TransformRealVector(vtLn, X, Destination);
+end;
+
+class function TVectorKit.Sqrt(const X: TRealVector): TRealVector;
+begin
+  Result := nil;
+  SqrtInto(X, Result);
+end;
+
+class procedure TVectorKit.SqrtInto(const X: TRealVector; var Destination: TRealVector);
+begin
+  TransformRealVector(vtSqrt, X, Destination);
 end;
 
 class function TVectorKit.Dot(const A, B: TRealVector): Double;
@@ -327,7 +502,7 @@ begin
   SumSquares := 0.0;
   for I := 0 to High(A) do
     UpdateScaledSum(A[I], NormScale, SumSquares);
-  Result := NormScale * Sqrt(SumSquares);
+  Result := NormScale * System.Sqrt(SumSquares);
 end;
 
 class function TVectorKit.Normalize(const A: TRealVector): TRealVector;
@@ -484,7 +659,7 @@ begin
     UpdateScaledSum(A[I].Re, NormScale, SumSquares);
     UpdateScaledSum(A[I].Im, NormScale, SumSquares);
   end;
-  Result := NormScale * Sqrt(SumSquares);
+  Result := NormScale * System.Sqrt(SumSquares);
 end;
 
 class function TVectorKit.Normalize(const A: TComplexVector): TComplexVector;

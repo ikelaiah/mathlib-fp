@@ -40,10 +40,10 @@ var
   I: Integer;
 begin
   case M of
-    Current: TVectorKit.AxpyInto(Gain, X, Y, D);
+    Current: BaselineAxpyInto(Gain, X, Y, D);
     TwoPass: Calibrate(Separate, Gain, X, Y, D);
     OnePass: Calibrate(Combined, Gain, X, Y, D);
-    ResumePass: Calibrate(Resumed, Gain, X, Y, D);
+    ResumePass: TVectorKit.AxpyInto(Gain, X, Y, D);
     ScalarReport:
       begin
         { User loop with known valid data. No error contract. }
@@ -52,8 +52,8 @@ begin
     AllocReport: D := Transform(Logarithm, TVectorKit.Axpy(Gain, X, Y));
     ReuseReport, FastReport:
       begin
-        if M = ReuseReport then TVectorKit.AxpyInto(Gain, X, Y, Power)
-        else Calibrate(Resumed, Gain, X, Y, Power);
+        if M = ReuseReport then BaselineAxpyInto(Gain, X, Y, Power)
+        else TVectorKit.AxpyInto(Gain, X, Y, Power);
         TransformInto(Logarithm, Power, D);
       end;
     SinInto..SqrtInto: TransformInto(TTransform(Ord(M) - Ord(SinInto)), X, D);
@@ -73,7 +73,12 @@ begin
     case M of
       Current..ResumePass: Expected := Gain * X[I] + Y[I];
       ScalarReport..FastReport: Expected := System.Ln(Gain * X[I] + Y[I]);
-      SinInto, SinNew: Expected := ReducedSin(X[I]);
+      SinInto, SinNew:
+        begin
+          { System.Sin and the public reduction can round differently. }
+          if Abs(D[I] - System.Sin(X[I])) <= 2e-15 then Continue;
+          raise Exception.CreateFmt('%s failed at %d', [Names[M], I]);
+        end;
       ExpInto, ExpNew: Expected := System.Exp(X[I]);
       LnInto, LnNew: Expected := System.Ln(X[I]);
       SqrtInto, SqrtNew: Expected := System.Sqrt(X[I]);
