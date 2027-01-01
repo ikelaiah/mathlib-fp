@@ -11,6 +11,7 @@
   [clean Lazarus consumer](https://github.com/ikelaiah/mathlib-fp/actions/runs/53112337961).
 - [x] Prepare stable metadata for [PR #105](https://github.com/ikelaiah/mathlib-fp/pull/105).
   Record checks for the updated commit on the PR.
-- [ ] Complete review, merge, check main CI, tag and publish following
-  [RELEASING.md](../RELEASING.md). Verify published sources, documentation,
-  checksums and consumers.
+- [x] Merge, verify [main CI](https://github.com/ikelaiah/mathlib-fp/actions/runs/53121259571)
+  and [publish v2.31.0](https://github.com/ikelaiah/mathlib-fp/releases/tag/v2.31.0).
+  Verify [tagged evidence and live documentation](https://github.com/ikelaiah/mathlib-fp/actions/runs/53125190410)
+  and [package consumers](https://github.com/ikelaiah/mathlib-fp/actions/runs/53122461916).

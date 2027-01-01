@@ -30,7 +30,10 @@ with reusable destinations and faster channel calibration.
 [Version 2.30.0](releases/2.30.0/release-notes.md) adds
 [log probabilities](guides/domains/probability.md#report-log-probabilities).
 
-Consult the [2.31.0 API reference](reference/api/reference-2.31.0.md),
+[Version 2.32.0](releases/2.32.0/release-notes.md) adds
+[strided channel views](guides/domains/algebra.md#read-interleaved-channels).
+
+Consult the [2.32.0 API reference](reference/api/reference-2.32.0.md),
 [capability inventory](reference/capabilities.md),
 [support matrix](project/support.md), and
 [API conventions](reference/api/conventions-2.0.md).

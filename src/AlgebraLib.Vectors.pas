@@ -33,6 +33,7 @@ type
   TRealVector = TDoubleArray;
   TComplexVector = TComplexArray;
   EVectorError = AlgebraLib.VectorKernels.EVectorError;
+  TRealVectorView = AlgebraLib.VectorKernels.TRealVectorView;
   TVectorKit = AlgebraLib.VectorKernels.TVectorKit;
 
 implementation

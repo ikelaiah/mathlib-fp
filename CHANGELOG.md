@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [2.32.0] - 2027-01-01
+
+### Added
+
+- `TRealVectorView` selects [interleaved channels and strided slices](docs/guides/domains/algebra.md#read-interleaved-channels)
+  without copying samples. Compute a sum, mean or Euclidean norm directly,
+  scale into a separate buffer or take an independent snapshot.
+  [Example 67](examples/67_strided_channels.pas) reads the middle channel of
+  a three-sensor recording.
+
 ## [2.31.0] - 2027-01-01
 
 ### Added

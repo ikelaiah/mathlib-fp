@@ -16,6 +16,7 @@ uses
   , TestJacobiElliptic
   , TestComplexLib
   , TestVectorTransforms
+  , TestVectorViews
   , TestAlgebraLib
   , TestDenseMatrices
   , TestNDArrays

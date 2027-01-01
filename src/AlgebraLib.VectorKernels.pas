@@ -4,10 +4,11 @@ unit AlgebraLib.VectorKernels;
  AlgebraLib.VectorKernels
 
  Array-vector kernels complement the established matrix-as-vector API in
- AlgebraLib.Vectors. They are intended for inner loops and contiguous data.
+ AlgebraLib.Vectors. They are intended for contiguous arrays and strided real channels.
 -----------------------------------------------------------------------------}
 
 {$mode objfpc}{$H+}{$J-}
+{$modeswitch advancedrecords}
 
 interface
 
@@ -18,6 +19,27 @@ type
   EVectorError = class(Exception);
   TRealVector = TDoubleArray;
   TComplexVector = TComplexArray;
+
+  { A read-only selection retaining the source allocation. Writes through
+    other aliases are visible. Output buffers must be independent. }
+  TRealVectorView = record
+  private
+    FData: TRealVector;
+    FFirst, FCount, FStride: SizeInt;
+    procedure PrepareOutput(var Destination: TRealVector);
+    function FiniteSample(Index: SizeInt): Double; inline;
+  public
+    class function Slice(const Data: TRealVector; First, Count, Stride: SizeInt): TRealVectorView; static;
+    class function Channel(const Data: TRealVector; ChannelIndex, ChannelCount: SizeInt): TRealVectorView; static;
+    function Count: SizeInt;
+    function At(Index: SizeInt): Double;
+    procedure CopyInto(var Destination: TRealVector);
+    function ToVector: TRealVector;
+    function Sum: Double;
+    function Mean: Double;
+    function Norm2: Double;
+    procedure ScaleInto(const Factor: Double; var Destination: TRealVector);
+  end;
 
   TVectorKit = class
   public
@@ -339,6 +361,128 @@ begin
   Result := IsNan(X) or IsInfinite(X);
 end;
 {$endif}
+
+class function TRealVectorView.Slice(const Data: TRealVector;
+  First, Count, Stride: SizeInt): TRealVectorView;
+begin
+  if (Stride = 0) or (Count < 0) or (First < 0) or (First > Length(Data)) then
+    raise EVectorError.Create('Slice: invalid offset, count or stride.');
+  if Count = 0 then Exit(Default(TRealVectorView));
+  if First = Length(Data) then
+    raise EVectorError.Create('Slice: first sample is outside the vector.');
+  { Both distances are nonnegative. Do not negate Low(SizeInt) or form
+    a potentially overflowing last index before validating the stride. }
+  if Count > 1 then
+    if (Stride > (High(Data) - First) div (Count - 1)) or
+       (Stride < -(First div (Count - 1))) then
+      raise EVectorError.Create('Slice: last sample is outside the vector.');
+  Result.FData := Data;
+  Result.FFirst := First;
+  Result.FCount := Count;
+  Result.FStride := Stride;
+end;
+
+class function TRealVectorView.Channel(const Data: TRealVector;
+  ChannelIndex, ChannelCount: SizeInt): TRealVectorView;
+begin
+  if (ChannelCount <= 0) or (ChannelIndex < 0) or (ChannelIndex >= ChannelCount) then
+    raise EVectorError.Create('Channel: invalid channel index or frame width.');
+  if Length(Data) mod ChannelCount <> 0 then
+    raise EVectorError.Create('Channel: incomplete frame.');
+  if Length(Data) = 0 then Exit(Default(TRealVectorView));
+  Result := Slice(Data, ChannelIndex, Length(Data) div ChannelCount, ChannelCount);
+end;
+
+function TRealVectorView.Count: SizeInt;
+begin
+  if FData = nil then Exit(0);
+  Result := FCount;
+end;
+
+function TRealVectorView.At(Index: SizeInt): Double;
+begin
+  if (Index < 0) or (Index >= Count) then
+    raise EVectorError.Create('At: sample index out of range.');
+  Result := FData[FFirst + Index * FStride];
+end;
+
+procedure TRealVectorView.PrepareOutput(var Destination: TRealVector);
+begin
+  if (FData <> nil) and (Pointer(Destination) = Pointer(FData)) then
+    raise EVectorError.Create('Vector view: output shares source storage.');
+  if Length(Destination) <> Count then SetLength(Destination, Count);
+end;
+
+procedure TRealVectorView.CopyInto(var Destination: TRealVector);
+var
+  I: SizeInt;
+begin
+  PrepareOutput(Destination);
+  for I := 0 to Count - 1 do
+    Move(FData[FFirst + I * FStride], Destination[I], SizeOf(Double));
+end;
+
+function TRealVectorView.ToVector: TRealVector;
+begin
+  Result := nil;
+  CopyInto(Result);
+end;
+
+function TRealVectorView.FiniteSample(Index: SizeInt): Double;
+var
+  Position: SizeInt;
+begin
+  Position := FFirst + Index * FStride;
+  if NonFiniteInput(FData[Position]) then
+    raise EVectorError.Create('Vector view: samples must be finite.');
+  Result := FData[Position];
+end;
+
+function TRealVectorView.Sum: Double;
+var
+  I: SizeInt;
+  Compensation: Double;
+begin
+  Result := 0.0;
+  Compensation := 0.0;
+  for I := 0 to Count - 1 do
+    AddCompensated(FiniteSample(I), Result, Compensation);
+  Result := CompensatedTotal(Result, Compensation);
+end;
+
+function TRealVectorView.Mean: Double;
+begin
+  if Count = 0 then
+    raise EVectorError.Create('Mean: empty vector view.');
+  Result := Sum / Count;
+end;
+
+function TRealVectorView.Norm2: Double;
+var
+  I: SizeInt;
+  Scale, Squares: Double;
+begin
+  Scale := 0.0;
+  Squares := 0.0;
+  for I := 0 to Count - 1 do
+    UpdateScaledSum(FiniteSample(I), Scale, Squares);
+  Result := Scale * System.Sqrt(Squares);
+end;
+
+procedure TRealVectorView.ScaleInto(const Factor: Double; var Destination: TRealVector);
+var
+  I: SizeInt;
+  Gain: Double;
+begin
+  if NonFiniteInput(Factor) then
+    raise EVectorError.Create('ScaleInto: factor must be finite.');
+  { The factor can itself be an element of Destination. }
+  Gain := Factor;
+  for I := 0 to Count - 1 do FiniteSample(I);
+  PrepareOutput(Destination);
+  for I := 0 to Count - 1 do
+    Destination[I] := FData[FFirst + I * FStride] * Gain;
+end;
 
 procedure TransformRealVector(Op: TRealTransform; const X: TRealVector;
   var Destination: TRealVector);
