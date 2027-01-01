@@ -1,11 +1,25 @@
 # Vector mathematics proposal for 2.31
 
-**Status — feasibility only.** The [vector baseline](../benchmarks/vector-2.30.md)
+**Phase 1 complete.** See the [feasibility results](../benchmarks/vector-2.31.md)
+for the classifier comparison, calibration and power report, and numerical
+limits. The prototypes live in the benchmark directory. The public API and
+the behavior of the released library are unchanged.
+
+The [vector baseline](../benchmarks/vector-2.30.md)
 shows a cost for repeated finite scans. Investigate the existing
 `TVectorKit` validation first. Use sensor calibration followed by a log
 transform of positive channel powers as the initial application. Measure
 the user's scalar loop and current allocating and reusable paths before
 adding names to the public API.
+
+## Design recommendation
+
+Carry the paired scan that resumes validation into Phase 2. Recheck the
+1.2× target after integrating it. Keep the RTL path available for untested
+targets. Resolve scalar name shadowing in both `Norm2` overloads, review
+callers using `with`, and decide whether the proposed sine bound of
+65,536 radians is useful enough to publish. Review nondefault rounding
+and exception masks before promising atomic failure for the transforms.
 
 ## First experiment
 
