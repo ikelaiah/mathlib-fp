@@ -1,0 +1,75 @@
+name: Study 2.33.0 Win64 AVX2 products and FFT timing
+on:
+  push:
+    branches: ['verify/avx2-233']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+        with:
+          ref: 6d1ee95d79ceec60cab68c633026d04704922a44
+          persist-credentials: false
+
+      - name: Install Lazarus 4.8 and Free Pascal 3.2.2
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP `
+            'lazarus-4.8-fpc-3.2.2-win64.exe'
+          $url = 'https://download.lazarus-ide.org/' + `
+            'Lazarus%20Windows%2064%20bits/Lazarus%204.8/' + `
+            'lazarus-4.8-fpc-3.2.2-win64.exe'
+          Invoke-WebRequest -Uri $url -OutFile $installer
+          $expected = `
+            'ED25EE171D55E23CF14E0633159FDD2325EFBA56E186F8AB817AD3BF97D267D7'
+          if ((Get-FileHash -Algorithm SHA256 $installer).Hash -ne $expected) {
+            throw 'Lazarus installer checksum mismatch'
+          }
+          $root = Join-Path $env:RUNNER_TEMP 'lazarus-win64'
+          $install = Start-Process -FilePath $installer -ArgumentList @(
+            '/VERYSILENT'
+            '/SUPPRESSMSGBOXES'
+            '/NORESTART'
+            '/SP-'
+            "/DIR=$root"
+          ) -WindowStyle Hidden -Wait -PassThru
+          if ($install.ExitCode -ne 0) { exit $install.ExitCode }
+          $fpc = Join-Path $root 'fpc/3.2.2/bin/x86_64-win64/fpc.exe'
+          $lazbuild = Join-Path $root 'lazbuild.exe'
+          if ((& $fpc '-iV').Trim() -ne '3.2.2') {
+            throw 'Expected FPC 3.2.2'
+          }
+          @(
+            "FPC_WIN64=$fpc"
+            "LAZBUILD_WIN64=$lazbuild"
+          ) | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Run checks and three independent timing processes
+        shell: pwsh
+        run: |
+          $cpu = (Get-CimInstance Win32_Processor | Select-Object -First 1).Name
+          Write-Host "::notice::Host $cpu $([Environment]::OSVersion.VersionString)"
+          $out = python -u benchmarks/avx2_study.py --compiler "$env:FPC_WIN64" 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE -ne 0) {
+            $log | Select-Object -Last 9 | ForEach-Object {Write-Host "::error::$_"}
+            exit 1
+          }
+          $out | ForEach-Object {Write-Host $_}
+          $out | Where-Object {$_ -match '^(PASS CPU|Review|FFT,|Timing gate|Performance evidence)'} | ForEach-Object {Write-Host "::notice::$_"}
+      - name: Report paired samples
+        if: always()
+        shell: pwsh
+        run: |
+          $rows = Get-Content build-temp/avx2-study/matrix.csv
+          if ($rows.Count -ne 120) { throw 'Missing samples' }
+          1..3 | ForEach-Object {
+            $run = $_
+            $data = ($rows | Where-Object {$_ -like "AVX,$run,*"}) -join ';'
+            Write-Host "::notice::Samples $data"
+          }
