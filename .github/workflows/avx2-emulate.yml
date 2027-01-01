@@ -1,0 +1,35 @@
+name: Check 2.33.0 AVX2 fallback under CPU emulation
+on:
+  push:
+    branches: ['verify/avx2-cpu-233']
+permissions:
+  contents: read
+jobs:
+  cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: 6d1ee95d79ceec60cab68c633026d04704922a44
+      - name: Install compiler and user mode emulator
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y fp-compiler fp-units-fcl qemu-user
+          test "$(fpc -iV)" = 3.2.2
+      - name: Verify native feature detection and arithmetic on three CPU models
+        run: |
+          set -euo pipefail
+          out=build-temp/emulate
+          mkdir -p "$out"
+          fpc -B -O3 -dMFP_STUDY_AVX2 -FcUTF8 -Fusrc -Fubenchmarks -FU"$out" -FE"$out" benchmarks/SimdDoubleEvidence.lpr
+          echo "::notice::$(qemu-x86_64 --version | head -1)"
+          for cpu in Nehalem SandyBridge Haswell; do
+            expected=FALSE
+            if test "$cpu" = Haswell; then expected=TRUE; fi
+            qemu-x86_64 -cpu "$cpu" "$out/SimdDoubleEvidence" | tee "$out/$cpu.log"
+            grep -q "native AVX2=$expected" "$out/$cpu.log"
+            test "$(grep -c 'PASS bitwise parity' "$out/$cpu.log")" = 2
+            echo "::notice::$cpu native AVX2=$expected, bitwise tests passed with and without forced fallback"
+          done
