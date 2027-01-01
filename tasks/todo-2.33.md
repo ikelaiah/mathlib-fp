@@ -11,6 +11,7 @@
   samples. Seek evidence on another CPU family.
 - [x] Update the performance manifest timer description, user guides,
   library comparison, API snapshot, release notes and roadmap.
-- [ ] Qualify clean archives and package consumers on both platforms,
-  review evidence and prepare the release PR.
+- [x] Verify [clean archives](../docs/releases/2.33.0/qualification.md#archive-verification)
+  and the [Lazarus consumer](https://github.com/ikelaiah/mathlib-fp/actions/runs/53202579851).
+  Record final checks on [PR #111](https://github.com/ikelaiah/mathlib-fp/pull/111).
 - [ ] Follow [RELEASING.md](../RELEASING.md) for publication and verification.

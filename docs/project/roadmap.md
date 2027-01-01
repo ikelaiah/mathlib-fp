@@ -1507,7 +1507,7 @@ good report when a sensor reads zero. See the [API contract](../../tasks/spec-2.
 for storage and failure behavior and the [qualification report](../releases/2.31.0/qualification.md)
 for accuracy and performance evidence.
 
-## Previous published stable release: 2.32.0 — Strided channel views
+## Previous release: 2.32.0 — Strided channel views
 
 [Example 67](../../examples/67_strided_channels.pas) reads a single sensor
 without copying the channel. The [study](../../benchmarks/channel-2.32.md)
@@ -1515,7 +1515,7 @@ compares direct access and gathering once for repeated passes.
 See the [ownership and overlap contract](../../tasks/spec-2.32.md)
 and [qualification report](../releases/2.32.0/qualification.md).
 
-## Release candidate target: 2.33.0 — Opt-in AVX2 products
+## Previous release: 2.33.0 — Opt-in AVX2 products
 
 [Four-column Double products](../guides/domains/portable-performance.md#opt-in-avx2-double-multiplication)
 retain compensation and fall back to SSE2 or Pascal. See

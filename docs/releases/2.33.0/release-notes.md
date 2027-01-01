@@ -1,4 +1,4 @@
-# mathlib-fp 2.33.0 release candidate
+# mathlib-fp 2.33.0
 
 For repeated Double matrix products, rebuild with `-dMFP_DENSE_AVX2`
 to compute four columns at a time on supported Linux x86-64 and Win64
