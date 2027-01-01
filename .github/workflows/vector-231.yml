@@ -1,4 +1,4 @@
-name: Audit 2.31 vector experiment
+name: Verify and export 2.31 vector samples
 on:
   push:
     branches: ['verify/vector-231']
@@ -44,17 +44,8 @@ jobs:
                               assert row['median']==statistics.median(row['ns'])
                               if method not in ('sin','exp','ln','sqrt','alloc_report'):
                                   assert row['calls']==row['peak']==0
-                      print(f'::notice::{key} trial{i} '+json.dumps(trial,separators=(',',':')))
-          PY
-      - name: Identify the initial standalone classifier error
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api repos/$GITHUB_REPOSITORY/actions/jobs/164448252872/logs > initial.txt
-          python3 - <<'PY'
-          import re
-          for line in open('initial.txt',errors='replace'):
-              m=re.search(r'(?:Error:|Fatal:|Exception:|ParserError:|Runtime error )[^\r\n]{1,180}',line)
-              if m:print('::notice::Initial probe '+m.group())
+                      packed={n:{k:[v['calls'],v['peak'],*v['ns']] for k,v in row.items()} for n,row in trial.items()}
+                      msg=f'::notice::{key} trial{i} '+json.dumps(packed,separators=(',',':'))
+                      assert len(msg)<4096
+                      print(msg)
           PY
