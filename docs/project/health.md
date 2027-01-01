@@ -1,6 +1,6 @@
 # Release maintenance view
 
-The 2.33.0 candidate adds optional AVX2 Double products. See the
+Version 2.33.0 adds optional AVX2 Double products. See the
 [public call measurements](../../benchmarks/avx2-integrated-2.33.md).
 
 - Units and declaration rows come from the [current API snapshot](../reference/api/public-api-2.33.0.json).

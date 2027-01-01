@@ -1,6 +1,6 @@
 # Supported platform matrix
 
-## Version 2.33.0 release candidate
+## Version 2.33.0 support for AVX2 products
 
 [AVX2 Double products](../guides/domains/portable-performance.md#opt-in-avx2-double-multiplication)
 require an explicit `-dMFP_DENSE_AVX2` rebuild. The following paths apply

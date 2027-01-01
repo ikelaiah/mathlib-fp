@@ -41,7 +41,7 @@ def layout_path(name: str, legacy: str) -> Path:
 
 
 NEXT_RELEASE = "2.34.0"
-PUBLISHED_STABLE = "2.32.0"
+PUBLISHED_STABLE = "2.33.0"
 UNRELEASED_SOURCE_UNITS: set[str] = set()
 UNRELEASED_INTERFACE_CHANGES: dict[str, dict[str, str]] = {}
 API_BASELINE_RELEASE = "1.9.0"

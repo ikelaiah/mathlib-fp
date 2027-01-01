@@ -2,7 +2,7 @@
 
 Release notes, qualification records, audits, manifests, and machine-readable evidence are grouped by release.
 
-## 2.33.0 — release candidate
+## 2.33.0 — current stable release
 
 - [Release notes](2.33.0/release-notes.md) and [review notes](2.33.0/pr-notes.md)
 - [Qualification](2.33.0/qualification.md) and [matrix workflow](2.33.0/workflow-qualification.md)
@@ -10,7 +10,7 @@ Release notes, qualification records, audits, manifests, and machine-readable ev
 - [Numerical catalogue](2.33.0/numerical-evidence.json) and [provenance](2.33.0/numerical-evidence-provenance.md)
 - [Performance contract](2.33.0/performance-evidence.json) and [matrix study](../../benchmarks/avx2-integrated-2.33.md)
 
-## 2.32.0 — current stable release
+## 2.32.0 — Strided channel views
 
 - [Release notes](2.32.0/release-notes.md) and [review notes](2.32.0/pr-notes.md)
 - [Qualification](2.32.0/qualification.md) and [channel workflow](2.32.0/workflow-qualification.md)

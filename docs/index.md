@@ -33,7 +33,7 @@ with reusable destinations and faster channel calibration.
 [Version 2.32.0](releases/2.32.0/release-notes.md) adds
 [strided channel views](guides/domains/algebra.md#read-interleaved-channels).
 
-The [2.33.0 candidate](releases/2.33.0/release-notes.md) adds
+[Version 2.33.0](releases/2.33.0/release-notes.md) adds
 [opt-in AVX2 Double products](guides/domains/portable-performance.md#opt-in-avx2-double-multiplication).
 
 Consult the [2.33.0 API reference](reference/api/reference-2.33.0.md),
