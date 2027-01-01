@@ -7,11 +7,11 @@ uses
   SysUtils, Math, AlgebraLib.VectorKernels, BenchmarkAllocations, VectorPrototype;
 
 type
-  TMethod = (Current, TwoPass, OnePass, ScalarReport, AllocReport, ReuseReport,
+  TMethod = (Current, TwoPass, OnePass, ResumePass, ScalarReport, AllocReport, ReuseReport,
     FastReport, SinInto, ExpInto, LnInto, SqrtInto, SinNew, ExpNew, LnNew, SqrtNew);
 
 const
-  Names: array[TMethod] of string = ('current', 'separate', 'combined',
+  Names: array[TMethod] of string = ('current', 'separate', 'combined', 'resumed',
     'scalar_report', 'alloc_report', 'reuse_report', 'fast_report',
     'sin_into', 'exp_into', 'ln_into', 'sqrt_into', 'sin', 'exp', 'ln', 'sqrt');
   Gain = 1.5;
@@ -43,6 +43,7 @@ begin
     Current: TVectorKit.AxpyInto(Gain, X, Y, D);
     TwoPass: Calibrate(Separate, Gain, X, Y, D);
     OnePass: Calibrate(Combined, Gain, X, Y, D);
+    ResumePass: Calibrate(Resumed, Gain, X, Y, D);
     ScalarReport:
       begin
         { User loop with known valid data. No error contract. }
@@ -52,7 +53,7 @@ begin
     ReuseReport, FastReport:
       begin
         if M = ReuseReport then TVectorKit.AxpyInto(Gain, X, Y, Power)
-        else Calibrate(Combined, Gain, X, Y, Power);
+        else Calibrate(Resumed, Gain, X, Y, Power);
         TransformInto(Logarithm, Power, D);
       end;
     SinInto..SqrtInto: TransformInto(TTransform(Ord(M) - Ord(SinInto)), X, D);
@@ -70,7 +71,7 @@ begin
   for I := 0 to High(X) do
   begin
     case M of
-      Current..OnePass: Expected := Gain * X[I] + Y[I];
+      Current..ResumePass: Expected := Gain * X[I] + Y[I];
       ScalarReport..FastReport: Expected := System.Ln(Gain * X[I] + Y[I]);
       SinInto, SinNew: Expected := ReducedSin(X[I]);
       ExpInto, ExpNew: Expected := System.Exp(X[I]);
@@ -91,14 +92,15 @@ begin
   Result := Tick - Start;
 end;
 
-procedure Measure(N: Integer);
+procedure Measure(N: Integer; Late: Boolean);
 var
   I, J, B: Integer;
-  M: TMethod;
+  M, Last: TMethod;
   Calls, Peak: array[TMethod] of QWord;
   Reps: array[TMethod] of Integer;
   Delta: Int64;
 begin
+  if (N < 1) or (N > 10000000) then raise Exception.Create('unsupported size');
   SetLength(X, N);
   SetLength(Y, N);
   SetLength(D, N);
@@ -108,7 +110,14 @@ begin
     X[I] := (I mod 1024 + 1) / 512.0;
     Y[I] := (I mod 257 + 1) / 128.0;
   end;
-  for M := Low(M) to High(M) do
+  Last := High(M);
+  if Late then
+  begin
+    { Exercise the worst placement for a valid exceptional value. }
+    PQWord(@Y[N - 1])^ := 1;
+    Last := ResumePass;
+  end;
+  for M := Low(M) to Last do
   begin
     Apply(M);
     Check(M);
@@ -126,9 +135,9 @@ begin
     while Batch(M, Reps[M]) < Frequency div 12 do Reps[M] := 2 * Reps[M];
   end;
   for B := 0 to Batches - 1 do
-    for J := 0 to Ord(High(M)) do
+    for J := 0 to Ord(Last) do
     begin
-      if Odd(B) then M := TMethod(Ord(High(M)) - J) else M := TMethod(J);
+      if Odd(B) then M := TMethod(Ord(Last) - J) else M := TMethod(J);
       Delta := Batch(M, Reps[M]);
       Check(M);
       WriteLn(N, ' ', Names[M], ' ', Calls[M], ' ', Peak[M], ' ', Reps[M],
@@ -144,5 +153,6 @@ begin
   {$else}
   Frequency := 1000000000;
   {$endif}
-  for I := 1 to ParamCount do Measure(StrToInt(ParamStr(I)));
+  for I := 1 to ParamCount do
+    if ParamStr(I) <> 'late' then Measure(StrToInt(ParamStr(I)), ParamStr(1) = 'late');
 end.

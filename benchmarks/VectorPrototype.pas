@@ -9,7 +9,7 @@ uses
   AlgebraLib.VectorKernels;
 
 type
-  TScan = (Separate, Combined);
+  TScan = (Separate, Combined, Resumed);
   TTransform = (Sine, Exponential, Logarithm, SquareRoot);
 
 procedure Calibrate(Scan: TScan; const Gain: Double; const X, Y: TRealVector;
@@ -22,6 +22,8 @@ function NonFinite(const X: Double): Boolean; inline;
 function NeedsRTL(const X: Double): Boolean; inline;
 
 implementation
+
+uses Math;
 
 { For |X| <= 65536, K fits in 15 bits. Split pi after fractional bits
   32, 66 and 101 so each of the first three products fits in binary64.
@@ -71,12 +73,29 @@ begin
   Result := True;
 end;
 
-function OrdinaryPair(const X, Y: TRealVector): Boolean;
+procedure CheckTail(const X: TRealVector; First: Integer);
+var
+  I: Integer;
+begin
+  for I := First to High(X) do
+    if IsNan(X[I]) or IsInfinite(X[I]) then
+      raise EVectorError.Create('AxpyInto: vector values must be finite.');
+end;
+
+function OrdinaryPair(const X, Y: TRealVector; Resume: Boolean): Boolean;
 var
   I: Integer;
 begin
   for I := 0 to High(X) do
-    if NeedsRTL(X[I]) or NeedsRTL(Y[I]) then Exit(False);
+    if NeedsRTL(X[I]) or NeedsRTL(Y[I]) then
+    begin
+      if not Resume then Exit(False);
+      { The prefixes contain only normal numbers and zeros. Check the
+        remaining tails in the original operand order before any write. }
+      CheckTail(X, I);
+      CheckTail(Y, I);
+      Break;
+    end;
   Result := True;
 end;
 
@@ -90,7 +109,7 @@ begin
   if Fast then
     case Scan of
       Separate: Fast := Ordinary(X) and Ordinary(Y);
-      Combined: Fast := OrdinaryPair(X, Y);
+      Combined, Resumed: Fast := OrdinaryPair(X, Y, Scan = Resumed);
     end;
   { Restart in the original order before writing anything. In particular,
     an early Y exception must never hide a later invalid X. }

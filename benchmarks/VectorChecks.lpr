@@ -189,6 +189,22 @@ begin
   end;
 end;
 
+procedure CheckReport;
+var
+  X, Offset, Power, Output: TRealVector;
+begin
+  { Calibrate positive powers, then report their natural logs. If the
+    channel contains zero, reject it and keep the previous report. }
+  X := TRealVector.Create(1, 2, 4);
+  Offset := TRealVector.Create(-0.5, -1, -2);
+  Calibrate(Resumed, 1.5, X, Offset, Power);
+  TransformInto(Logarithm, Power, Output);
+  Same(Output, TRealVector.Create(0, System.Ln(2.0), System.Ln(4.0)), 'power report');
+  Offset[2] := -6;
+  Calibrate(Resumed, 1.5, X, Offset, Power);
+  Reject(Logarithm, Power, Output);
+end;
+
 procedure Samples;
 var
   X, D: TRealVector;
@@ -221,6 +237,7 @@ begin
   if ParamStr(1) = 'samples' then Samples
   else
   begin
+    CheckReport;
     for N in Lengths do
     begin
       for Scan := Low(Scan) to High(Scan) do CheckCalibration(Scan, N);

@@ -1,4 +1,4 @@
-name: Vector 2.31 study
+name: Vector 2.31 resume
 on:
   push:
     branches: ['verify/vector-231']
@@ -108,14 +108,16 @@ jobs:
           out = pathlib.Path("results")
           out.mkdir()
           failed = []
-          for target in ["WIN32", "WIN64"]:
-              cmd = [sys.executable, "benchmarks/vector_study.py", "--compiler", os.environ["FPC_"+target]]
+          for target in ["WIN32", "WIN64", "WIN64-late"]:
+              cmd = [sys.executable, "benchmarks/vector_study.py", "--compiler", os.environ["FPC_"+target.split("-")[0]]]
               if target == "WIN32":
                   cmd.append("--checks-only")
+              if target == "WIN64-late":
+                  cmd.append("--late-subnormal")
               p = subprocess.run(cmd, capture_output=True, text=True)
               print(p.stderr)
               if p.returncode:
-                  print("::error::"+target+" "+p.stderr[-1700:].replace("\n"," | "))
+                  print("::error::"+target+" "+p.stderr[-3000:].replace("\n"," | "))
                   failed.append(target)
                   continue
               doc = json.loads(p.stdout)

@@ -16,7 +16,7 @@ import mpmath as mp
 
 HERE = Path(__file__).resolve().parent
 SIZES = (1024, 65536, 1048576)
-METHODS = ("current separate combined scalar_report alloc_report reuse_report fast_report "
+METHODS = ("current separate combined resumed scalar_report alloc_report reuse_report fast_report "
            "sin_into exp_into ln_into sqrt_into sin exp ln sqrt").split()
 
 
@@ -85,9 +85,10 @@ def accuracy(exe):
     return report
 
 
-def measure(exe):
+def measure(exe, late):
     rows = {str(n): {} for n in SIZES}
-    out = subprocess.check_output([exe, *map(str, SIZES)], text=True)
+    cmd = [exe, "late"] if late else [exe]
+    out = subprocess.check_output([*cmd, *map(str, SIZES)], text=True)
     for line in out.splitlines():
         n, method, *fields = line.split()
         calls, peak, reps, ticks, hz = map(int, fields)
@@ -96,7 +97,7 @@ def measure(exe):
             raise ValueError(line)
         entry["ns"].append(round(ticks * 1e9 / (hz * reps * int(n)), 5))
     for row in rows.values():
-        if set(row) != set(METHODS) or any(len(v["ns"]) != 6 for v in row.values()):
+        if set(row) != set(METHODS[:4] if late else METHODS) or any(len(v["ns"]) != 6 for v in row.values()):
             raise ValueError("missing samples")
         for sample in row.values():
             sample["median"] = statistics.median(sample["ns"])
@@ -106,7 +107,9 @@ def measure(exe):
 def summary(runs):
     for size in runs[0]:
         for name, base in (("separate", "current"), ("combined", "current"),
-                           ("fast_report", "reuse_report")):
+                           ("resumed", "current"), ("fast_report", "reuse_report")):
+            if name not in runs[0][size]:
+                continue
             ratios = [run[size][base]["median"] / run[size][name]["median"] for run in runs]
             print(size, name, [round(r, 3) for r in ratios], "median",
                   round(statistics.median(ratios), 3), file=sys.stderr)
@@ -116,6 +119,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--compiler", default="fpc")
     parser.add_argument("--checks-only", action="store_true")
+    parser.add_argument("--late-subnormal", action="store_true",
+                        help="time only calibration with a subnormal at the end of Y")
     args = parser.parse_args()
     cpu = platform.processor()
     if Path("/proc/cpuinfo").exists():
@@ -135,14 +140,17 @@ def main():
 
         for profile, extra in [("checked", ["-Cr", "-Co", "-Sa", "-gl"]), ("optimized", [])]:
             probe = build("VectorValidation", *extra)
-            scans = subprocess.check_output([probe], text=True).splitlines()
+            result = subprocess.run([probe], stdout=subprocess.PIPE, text=True)
+            scans = result.stdout.splitlines()
             print(profile, scans, file=sys.stderr)
+            result.check_returncode()
             checks = build("VectorChecks", *extra)
             subprocess.run([checks], stdout=sys.stderr, check=True)
             report[profile] = dict(validation=scans, accuracy=accuracy(checks))
         if not args.checks_only:
             study = build("VectorStudy")
-            report["runs"] = [measure(study) for _ in range(3)]
+            report["late_subnormal"] = args.late_subnormal
+            report["runs"] = [measure(study, args.late_subnormal) for _ in range(3)]
             summary(report["runs"])
     print(json.dumps(report, indent=2))
 
