@@ -1,8 +1,7 @@
 unit PerformanceBenchmarks;
 
-{ Canonical v1.9.5 benchmark rows. Timings use the portable millisecond timer;
-  warm batches are deliberately long enough to avoid interpreting sub-tick
-  observations as precise per-call measurements. }
+{ Canonical v1.9.5 benchmark rows. Short FFT batches use the same
+  high-resolution counter as the spectral plan benchmarks. }
 
 {$mode objfpc}{$H+}{$J-}
 
@@ -12,7 +11,7 @@ uses
   SysUtils;
 
 procedure WritePerformanceRow(const Identifier, Domain, Scale, ScalarKind,
-  Shape: string; const ColdMilliseconds, WarmMilliseconds: QWord;
+  Shape: string; const ColdMilliseconds, WarmMilliseconds: Double;
   const WarmIterations, Allocations: SizeInt; const RetainedBytes: QWord;
   const WorkingElements, DenseShapeElements: QWord; const Checksum,
   Tolerance: Double; const Setup: string);
@@ -47,7 +46,7 @@ begin
 end;
 
 procedure WritePerformanceRow(const Identifier, Domain, Scale, ScalarKind,
-  Shape: string; const ColdMilliseconds, WarmMilliseconds: QWord;
+  Shape: string; const ColdMilliseconds, WarmMilliseconds: Double;
   const WarmIterations, Allocations: SizeInt; const RetainedBytes: QWord;
   const WorkingElements, DenseShapeElements: QWord; const Checksum,
   Tolerance: Double; const Setup: string);
@@ -57,8 +56,8 @@ begin
     '|scale=', Scale,
     '|scalar=', ScalarKind,
     '|shape=', Shape,
-    '|cold_ms=', ColdMilliseconds,
-    '|warm_ms=', WarmMilliseconds,
+    '|cold_ms=', ColdMilliseconds:0:6,
+    '|warm_ms=', WarmMilliseconds:0:6,
     '|warm_iterations=', WarmIterations,
     '|allocations=', Allocations,
     '|retained_bytes=', RetainedBytes,
@@ -220,29 +219,30 @@ const
   WarmIterations = 5;
 var
   InputValues, Work, Candidate: TComplexArray;
-  Started, ColdBaseline, ColdCandidate, WarmBaseline, WarmCandidate,
-    HeapBaseline: QWord;
+  Started: Int64;
+  ColdBaseline, ColdCandidate, WarmBaseline, WarmCandidate: Double;
+  HeapBaseline: QWord;
   Iteration: SizeInt;
   BaselineChecksum, CandidateChecksum: Double;
 begin
   SetLength(InputValues, N);
   FillFFTInput(InputValues);
 
-  Started := GetTickCount64;
+  Started := ReadBenchmarkCounter;
   Work := Copy(InputValues);
   TSignalKit.FFT(Work);
-  ColdBaseline := GetTickCount64 - Started;
+  ColdBaseline := CounterDeltaMilliseconds(ReadBenchmarkCounter - Started);
   Work := Copy(InputValues);
   TSignalKit.FFT(Work);
   Work := nil;
   HeapBaseline := GetHeapStatus.TotalAllocated;
-  Started := GetTickCount64;
+  Started := ReadBenchmarkCounter;
   for Iteration := 1 to WarmIterations do
   begin
     Work := Copy(InputValues);
     TSignalKit.FFT(Work);
   end;
-  WarmBaseline := GetTickCount64 - Started;
+  WarmBaseline := CounterDeltaMilliseconds(ReadBenchmarkCounter - Started);
   BaselineChecksum := Work[1].Magnitude;
   Work := nil;
   WritePerformanceRow('dsp-fft-large-baseline', 'dsp', 'large', 'double_complex',
@@ -250,16 +250,16 @@ begin
     RetainedHeapDelta(HeapBaseline), N, 0, BaselineChecksum, 2.0E-8,
     'prepared_input_copy_plus_in_place_fft');
 
-  Started := GetTickCount64;
+  Started := ReadBenchmarkCounter;
   Candidate := TDSPKit.Transform(InputValues);
-  ColdCandidate := GetTickCount64 - Started;
+  ColdCandidate := CounterDeltaMilliseconds(ReadBenchmarkCounter - Started);
   Candidate := TDSPKit.Transform(InputValues);
   Candidate := nil;
   HeapBaseline := GetHeapStatus.TotalAllocated;
-  Started := GetTickCount64;
+  Started := ReadBenchmarkCounter;
   for Iteration := 1 to WarmIterations do
     Candidate := TDSPKit.Transform(InputValues);
-  WarmCandidate := GetTickCount64 - Started;
+  WarmCandidate := CounterDeltaMilliseconds(ReadBenchmarkCounter - Started);
   CandidateChecksum := Candidate[1].Magnitude;
   if Abs(CandidateChecksum - BaselineChecksum) > 2.0E-8 then
     Halt(21);
