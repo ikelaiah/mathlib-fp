@@ -5,8 +5,8 @@
 Can a reusable Double vector calibrate a channel and report log power faster
 without changing which error a caller sees or overwriting output on failure?
 This [study](../tasks/spec-2.31.md) starts from [2.30](vector-2.30.md).
-All experiments live under `benchmarks/`. No new public methods, production
-validation changes, SIMD requirements or library dependencies are implied.
+Phase 1 used benchmark-only prototypes. The measurements below describe
+that experiment before integration.
 
 ## Decision
 
@@ -55,6 +55,13 @@ group fresh processes under `ordinary` and `late`. Each method records six
 samples in ns per element, their median, allocation calls and peak bytes.
 
 ## Reproduce
+
+For the original Phase 1 study, use commit `682b8fb`. From Phase 2 onward
+the same commands exercise the integrated public transforms. The `current`
+control reproduces the two RTL scans from 2.30, and `resumed` calls the
+library's real `AxpyInto` directly. Both reusable reports call the public
+`LnInto`. The [Phase 2 contract](../tasks/spec-2.31.md) records the new
+measurements separately.
 
 Use FPC 3.2.2 on Linux x86-64 or Windows x86 with SSE support. The reference
 driver uses Python and mpmath 1.3.0. Run from the repository root.

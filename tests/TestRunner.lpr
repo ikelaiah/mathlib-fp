@@ -15,6 +15,7 @@ uses
   , TestGaussHypergeometric
   , TestJacobiElliptic
   , TestComplexLib
+  , TestVectorTransforms
   , TestAlgebraLib
   , TestDenseMatrices
   , TestNDArrays

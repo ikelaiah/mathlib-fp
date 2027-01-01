@@ -43,7 +43,12 @@ def layout_path(name: str, legacy: str) -> Path:
 NEXT_RELEASE = "2.31.0"
 PUBLISHED_STABLE = "2.30.0"
 UNRELEASED_SOURCE_UNITS: set[str] = set()
-UNRELEASED_INTERFACE_CHANGES: dict[str, dict[str, str]] = {}
+UNRELEASED_INTERFACE_CHANGES: dict[str, dict[str, str]] = {
+    "src/AlgebraLib.VectorKernels.pas": {
+        "spec": "tasks/spec-2.31.md",
+        "sha256": "08cf93d8afa7f96325d4c63bc5752c9236242e4a471629d9da50f7fca56bde65",
+    },
+}
 API_BASELINE_RELEASE = "1.9.0"
 API_DECISION_RELEASE = "1.9.3"
 CURRENT_SNAPSHOT_PATH = layout_path(

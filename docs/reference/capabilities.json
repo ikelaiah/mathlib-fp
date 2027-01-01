@@ -10,6 +10,20 @@
   "api_snapshot_final": "docs/releases/1.9.9/api-snapshot-final.json",
   "capabilities": [
     {
+      "family": "real_vector_transforms",
+      "unit": "AlgebraLib.VectorKernels",
+      "entry_points": ["TVectorKit.Sin", "TVectorKit.SinInto", "TVectorKit.Exp", "TVectorKit.ExpInto", "TVectorKit.Ln", "TVectorKit.LnInto", "TVectorKit.Sqrt", "TVectorKit.SqrtInto"],
+      "maturity": "in development (2.31)",
+      "scalars": ["double"],
+      "shapes": ["contiguous vector"],
+      "complexity": "Linear time and constant extra space with prepared output",
+      "accuracy": "Scaled error at most 2e-12 on the independent reference grid",
+      "docs": "docs/guides/domains/algebra.md",
+      "tests": "tests/TestVectorTransforms.pas",
+      "example": "examples/66_vector_transforms.pas",
+      "limitations": ["finite inputs", "sine magnitude at most 65536 radians", "round to nearest with masked denormal, underflow and precision exceptions"]
+    },
+    {
       "family": "gamma_chi_squared_log_survival",
       "unit": "ProbabilityLib.Distributions",
       "entry_points": ["TProbabilityKit.GammaLogSurvival", "TProbabilityKit.ChiSquaredLogSurvival"],

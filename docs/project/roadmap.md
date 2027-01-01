@@ -1498,8 +1498,10 @@ input validation as a large part of calibration time. The
 [2.31 feasibility study](../../benchmarks/vector-2.31.md) compares separate
 and paired scans, including a subnormal at the end of a channel. It also
 tests reusable log, exponential, square-root and bounded sine transforms.
-The next design review must preserve error order and shared storage, and
-decide the sine range and public names. See the [proposal](../../tasks/spec-2.31.md).
+The development implementation adds [checked real transforms](../guides/domains/algebra.md#transform-real-vectors).
+[Example 66](../../examples/66_vector_transforms.pas) preserves the last
+good report when a sensor reads zero. See the [API contract](../../tasks/spec-2.31.md)
+for storage, failure behavior and the engineering checks still needed.
 
 ## Post-2.29 priority review
 
