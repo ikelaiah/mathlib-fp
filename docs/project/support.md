@@ -1,6 +1,6 @@
 # Supported platform matrix
 
-## Version 2.32.0 release candidate
+## Version 2.32.0 support for channel views
 
 [Channel views](../releases/2.32.0/workflow-qualification.md) retain a
 managed Double array and use SizeInt indices. The caller coordinates any

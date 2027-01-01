@@ -47,3 +47,30 @@ The wide repeated case favors copying in all three processes. A stride of
 that traversal once and keeps later passes contiguous. Use `ToVector`
 when locality or releasing the full recording matters more than peak
 storage. These results do not predict the crossover on another machine.
+
+## Win64
+
+The [Windows run](https://github.com/ikelaiah/mathlib-fp/actions/runs/53125943073)
+used FPC 3.2.2 and QueryPerformanceCounter. The
+[artifact audit](https://github.com/ikelaiah/mathlib-fp/actions/runs/53126513488)
+verified all 324 timing rows and the same allocation counts and extra
+bytes as Linux. The ratios below use the same calculation.
+
+| Channels | 1,024 frames, one pass | 262,144 frames, one pass | 262,144 frames, eight passes |
+| ---: | ---: | ---: | ---: |
+| 2 | 1.206 | 1.558 | 1.071 |
+| 8 | 1.218 | 1.713 | 1.112 |
+| 32 | 1.215 | 1.418 | 0.537 |
+
+## Time per report
+
+These are milliseconds for 262,144 frames. Each column takes the median
+of three process medians independently. The ratios above use paired
+measurements and can differ from the quotient of these columns.
+
+| Host | Channels | Passes | Direct | Gather once |
+| --- | ---: | ---: | ---: | ---: |
+| Linux x86-64 | 8 | 1 | 1.554 | 3.940 |
+| Linux x86-64 | 32 | 8 | 56.372 | 18.959 |
+| Win64 | 8 | 1 | 0.891 | 1.548 |
+| Win64 | 32 | 8 | 17.436 | 9.311 |

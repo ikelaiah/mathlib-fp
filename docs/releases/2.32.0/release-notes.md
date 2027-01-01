@@ -1,4 +1,4 @@
-# mathlib-fp 2.32.0 release candidate
+# mathlib-fp 2.32.0
 
 ## Read a channel without copying it
 

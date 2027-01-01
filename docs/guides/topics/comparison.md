@@ -196,7 +196,7 @@ compiler, licensing and optional backend before choosing a product.
 
 In the [channel study](../../../benchmarks/channel-2.32.md), direct access
 saved one 2 MiB sample buffer for 262,144 frames. For eight passes over a
-32-channel recording on Linux, gathering once was faster. This comparison
+32-channel recording, gathering once was faster on both Linux x86-64 and Win64. This comparison
 uses the same mathlib-fp reduction kernel on both paths.
 
 These questions are open for an equivalent licensed installation. No

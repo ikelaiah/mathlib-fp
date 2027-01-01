@@ -1,6 +1,6 @@
 # Release maintenance view
 
-The 2.32.0 candidate adds managed strided channel views. See
+Version 2.32.0 adds managed strided channel views. See
 [Example 67](../../examples/67_strided_channels.pas) for a three-channel recording.
 
 - Units and declaration rows come from the [current API snapshot](../reference/api/public-api-2.32.0.json).
