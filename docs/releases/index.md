@@ -2,6 +2,14 @@
 
 Release notes, qualification records, audits, manifests, and machine-readable evidence are grouped by release.
 
+## 2.30.0 — release candidate
+
+- [Release notes](2.30.0/release-notes.md) and [review notes](2.30.0/pr-notes.md)
+- [Qualification](2.30.0/qualification.md) and [log p-value workflow](2.30.0/workflow-qualification.md)
+- [API reference](../reference/api/reference-2.30.0.md) and [snapshot](../reference/api/public-api-2.30.0.json)
+- [Numerical catalogue](2.30.0/numerical-evidence.json) and [provenance](2.30.0/numerical-evidence-provenance.md)
+- [Performance contract](2.30.0/performance-evidence.json) and [vector baseline](../../benchmarks/vector-2.30.md)
+
 ## 2.29.1 — current stable release
 
 - [Release notes](2.29.1/release-notes.md) and [review notes](2.29.1/pr-notes.md)

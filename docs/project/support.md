@@ -1,5 +1,11 @@
 # Supported platform matrix
 
+## Version 2.30.0 release candidate
+
+[Log upper tails](../releases/2.30.0/workflow-qualification.md) retain
+the existing FPC 3.2.2 and Lazarus 4.8 requirements.
+See [candidate qualification](../releases/2.30.0/qualification.md).
+
 ## Version 2.29.1 support for small upper tails
 
 The [small p-value correction](../releases/2.29.1/workflow-qualification.md)

@@ -77,6 +77,10 @@ not imply that uncertainty was identifiable.
 
 ### Test selection
 
+For a contingency table whose upper tail underflows, retain `ChiSquare`
+and `DegreesOfFreedom`. The [log probability guide](probability.md#report-log-probabilities)
+shows how to report a finite natural log without changing the result record.
+
 | Question | API | Effect/interval |
 | --- | --- | --- |
 | One mean versus a constant | `OneSampleT` | standardized mean and confidence interval |

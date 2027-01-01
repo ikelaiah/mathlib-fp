@@ -440,6 +440,33 @@ reliability := TProbabilityKit.WeibullSurvival(800, 2, 1000);
 
 No other external libraries required.
 
+## Report log probabilities
+
+In the 2.30.0 candidate, retain the test statistic and degrees of freedom
+even if the reported p-value is zero. For a `TContingencyResult` named
+`R`, use `TProbabilityKit.ChiSquaredLogSurvival(R.ChiSquare, R.DegreesOfFreedom)`.
+Taking `Ln(R.PValue)` after underflow loses the distinction between tests.
+
+| Call on `TProbabilityKit` | Ordinary probability | Natural logarithm |
+| --- | ---: | ---: |
+| `ChiSquaredLogSurvival(100, 2)` | 1.93 × 10⁻²² | −50 |
+| `ChiSquaredLogSurvival(1600, 2)` | 0 in Double | −800 |
+| `ChiSquaredLogSurvival(2000, 2)` | 0 in Double | −1000 |
+| `GammaLogSurvival(500, 2.5, 2)` | 0 in Double | about −989.92155 |
+
+A more negative value indicates a smaller upper tail. For a positive
+threshold `AlphaLevel` compare the result with `Ln(AlphaLevel)`. Both
+functions return unrounded natural logs. Gamma takes shape and **rate**.
+For valid parameters, X ≤ 0 gives zero since the probability is one.
+
+Use finite inputs, positive shape and rate, or integer DF ≥ 1. Invalid
+parameters raise `EProbabilityError` even for X ≤ 0. For X > 0 the scaled
+argument must remain positive and finite in Double. Numerical range errors
+and failure to converge within 10,000 iterations also raise `EProbabilityError`.
+The [error measurements](../../releases/2.30.0/numerical-evidence-provenance.md)
+apply to the tested grid. A near-one tail can still give a log rounded to zero.
+See [Example 7](../../../examples/07_probability.pas) for the complete report.
+
 ## Common mistakes
 
 - **Pick the correct tail.** Use `Survival` for `P(X > x)`. Subtracting a

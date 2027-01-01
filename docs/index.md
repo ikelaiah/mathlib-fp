@@ -23,7 +23,10 @@ Version 2.29.0 adds [multi-axis statistics](guides/domains/algebra.md#reduce-mul
 [Version 2.29.1](releases/2.29.1/release-notes.md) corrects small
 gamma and chi-squared upper tails.
 
-Consult the [2.29.0 API reference](reference/api/reference-2.29.0.md),
+The [2.30.0 candidate](releases/2.30.0/release-notes.md) adds
+[log probabilities](guides/domains/probability.md#report-log-probabilities).
+
+Consult the [2.30.0 API reference](reference/api/reference-2.30.0.md),
 [capability inventory](reference/capabilities.md),
 [support matrix](project/support.md), and
 [API conventions](reference/api/conventions-2.0.md).

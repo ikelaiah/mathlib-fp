@@ -1,10 +1,10 @@
 # Choosing a Pascal numerical library
 
-**Reviewed 31 December 2026** for mathlib-fp and 30 December 2026
+**Reviewed 1 January 2027** for mathlib-fp and 30 December 2026
 for mrMath and numerik.
 The other entries retain their 3 October 2026 review. This shortlist
 compares documented workflows, compiler support and licensing.
-See the [mathlib-fp 2.29.0 API](../../reference/api/reference-2.29.0.md)
+See the [mathlib-fp 2.30.0 candidate API](../../reference/api/reference-2.30.0.md)
 and the [sensor workflow](#choosing-for-a-sensor-workflow) for a worked
 comparison with mrMath and numerik.
 
@@ -169,6 +169,35 @@ preserves that probability. Use the same statistic, degrees of freedom
 and unrounded output when comparing libraries. No cross-library speed or
 accuracy comparison was made for this case.
 
+The 2.30.0 candidate also evaluates [natural log probabilities](../domains/probability.md#report-log-probabilities).
+At 1,600 and 2,000 with two degrees of freedom both ordinary outputs
+underflow. Compare the log results against −800 and −1000, respectively.
+Comparing two zeros would miss an implementation that loses the distinction.
+
+## Evaluating MtxVec Core
+
+The [Core Edition description](https://www.dewresearch.com/products/mtxvec/core/)
+in the October review covers a commercial Delphi source edition with
+dense numerics, statistics and signal processing. Both projects allow a
+deployment without mandatory numerical DLLs in the configurations described
+above. mathlib-fp targets Free Pascal under MIT. Verify the precise edition,
+compiler, licensing and optional backend before choosing a product.
+
+| Decision | What mathlib-fp provides | What to establish on the selected MtxVec installation |
+| --- | --- | --- |
+| Ship a self-contained application | FPC 3.2.2 and Lazarus 4.8 consumers, no licence key | Compile a clean Delphi Core project, record linked libraries, redistribution terms and any required add-ons |
+| Calibrate real vectors repeatedly | [AddInto, ScaleInto and AxpyInto](../../../src/AlgebraLib.VectorKernels.pas), finite input checks and reusable destinations | Match Double inputs, validation and aliasing. Count temporaries for both expressions and reusable outputs |
+| Solve many systems | [Typed dense kernels and reusable factors](../domains/dense-linear-algebra.md), opt-in parallel products and selected Double SSE2 paths | Time the first and subsequent right-hand sides separately with the same precision, residual bound and thread count |
+| Analyze a recording | [FFT plans, streaming filters and resampling](../domains/engineering.md) | Match normalization, sample rate, phase, boundary handling and plan reuse. Identify any separate DSP purchase |
+| Report extreme test results | [Log gamma and chi-square tails](../domains/probability.md#report-log-probabilities) in the candidate | Check direct log output and numerical error, including nonintegral shapes. Record whether an additional statistics package is required |
+| Deploy at scale | [Documented limits](../../project/health.md) on sparse, spectral and statistical workflows | Record supported targets, solver choices, peak memory, fallback behavior and available support for the application |
+
+These questions are open for an equivalent licensed installation. No
+MtxVec implementation, timing, accuracy or optional module was independently
+tested here. The [vector measurements](../../../benchmarks/vector-2.30.md)
+use a separate NumPy comparison. The [benchmark protocol](../../../benchmarks/competitive.md)
+describes the evidence needed for a direct comparison.
+
 ## Engineering differentiators
 
 mathlib-fp maintains several documentation and verification practices that are
@@ -190,7 +219,7 @@ assert that no other compared library does similar things.
 ## Comparison policy
 
 This page is informational, not advertising. It is reviewed at least once per
-major release and dated. Claims are based on upstream project pages, source
+major release and dated. The project summaries draw on upstream project pages, source
 repositories, release archives, and license notices; they summarize what each
 project documents and are not independent compiler tests or performance
 benchmarks. A missing compatibility claim means it was not verified here, not

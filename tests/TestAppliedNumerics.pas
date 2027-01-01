@@ -11,7 +11,7 @@ uses
   AlgebraLib.DenseMatrices, AlgebraLib.DenseKernels,
   NumericsLib.Interpolation,
   EngineeringLib.Signal, EngineeringLib.DSP,
-  StatsLib.Streaming, StatsLib.Inference,
+  StatsLib.Streaming, StatsLib.Inference, ProbabilityLib.Distributions,
   MLLib.Analysis, TimeSeriesLib.StateSpace, InterchangeLib.Models;
 
 type
@@ -23,6 +23,7 @@ type
     procedure TestWeightedAndNonFinitePolicies;
     procedure TestInferenceDistributionsAndTests;
     procedure TestContingencySmallPValue;
+    procedure TestContingencyLogPValue;
     procedure TestRegressionDiagnostics;
     procedure TestArbitraryFFTReferenceAndRoundTrip;
     procedure TestPowerOfTwoFFTReferenceAndRoundTrip;
@@ -311,6 +312,24 @@ begin
   AssertEquals('resample last endpoint', 10.0, Resampled[4], 0.0);
   AssertEquals('rational resample length', 8,
     Length(TDSPKit.ResampleRational(A, 3, 2)));
+end;
+
+procedure TAppliedNumericsTest.TestContingencyLogPValue;
+var
+  R: TContingencyResult;
+  Counts: TCountMatrix;
+  Factor: Integer;
+begin
+  SetLength(Counts, 2);
+  for Factor in [16, 20] do
+  begin
+    Counts[0] := TIntegerArray.Create(50 * Factor, 25 * Factor, 0);
+    Counts[1] := TIntegerArray.Create(0, 25 * Factor, 50 * Factor);
+    R := TInferenceKit.ChiSquareContingency(Counts);
+    AssertEquals('ordinary underflow', 0.0, R.PValue, 0);
+    AssertEquals('report from statistic', -50.0 * Factor,
+      TProbabilityKit.ChiSquaredLogSurvival(R.ChiSquare, R.DegreesOfFreedom), 2E-11);
+  end;
 end;
 
 procedure TAppliedNumericsTest.TestContingencySmallPValue;

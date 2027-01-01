@@ -89,6 +89,7 @@ If a task is not supported by a documented entry point, it is marked
 | Upper-tail normal probability `P(X > x)` | `ProbabilityLib.Distributions` | `TProbabilityKit.NormalSurvival(X, Mu, Sigma)` | [`07_probability.pas`](../../examples/07_probability.pas) |
 | Two-tailed t-test p-value | `ProbabilityLib.Distributions` | `TProbabilityKit.StudentTTwoTail(X, DF)` | [`07_probability.pas`](../../examples/07_probability.pas) |
 | P-value from a chi-squared statistic | `ProbabilityLib.Distributions` | `TProbabilityKit.ChiSquaredSurvival(X, DF)` | [`07_probability.pas`](../../examples/07_probability.pas) |
+| [Log p-value after underflow](domains/probability.md#report-log-probabilities) | `ProbabilityLib.Distributions` | `TProbabilityKit.ChiSquaredLogSurvival(X, DF)` | [`07_probability.pas`](../../examples/07_probability.pas) |
 | Binomial probability `P(X <= K)` | `ProbabilityLib.Distributions` | `TProbabilityKit.BinomialCDF(K, N, P)` | [`07_probability.pas`](../../examples/07_probability.pas) |
 | Weibull reliability (survival) | `ProbabilityLib.Distributions` | `TProbabilityKit.WeibullSurvival(X, K, Lambda)` | [`07_probability.pas`](../../examples/07_probability.pas) |
 

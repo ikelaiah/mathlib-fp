@@ -218,6 +218,8 @@ vector arithmetic is new public API and belongs to 1.4.0.
 | 2.28.0 | Axis permutation | Convert channel-first recordings into trial matrices |
 | 2.29.0 | Multi-axis statistics | Compute a channel baseline and spread across trials and samples |
 | 2.29.1 | Small upper tails | Preserve small gamma and chi-squared probabilities when the CDF rounds to one |
+| 2.30.0 (candidate) | Direct log upper tails | Report log p-values after ordinary underflow |
+| 2.31–2.39 (proposed) | [Performance and productivity](#priorities-for-230-through-30) | Test complete numerical workflows against named baselines |
 | 3.0.0 (unassigned major gate) | Compatibility review | A deliberate API migration only where previously announced breaking changes are still needed |
 
 The 2.1 and 2.2 scopes shipped in 2.2.0, stiff integration shipped in 2.3.0,
@@ -1422,7 +1424,7 @@ retains the existing one-axis calls. See the
 [engineering results](../../benchmarks/multi-axis-2.29.md#engineering-results)
 and [qualification](../releases/2.29.0/qualification.md).
 
-## Previous release: 2.29.1 — Small upper tails
+## Previous published stable release: 2.29.1 — Small upper tails
 
 The [patch](../releases/2.29.1/release-notes.md) preserves representable
 gamma and chi-squared upper tails with the existing 2.29.0 API. For a
@@ -1430,20 +1432,76 @@ statistic of 100 and two degrees of freedom, the p-value is about
 1.93 × 10⁻²². See [Example 7](../../examples/07_probability.pas) and
 [qualification on Linux, Win64 and Win32](../releases/2.29.1/qualification.md).
 
-## Next release: 2.30.0 — Scope under review
+## Release candidate target: 2.30.0 — Log probabilities
 
-The [post-2.29 priority review](#post-229-priority-review) recommends
-**log upper-tail probabilities for gamma and chi-squared distributions**
-for feasibility testing. This would let callers distinguish very small
-p-values when both probabilities fall below the range of `Double`.
-The next minor version has no committed scope or date.
+The [post-2.29 review](#post-229-priority-review) identified a reporting
+failure. The 2.29.1 correction recovered representable probabilities.
+The [candidate](../releases/2.30.0/release-notes.md) now reports the
+two remaining examples as −800 and −1000 using the original statistic and
+degrees of freedom. Follow the [qualification checklist](../../tasks/todo-2.30.md)
+and [numerical contract](../../tasks/spec-2.30.md). The [vector study](../../benchmarks/vector-2.30.md)
+runs separately and introduces no production vector changes.
 
-The [2.29.1 correction](../guides/domains/probability.md#common-mistakes)
-resolves the first row of the study below. The other two rows illustrate
-the remaining limit of ordinary probabilities. The 3.0.0 compatibility
-review remains unassigned.
+## Priorities for 2.30 through 3.0
 
-### Post-2.29 priority review
+Aim to make a Free Pascal team productive on workloads for which it would
+consider [MtxVec Core](../guides/topics/comparison.md#evaluating-mtxvec-core).
+Preserve MIT licensing, the portable Pascal implementation, offline
+documentation and zero mandatory third-party runtime dependencies.
+An accelerated implementation must earn its place on a complete workflow
+with the same accuracy, error handling and ownership guarantees.
+
+Two workstreams share one release process. The numerical workstream takes
+a demonstrated failure through an independent reference, public contract,
+example and clean-archive qualification. The performance workstream
+finds expensive operations and copies, records a baseline, then tests
+alternatives before changing production code. Each review publishes the
+results, including failed experiments, and revisits the next priority.
+A correctness issue can take precedence over any row.
+
+| Planning window | Proposed outcome | Evidence required before adoption |
+| --- | --- | --- |
+| 2.30 | Report extreme p-values and establish vector baselines | Independent log tails, ordinary regression grid, allocation and timing records |
+| 2.31 | Calibrate a channel and transform power readings with reusable real vectors | [Vector contract](../../tasks/spec-2.31.md), alias and failure tests, three-process timing on both 64-bit hosts |
+| 2.32 | Process a strided channel without copying a recording | Compare direct access and copying on matched recordings. Prove lifetime safety, overlap rules and a lower peak heap cost |
+| 2.33 | Evaluate AVX2 for a measured hot loop | Compare portable, existing SSE2 where applicable and AVX2 on supported hardware. Test CPU and OS dispatch and forced fallback |
+| 2.34 | Reuse workers across many independent operations | Measure startup, crossover and throughput with 1, 2, 4 and 8 workers. Verify deterministic results, cancellation and exception cleanup |
+| 2.35 | Solve repeated systems efficiently | Separate factorization and repeated solves. Check scaled residuals, condition sensitivity and rectangular product timings |
+| 2.36 | Complete a complex spectrum-to-matrix workflow | Exercise conjugation, branch cuts, signed zeros and real/complex conversion against independent fixtures |
+| 2.37 | Design and run a streaming filter to a measured specification | Verify ripple, attenuation, delay, restart equivalence and steady-state throughput against the current filter and FFT plans |
+| 2.38 | Solve a sparse problem beyond the dense memory budget | Name the matrix and spectral target, then measure residuals, fill, memory and nonconvergence before selecting a solver |
+| 2.39 | Reduce the time from download to a correct result | Compile equivalent Pascal recipes, document units and ownership, measure temporaries, rehearse migration and clean Lazarus installation |
+| 3.0 review | Decide whether an incompatible change is warranted | [Migration gate](#unassigned-major-gate-300-compatibility-and-integrated-workflows), workflow evidence and a public review of remaining gaps |
+
+Only 2.30 has candidate scope. Reorder or split later studies when evidence
+changes. Continue compatible 2.x releases if a major change has no
+justification. GPU execution and a visualization companion remain outside
+the core schedule. No release date or broad performance claim follows
+from this table.
+
+### How to measure progress
+
+Use the [comparison protocol](../../benchmarks/competitive.md). Record
+correctness, wall time, extra live bytes, allocation count, worker count
+and time to a first result separately. The proposed long-term target is
+at most twice the selected reference time on at least 80% of a frozen
+workload panel and at most 1.25 times on designated flagship cases.
+Evaluate each host, precision and reference separately. Require zero
+steady-state allocations for operations documented as allocation-free.
+Investigate repeatable same-host regressions over 5%. These are objectives
+for a future review. The current MtxVec comparison has no timing results.
+
+## Next release: 2.31.0 — Vector feasibility
+
+At 1,048,576 Double elements, a preallocated `AxpyInto` avoided two
+allocations and about 16 MiB of extra peak storage compared with allocating
+Scale then Add. The [diagnostic loops](../../benchmarks/vector-2.30.md#decision)
+suggest that input validation deserves investigation ahead of SIMD.
+Test error behavior and preserve the destination on failure before
+considering a replacement. The [proposal](../../tasks/spec-2.31.md) has
+no committed public names or release date.
+
+## Post-2.29 priority review
 
 The 2026-12-31 review used [v2.29.0](https://github.com/ikelaiah/mathlib-fp/releases/tag/v2.29.0)
 as the baseline. GitHub showed no open issues, pull requests or milestones.
@@ -1474,7 +1532,7 @@ zero. `ExponentialSurvival(50, 1)` agreed with the first row's analytical
 value, evaluated independently using 60-digit decimal arithmetic.
 See the [patch qualification](../releases/2.29.1/qualification.md) for Windows checks.
 
-The first row exposes a defect. Both survival functions subtract a
+The first row exposed a 2.29.0 defect. Both survival functions subtracted a
 [rounded lower tail](../../src/ProbabilityLib.Distributions.pas) from one.
 The CDF can correctly round to one while the upper tail still fits in
 `Double`. A test of `CDF + Survival = 1` alone misses this error.
@@ -1589,7 +1647,7 @@ No active thread, file handle, callback, or arbitrary processing-graph snapshot.
 
 ## Unassigned major gate: 3.0.0 — Compatibility and integrated workflows
 
-Review the public API after the 2.6–2.9 capability work, resolve only
+Review the public API and the [2.30–2.39 studies](#priorities-for-230-through-30), resolve only
 previously announced breaking changes whose migration runway is complete, and
 publish a tested 2.x-to-3.0 migration guide with compatibility adapters where
 practical. Qualify representative workflows that cross signal processing,

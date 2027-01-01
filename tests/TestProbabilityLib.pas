@@ -109,6 +109,9 @@ type
     procedure Test18_Gamma_PDF;
     procedure Test19_Gamma_CDF;
     procedure Test20_Gamma_Survival;
+    procedure TestLogSurvivalUnderflow;
+    procedure TestLogSurvivalBranches;
+    procedure TestLogSurvivalContract;
     procedure TestGammaSurvivalTails;
     procedure TestGammaSurvivalSeries;
     procedure TestGammaSurvivalContract;
@@ -453,6 +456,64 @@ procedure TTestProbabilityLib.Test20_Gamma_Survival;
 begin
   AssertNear(1.0 - TProbabilityKit.GammaCDF(2, 2, 1),
              TProbabilityKit.GammaSurvival(2, 2, 1), EPS, 'Gamma Survival');
+end;
+
+procedure TTestProbabilityLib.TestLogSurvivalUnderflow;
+var
+  L1, L2: Double;
+begin
+  L1 := TProbabilityKit.ChiSquaredLogSurvival(1600, 2);
+  L2 := TProbabilityKit.ChiSquaredLogSurvival(2000, 2);
+  AssertNear(-800, L1, 2E-11, 'log p for 1600');
+  AssertNear(-1000, L2, 2E-11, 'log p for 2000');
+  AssertTrue('ordered after underflow', L1 > L2);
+  AssertNear(-1004.0267419589519, TProbabilityKit.ChiSquaredLogSurvival(2000, 1),
+    2E-11, 'odd degrees of freedom');
+  AssertNear(-989.9215503273734, TProbabilityKit.GammaLogSurvival(500, 2.5, 2),
+    2E-11, 'nonintegral shape and nonunit rate');
+end;
+
+procedure TTestProbabilityLib.TestLogSurvivalBranches;
+var
+  L: Double;
+begin
+  AssertNear(-576.2264961205562, TProbabilityKit.GammaLogSurvival(0.5, 1E-250, 1),
+    2E-11, 'tiny shape below one');
+  AssertNear(-3.6742908433251253, TProbabilityKit.GammaLogSurvival(1.125, 0.125, 1),
+    2E-11, 'shape and fraction boundary');
+  AssertNear(-0.9074962438253724, TProbabilityKit.GammaLogSurvival(0.01, 0.125, 1),
+    2E-11, 'lower series');
+  L := TProbabilityKit.GammaLogSurvival(3.5, 2.5, 1);
+  AssertNear(-1.5112214692858768, L, 2E-11, 'at switch');
+  AssertTrue('before switch', TProbabilityKit.GammaLogSurvival(3.49999, 2.5, 1) > L);
+  AssertTrue('after switch', TProbabilityKit.GammaLogSurvival(3.50001, 2.5, 1) < L);
+  L := TProbabilityKit.GammaLogSurvival(1E-30, 1, 1);
+  AssertTrue('near one', Abs(L / (-1E-30) - 1) < 2E-12);
+end;
+
+procedure TTestProbabilityLib.TestLogSurvivalContract;
+  procedure Reject(X, A, Rate: Double);
+  begin
+    try
+      TProbabilityKit.GammaLogSurvival(X, A, Rate);
+      Fail('invalid gamma arguments or computation must raise');
+    except on EProbabilityError do ; end;
+  end;
+begin
+  AssertEquals('below support', 0.0, TProbabilityKit.GammaLogSurvival(-1, 2, 1), 0);
+  AssertEquals('zero', 0.0, TProbabilityKit.ChiSquaredLogSurvival(0, 3), 0);
+  Reject(-1, 0, 1);
+  Reject(0, 1, -1);
+  Reject(NaN, 1, 1);
+  Reject(1, Infinity, 1);
+  Reject(1, 1, NaN);
+  Reject(1E10, 1E10, 1);
+  Reject(1E250, 1, 1E250);
+  Reject(1E-250, 1, 1E-250);
+  try
+    TProbabilityKit.ChiSquaredLogSurvival(0, 0);
+    Fail('invalid DF before support check');
+  except on EProbabilityError do ; end;
 end;
 
 procedure TTestProbabilityLib.TestGammaSurvivalTails;

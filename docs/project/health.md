@@ -1,13 +1,12 @@
 # Release maintenance view
 
-Version 2.29.1 keeps the 2.29.0 API baseline. The example catalogue
-includes [Example 65](../../examples/65_channel_statistics.pas).
-They are not a scorecard or a substitute for numerical and platform evidence.
+The 2.30.0 candidate adds two log upper tails. See [Example 7](../../examples/07_probability.pas)
+for the contingency-table report. The counts below describe coverage.
 
-- Units and declaration rows come from the [current API snapshot](../reference/api/public-api-2.29.0.json).
+- Units and declaration rows come from the [current API snapshot](../reference/api/public-api-2.30.0.json).
 - Stable families come from [capabilities.json](../reference/capabilities.json); zero means this curated inventory has no separately measured family for that domain.
 - Example counts use domain labels in [examples/README.md](../../examples/README.md); shared examples may count in more than one domain.
-- Qualification status is in the [2.29.1 report](../releases/2.29.1/qualification.md).
+- Qualification status is in the [2.30.0 report](../releases/2.30.0/qualification.md).
 
 | Domain | Stable capability families | Units | Public API rows | Runnable examples | Important limitations |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -21,20 +20,20 @@ They are not a scorecard or a substitute for numerical and platform evidence.
 | MathBase | 8 | 11 | 310 | 16 | Bounded exact integers and rationals alongside function-specific real domains |
 | NumericsLib | 4 | 4 | 310 | 6 | Dense SDIRK2 stiff ODE baseline; no DAEs, mass matrices or sparse stiff systems |
 | OptimizationLib | 3 | 3 | 166 | 4 | Finite-box heuristic global search and local/dense constrained baselines; no mixed-integer or global-optimality certificates |
-| ProbabilityLib | 1 | 1 | 76 | 2 | Documented distribution parameter/domain conventions and finite scalar arithmetic |
+| ProbabilityLib | 2 | 1 | 78 | 2 | Documented distribution parameter/domain conventions and finite scalar arithmetic |
 | StatsLib | 3 | 4 | 245 | 9 | Bernoulli/Poisson GLMs with offsets/exposure and integer frequencies; no analytic weights, regularization or robust covariance; moderate dense data |
 | TimeSeriesLib | 3 | 2 | 133 | 6 | Fixed-interval smoothing requires dense observations and positive definite predictions for backward solves. No imputation |
 
-The snapshot contains 57 units and 3,486 declarations. The example catalogue
+The snapshot contains 57 units and 3,488 declarations. The example catalogue
 contains 66 programs.
 Declarations include advanced, compatibility and specialization support; they
 are not a count of recommended application entry points.
 
 ## Current evidence
 
-See the [numerical catalogue](../releases/2.29.1/numerical-evidence.json),
-[workflow qualification](../releases/2.29.1/workflow-qualification.md),
-[performance contract](../releases/2.29.1/performance-evidence.json), and
+See the [numerical catalogue](../releases/2.30.0/numerical-evidence.json),
+[workflow qualification](../releases/2.30.0/workflow-qualification.md),
+[performance contract](../releases/2.30.0/performance-evidence.json), and
 [support matrix](support.md). The [historical 1.9.9 provenance audit](../releases/1.9.9/provenance-audit.md)
 remains frozen evidence for its own baseline; new numerical families carry
 their own cited provenance and validation in the current release.

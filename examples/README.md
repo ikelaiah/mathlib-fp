@@ -19,7 +19,7 @@ closest to your project. For a shorter task-first route, use the
 | `04_finance_npv_irr.pas` | FinanceLib | Cash flows, NPV, and IRR |
 | `05_unit_conversion.pas` | EngineeringLib | Type-safe physical unit conversions |
 | `06_fluid_dynamics.pas` | EngineeringLib | Pipe flow, Bernoulli, head loss, and aerodynamics |
-| `07_probability.pas` | ProbabilityLib | Common continuous and discrete distributions |
+| `07_probability.pas` | ProbabilityLib | Distributions and log p-values from contingency tables |
 | `08_combinatorics.pas` | CombinatoricsLib | Counting, sequences, permutations, and number theory |
 | `09_optimization.pas` | OptimizationLib | Scalar, multivariate, constrained, and linear optimisation |
 | `10_timeseries.pas` | TimeSeriesLib | Smoothing, decomposition, forecasting, and anomalies |
