@@ -208,6 +208,28 @@ python tools/check_workflow_qualification.py --compiler fpc \
 lazbuild --build-all packages/lazarus/mathlib_fp.lpk
 ```
 
+## Prepare the release banner
+
+1. Edit the [reusable SVG](.github/release-banners/release-banner.svg).
+   Update the title, version, headline and subtitle. Describe the illustration
+   in `desc` when you change it.
+2. From the repository root, export a new 1280 × 400 PNG with Inkscape.
+   Replace `vX.Y.Z` with the tag and keep previous images intact.
+
+   ```sh
+   cd .github/release-banners
+   inkscape release-banner.svg --export-filename=vX.Y.Z.png
+   ```
+
+3. Check the rendered text and diagram, then commit both files. Start the
+   release notes with the following Markdown. Replace `COMMIT` with the
+   full commit ID containing the PNG so later edits preserve older releases.
+   Include the headline in the alt text and check the image in the preview.
+
+   ```md
+   ![mathlib-fp vX.Y.Z — Headline](https://raw.githubusercontent.com/ikelaiah/mathlib-fp/COMMIT/.github/release-banners/vX.Y.Z.png)
+   ```
+
 ## Publish
 
 1. On the validated release branch, finalize publication metadata: move the
@@ -220,8 +242,8 @@ lazbuild --build-all packages/lazarus/mathlib_fp.lpk
 3. Confirm the resulting exact default-branch commit has green required CI.
 4. Open **Releases → Draft a new release** and create tag `vX.Y.Z` from that
    exact commit, replacing `X.Y.Z` with the version being published.
-5. Use `mathlib-fp X.Y.Z` as the release title and copy that version's
-   changelog entries into the release notes.
+5. Use `mathlib-fp X.Y.Z` as the release title and include that version's
+   changelog entries below the [release banner](#prepare-the-release-banner).
 6. Mark it as the latest release, leave **pre-release** unchecked, and publish.
    GitHub automatically provides source `.zip` and `.tar.gz` downloads for the
    tag; no separately generated source archive is needed. The documentation
