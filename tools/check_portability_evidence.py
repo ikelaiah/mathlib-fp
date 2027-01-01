@@ -265,6 +265,7 @@ def validate_evidence(
 
 def audit_source_texts(
     source_texts: Mapping[str, str], *, dense_sse2: str | None = None,
+    dense_avx2: str | None = None,
 ) -> list[str]:
     """Return hard dependency/calling-convention findings in stable sources."""
     findings: list[str] = []
@@ -278,10 +279,16 @@ def audit_source_texts(
     )
     uses_pattern = re.compile(r"\buses\b(?P<body>.*?);", re.IGNORECASE | re.DOTALL)
     for name, text in sorted(source_texts.items()):
-        # Audit the shared, checked-in kernel as part of its owning unit.
-        # Expand exactly once so nested or additional includes still fail.
-        if name == "src/AlgebraLib.DenseKernels.pas" and dense_sse2 is not None:
-            text = text.replace("{$i AlgebraLib.DenseSSE2.inc}", dense_sse2, 1)
+        # Expand only the two known includes in the original owner. A
+        # single pass leaves duplicate, unknown and nested includes visible.
+        if name == "src/AlgebraLib.DenseKernels.pas":
+            kernels = {"SSE2": dense_sse2, "AVX2": dense_avx2}
+
+            def expand(match: re.Match) -> str:
+                content = kernels.pop(match[1], None)
+                return match[0] if content is None else content
+
+            text = re.sub(r"\{\$i AlgebraLib\.Dense(SSE2|AVX2)\.inc\}", expand, text)
         if re.search(
             r"(?:\{\$|\(\*\$)\s*(?:linklib|link|l|dynamiclib)\b",
             text,
@@ -365,11 +372,15 @@ def audit_repository() -> dict[str, object]:
         )
         for path in sorted((ROOT / "src").glob("*.pas"))
     }
-    kernel = ROOT / "src/AlgebraLib.DenseSSE2.inc"
+    def kernel(isa: str) -> str | None:
+        path = ROOT / f"src/AlgebraLib.Dense{isa}.inc"
+        if path.is_file() and not path.is_symlink():
+            return path.read_text(encoding="utf-8-sig")
+        return None
+
     findings = audit_source_texts(
         source_texts,
-        dense_sse2=kernel.read_text(encoding="utf-8-sig")
-        if kernel.is_file() and not kernel.is_symlink() else None,
+        dense_sse2=kernel("SSE2"), dense_avx2=kernel("AVX2"),
     )
     package_path = ROOT / "packages" / "lazarus" / "mathlib_fp.lpk"
     package = ET.parse(package_path).getroot()

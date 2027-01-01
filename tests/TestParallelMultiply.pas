@@ -227,28 +227,44 @@ var
   Mode, Saved: TFPURoundingMode;
 
   procedure CheckPath(const Name: string; Eligible: Boolean);
+  {$ifdef MFP_TEST_SIMD}
+  var
+    Quad, Pair: Boolean;
+  {$endif}
   begin
     AssertTrue(Name + ' bits', SameBits(Ref, C));
     {$ifdef MFP_TEST_SIMD}
-    {$if defined(MFP_DENSE_SSE2) and defined(CPUX86_64) and (defined(WIN64) or defined(LINUX)) and not defined(MFP_TEST_NO_SSE2)}
-    AssertTrue(Name + ' dispatch', DenseTestUsedSSE2 = Eligible);
-    {$else}
-    AssertFalse(Name + ' fallback', DenseTestUsedSSE2);
+    Quad := False;
+    Pair := False;
+    {$if (defined(MFP_DENSE_SSE2) or defined(MFP_DENSE_AVX2)) and defined(CPUX86_64) and (defined(WIN64) or defined(LINUX)) and not defined(MFP_TEST_NO_SSE2)}
+    {$if defined(MFP_DENSE_AVX2) and not defined(MFP_TEST_NO_AVX2)}
+    Quad := Eligible and DenseTestNativeAVX2 and (C.Cols >= 4);
     {$endif}
+    Pair := Eligible and (not Quad or (C.Cols mod 4 >= 2));
+    {$endif}
+    AssertTrue(Name + ' AVX2 dispatch', DenseTestUsedAVX2 = Quad);
+    AssertTrue(Name + ' SSE2 dispatch', DenseTestUsedSSE2 = Pair);
     {$endif}
   end;
 
 begin
+  {$if defined(MFP_TEST_SIMD) and defined(MFP_TEST_REQUIRE_AVX2)}
+  AssertTrue('AVX2 hardware required for this profile', DenseTestNativeAVX2);
+  {$endif}
   { All three pointers are offset by an odd number of Doubles. Test
     opposite magnitude decisions, cancellation and a signed-zero tail. }
   A := TDenseDoubleMatrix.Zeros(2, 33).RowView(1);
-  B := TDenseDoubleMatrix.Zeros(34, 3).View(1, 0, 33, 3);
-  C := TDenseDoubleMatrix.Zeros(2, 3).RowView(1);
-  Ref := TDenseDoubleMatrix.Zeros(1, 3);
+  B := TDenseDoubleMatrix.Zeros(34, 7).View(1, 0, 33, 7);
+  C := TDenseDoubleMatrix.Zeros(2, 7).RowView(1);
+  Ref := TDenseDoubleMatrix.Zeros(1, 7);
   for I := 0 to 32 do A[0, I] := 1;
   B[0, 0] := 1E100; B[1, 0] := 1; B[32, 0] := -1E100;
   B[0, 1] := 1E-100; B[1, 1] := -1E100; B[32, 1] := 1E100;
   B[0, 2] := -0.0;
+  B[0, 3] := -1E100; B[1, 3] := 2; B[32, 3] := 1E100;
+  B[0, 4] := 1E100; B[1, 4] := 1; B[32, 4] := -1E100;
+  B[0, 5] := 1E-100; B[1, 5] := -1E100; B[32, 5] := 1E100;
+  B[0, 6] := -1E-100;
   Saved := GetRoundMode;
   try
     for Mode := Low(Mode) to High(Mode) do
@@ -256,7 +272,7 @@ begin
       SetRoundMode(Mode);
       MultiplyInto(A, B, Ref);
       MultiplyBlockedInto(A, B, C);
-      CheckPath('unaligned pair', True);
+      CheckPath('unaligned lanes and tail', True);
       AssertTrue('rounding preserved', GetRoundMode = Mode);
     end;
   finally

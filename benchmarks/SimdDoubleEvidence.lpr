@@ -5,6 +5,7 @@ program SimdDoubleEvidence;
 uses
   {$ifdef windows}Windows,{$else}BaseUnix, Linux,{$endif}
   SysUtils, Math, AlgebraLib.DenseMatrices, AlgebraLib.DenseKernels,
+  {$ifdef MFP_STUDY_AVX2}BenchmarkAllocations,{$endif}
   SimdDoublePrototype;
 
 type
@@ -20,7 +21,7 @@ var
 begin
   Ref := TDenseDoubleMatrix.Zeros(A.Rows, B.Cols);
   MultiplyInto(A, B, Ref);
-  for Path := Blocked to SSE2 do
+  for Path := Blocked to High(TPath) do
   begin
     if (C.Rows > 0) and (C.Cols > 0) then C[0, 0] := NaN;
     Product(Path, A, B, C);
@@ -42,7 +43,7 @@ end;
 
 procedure SelfTest;
 const
-  Sizes: array[0..7] of Integer = (0, 1, 2, 3, 31, 32, 33, 65);
+  Sizes: array[0..11] of Integer = (0, 1, 2, 3, 4, 5, 6, 7, 31, 32, 33, 65);
 var
   A, B, C, Ref: TMatrix;
   N, K, I: Integer;
@@ -63,12 +64,14 @@ begin
   { Offset by an odd number of doubles. Each lane needs a different
     compensation decision, including cancellation across a block edge. }
   A := TDenseDoubleMatrix.Zeros(2, 33).RowView(1);
-  B := TDenseDoubleMatrix.Zeros(34, 3).View(1, 0, 33, 3);
-  C := TDenseDoubleMatrix.Zeros(2, 3).RowView(1);
+  B := TDenseDoubleMatrix.Zeros(34, 7).View(1, 0, 33, 7);
+  C := TDenseDoubleMatrix.Zeros(2, 7).RowView(1);
   for I := 0 to 32 do A[0, I] := 1;
   B[0, 0] := 1E100; B[1, 0] := 1; B[32, 0] := -1E100;
   B[0, 1] := 1E-100; B[1, 1] := -1E100; B[32, 1] := 1E100;
   B[0, 2] := -0.0;
+  B[0, 3] := -1E100; B[1, 3] := 2; B[32, 3] := 1E100;
+  B[0, 6] := -1E-100;
   Saved := GetRoundMode;
   try
     for Mode := Low(Mode) to High(Mode) do
@@ -81,21 +84,21 @@ begin
     SetRoundMode(Saved);
   end;
 
-  A := TDenseDoubleMatrix.Zeros(3, 5).View(0, 1, 3, 3);
-  B := TDenseDoubleMatrix.Zeros(3, 3);
-  C := TDenseDoubleMatrix.Zeros(3, 3);
+  A := TDenseDoubleMatrix.Zeros(4, 6).View(0, 1, 4, 4);
+  B := TDenseDoubleMatrix.Zeros(4, 4);
+  C := TDenseDoubleMatrix.Zeros(4, 4);
   Fill(A, B);
   CheckCase(A, B, C);
   Mask := GetExceptionMask;
-  for Path := Scalar to SSE2 do
+  for Path := Scalar to High(TPath) do
   begin
-    A := TDenseDoubleMatrix.Zeros(3, 3);
+    A := TDenseDoubleMatrix.Zeros(4, 4);
     Fill(A, B);
-    Ref := TDenseDoubleMatrix.Zeros(3, 3);
+    Ref := TDenseDoubleMatrix.Zeros(4, 4);
     MultiplyInto(A, B, Ref);
     Product(Path, A, B, A);
     EqualBits(Ref, A, 'alias');
-    CheckInvalid(Path, A, B, TDenseDoubleMatrix.Zeros(2, 3));
+    CheckInvalid(Path, A, B, TDenseDoubleMatrix.Zeros(2, 4));
     A[2, 2] := Infinity;
     CheckInvalid(Path, A, B, C);
     A[2, 2] := NaN;
@@ -116,6 +119,9 @@ begin
   WriteLn('PASS bitwise parity, tails, views, rounding, alias and validation');
 end;
 
+{$ifdef MFP_STUDY_AVX2}
+{$i SimdAvx2Study.inc}
+{$else}
 procedure Measure(M, K, N, Run: Integer);
 var
   A, B, C, Ref: TMatrix;
@@ -162,6 +168,8 @@ begin
   end;
 end;
 
+{$endif}
+
 var
   Run: Integer;
 begin
@@ -169,6 +177,14 @@ begin
   QueryPerformanceFrequency(Frequency);
   {$else}
   Frequency := 1000000000;
+  {$endif}
+  {$ifdef MFP_STUDY_AVX2}
+  CheckDispatch;
+  ForceFallback := True;
+  SelfTest;
+  ForceFallback := False;
+  if (ParamCount > 0) and not QuadAvailable then
+    raise Exception.Create('AVX2 unavailable, refusing to time fallback');
   {$endif}
   SelfTest;
   if ParamCount = 0 then Halt(0);

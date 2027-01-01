@@ -5,13 +5,22 @@ unit SimdDoublePrototype;
 {$ifndef CPUX86_64}{$fatal This experiment requires x86-64}{$endif}
 {$asmmode intel}
 
+{$ifdef MFP_DENSE_AVX2}{$define MFP_STUDY_AVX2}{$endif}
+
 interface
 
 uses AlgebraLib.DenseMatrices;
 
 type
-  TPath = (Blocked, Scalar, SSE2);
+  TPath = (Blocked, Scalar, SSE2{$ifdef MFP_STUDY_AVX2}, AVX2{$endif});
   TMatrix = IDenseDoubleMatrix;
+
+{$ifdef MFP_STUDY_AVX2}
+function SupportsQuad(MaxLeaf, State, Features, XCR0: LongWord): Boolean;
+function QuadAvailable: Boolean;
+var
+  ForceFallback, UsedQuad: Boolean;
+{$endif}
 
 procedure Product(Path: TPath; const A, B, C: TMatrix);
 { Timing entry for validated, nonempty contiguous operands and a disjoint
@@ -24,6 +33,17 @@ implementation
 uses Math, AlgebraLib.DenseKernels;
 
 {$i ../src/AlgebraLib.DenseSSE2.inc}
+
+{$ifdef MFP_STUDY_AVX2}
+{$i ../src/AlgebraLib.DenseAVX2.inc}
+var
+  HasQuad: Boolean;
+
+function QuadAvailable: Boolean;
+begin
+  Result := HasQuad and not ForceFallback;
+end;
+{$endif}
 
 procedure Accumulate(Value: Double; var Sum, Correction: Double); inline;
 var
@@ -93,12 +113,26 @@ var
   P: TPair;
 begin
   Assert((Path <> Blocked) and (M > 0) and (K > 0) and (N > 0));
+  {$ifdef MFP_STUDY_AVX2}
+  if (Path = AVX2) and not QuadAvailable then Path := SSE2;
+  {$endif}
   P.Count := K;
   P.StrideBytes := N * SizeOf(Double);
   for I := 0 to M - 1 do
   begin
     P.Left := A;
     J := 0;
+    {$ifdef MFP_STUDY_AVX2}
+    if Path = AVX2 then
+      while J + 3 < N do
+      begin
+        P.Right := @B[J];
+        P.Dest := @C[J];
+        VectorQuad(P);
+        UsedQuad := True;
+        Inc(J, 4);
+      end;
+    {$endif}
     while J + 1 < N do
     begin
       P.Right := @B[J];
@@ -133,6 +167,9 @@ end;
 
 procedure Product(Path: TPath; const A, B, C: TMatrix);
 begin
+  {$ifdef MFP_STUDY_AVX2}
+  UsedQuad := False;
+  {$endif}
   { Delegate exceptional layouts and overlap to the production wrapper.
     Match its full finite scans on the measured path. }
   if (Path = Blocked) or (A = nil) or (B = nil) or (C = nil) or
@@ -149,4 +186,8 @@ begin
   Kernel(Path, A.DataPointer, B.DataPointer, C.DataPointer, A.Rows, A.Cols, B.Cols);
 end;
 
+{$ifdef MFP_STUDY_AVX2}
+initialization
+  HasQuad := DetectQuad;
+{$endif}
 end.

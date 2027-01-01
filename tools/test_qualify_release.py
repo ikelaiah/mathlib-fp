@@ -15,6 +15,7 @@ from qualify_release import (
     checkpoint_gates,
     fir_gates,
     output_tail,
+    avx2_gates,
     simd_gates,
     validate_source_qualification,
     verify_clean_source_archive,
@@ -94,6 +95,22 @@ class SimdGateTests(unittest.TestCase):
                     gate, "fpc", "dense-sse2", ["-O3", "-dMFP_DENSE_SSE2"])
                 self.assertEqual([c.args[0] for c in gate.run.call_args_list],
                                  ["simd-evidence-contract", "simd-cpu", "simd-os", *expected])
+
+
+    def test_avx2_native_and_fallback_profiles(self):
+        for cpu, native, timings in (("i386", None, True), ("x86_64", False, True),
+                                     ("x86_64", True, True), ("x86_64", True, False)):
+            with self.subTest(cpu=cpu, native=native, timings=timings):
+                gate = MagicMock(work=MagicMock())
+                gate.run.side_effect = ["", cpu, "linux", "", f"native AVX2={str(native).upper()}", "", ""]
+                with patch("qualify_release.compile_and_run_tests") as build:
+                    avx2_gates(gate, "fpc", timings)
+                build.assert_called_once_with(
+                    gate, "fpc", "dense-avx2", ["-O3", "-dMFP_DENSE_AVX2"])
+                checks = [call.args[0] for call in gate.run.call_args_list]
+                self.assertEqual("avx2-probe" in checks, native is not None)
+                self.assertEqual("avx2-mutations" in checks, bool(native))
+                self.assertEqual("avx2-integrated" in checks, bool(native and timings))
 
 
 class HeaptrcValidationTests(unittest.TestCase):

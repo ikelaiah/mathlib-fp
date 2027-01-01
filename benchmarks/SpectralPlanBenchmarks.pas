@@ -4,6 +4,9 @@ unit SpectralPlanBenchmarks;
 
 interface
 
+function ReadBenchmarkCounter: Int64;
+function CounterDeltaMilliseconds(const Delta: Int64): Double;
+
 procedure RunV250SpectralPlanBenchmarks;
 procedure RunWaveletDCTBenchmarks;
 
