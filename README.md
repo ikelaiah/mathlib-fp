@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://www.freepascal.org/"><img alt="Free Pascal 3.2.2+" src="https://img.shields.io/badge/Free%20Pascal-3.2.2+-blue.svg"></a>
   <a href="https://www.lazarus-ide.org/"><img alt="Lazarus 4.8+" src="https://img.shields.io/badge/Lazarus-4.8+-blue.svg"></a>
-  <img alt="Version 2.30.0" src="https://img.shields.io/badge/version-2.30.0-brightgreen.svg">
+  <img alt="Version 2.31.0 release candidate" src="https://img.shields.io/badge/version-2.31.0--rc-blue.svg">
   <a href="https://github.com/ikelaiah/mathlib-fp/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/ikelaiah/mathlib-fp/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE.md"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-yellow.svg"></a>
   <a href="https://ikelaiah.github.io/fp-toolkit/"><img alt="Part of FP Toolkit" src="https://img.shields.io/badge/part%20of-FP%20Toolkit-1D3EC2.svg"></a>
@@ -27,13 +27,11 @@
   release-qualified automated suite.
 
 > [!NOTE]
-> **New in 2.30.0** — Report log p-values even when ordinary probabilities
-> round to zero. [Example 7](examples/07_probability.pas) uses
-> `ChiSquaredLogSurvival` to distinguish −800 from −1000. For a gamma
-> distribution use `GammaLogSurvival` with shape and rate.
-> See the [release notes](docs/releases/2.30.0/release-notes.md),
-> [library comparison](docs/guides/topics/comparison.md#small-p-values)
-> and [2.30–3.0 roadmap](docs/project/roadmap.md#priorities-for-230-through-30).
+> **2.31.0 release candidate** on `release/2.31.0` adds reusable real vector
+> transforms. [Example 66](examples/66_vector_transforms.pas) reports power
+> and RMS voltage and keeps the previous log report when a reading is zero.
+> See the [candidate notes](docs/releases/2.31.0/release-notes.md).
+> Downloads below refer to stable **2.30.0**.
 
 ## 🚀 Quick start
 

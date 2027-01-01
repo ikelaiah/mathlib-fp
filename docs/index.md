@@ -23,10 +23,14 @@ Version 2.29.0 adds [multi-axis statistics](guides/domains/algebra.md#reduce-mul
 [Version 2.29.1](releases/2.29.1/release-notes.md) corrects small
 gamma and chi-squared upper tails.
 
+The [2.31.0 candidate](releases/2.31.0/release-notes.md) adds
+[real vector transforms](guides/domains/algebra.md#transform-real-vectors)
+with reusable destinations and faster channel calibration.
+
 [Version 2.30.0](releases/2.30.0/release-notes.md) adds
 [log probabilities](guides/domains/probability.md#report-log-probabilities).
 
-Consult the [2.30.0 API reference](reference/api/reference-2.30.0.md),
+Consult the [2.31.0 API reference](reference/api/reference-2.31.0.md),
 [capability inventory](reference/capabilities.md),
 [support matrix](project/support.md), and
 [API conventions](reference/api/conventions-2.0.md).

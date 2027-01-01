@@ -4,7 +4,7 @@
 for mrMath and numerik.
 The other entries retain their 3 October 2026 review. This shortlist
 compares documented workflows, compiler support and licensing.
-See the [mathlib-fp 2.30.0 API](../../reference/api/reference-2.30.0.md)
+See the [mathlib-fp 2.31.0 API](../../reference/api/reference-2.31.0.md)
 and the [sensor workflow](#choosing-for-a-sensor-workflow) for a worked
 comparison with mrMath and numerik.
 
@@ -187,7 +187,7 @@ compiler, licensing and optional backend before choosing a product.
 | --- | --- | --- |
 | Ship a self-contained application | FPC 3.2.2 and Lazarus 4.8 consumers, no licence key | Compile a clean Delphi Core project, record linked libraries, redistribution terms and any required add-ons |
 | Calibrate real vectors repeatedly | [AddInto, ScaleInto and AxpyInto](../../../src/AlgebraLib.VectorKernels.pas), finite input checks and reusable destinations | Match Double inputs, validation and aliasing. Count temporaries for both expressions and reusable outputs |
-| Report log power in reusable buffers | [2.31 development](../domains/algebra.md#transform-real-vectors) adds checked real transforms and in-place output | Check zero power, unchanged output on failure and allocations alongside timing. [Internal measurements](../../../benchmarks/vector-2.31.md) compare Pascal implementations only |
+| Report log power in reusable buffers | [2.31.0](../domains/algebra.md#transform-real-vectors) adds checked real transforms and in-place output | Check zero power, unchanged output on failure and allocations alongside timing. [Calibration and report timings](../../../tasks/spec-2.31.md#phase-2-results) compare two Pascal implementations |
 | Solve many systems | [Typed dense kernels and reusable factors](../domains/dense-linear-algebra.md), opt-in parallel products and selected Double SSE2 paths | Time the first and subsequent right-hand sides separately with the same precision, residual bound and thread count |
 | Analyze a recording | [FFT plans, streaming filters and resampling](../domains/engineering.md) | Match normalization, sample rate, phase, boundary handling and plan reuse. Identify any separate DSP purchase |
 | Report extreme test results | [Log gamma and chi-square tails](../domains/probability.md#report-log-probabilities) from 2.30.0 | Check direct log output and numerical error, including nonintegral shapes. Record whether an additional statistics package is required |
@@ -195,7 +195,7 @@ compiler, licensing and optional backend before choosing a product.
 
 These questions are open for an equivalent licensed installation. No
 MtxVec implementation, timing, accuracy or optional module was independently
-tested here. The [vector measurements](../../../benchmarks/vector-2.30.md)
+tested here. The [2.31 workflow](../../releases/2.31.0/workflow-qualification.md) measures the effect of input validation on a complete log-power report. The [2.30 vector measurements](../../../benchmarks/vector-2.30.md)
 use a separate NumPy comparison. The [benchmark protocol](../../../benchmarks/competitive.md)
 describes the evidence needed for a direct comparison.
 
@@ -235,4 +235,4 @@ library is declared superior on the basis of raw function counts.
 - GitHub projects — upstream repositories for [mrMath](https://github.com/mikerabat/mrmath), [numerik](https://github.com/ariaghora/numerik), [pas-core-math](https://github.com/joaopauloschuler/pas-core-math), [FastMath](https://github.com/neslib/FastMath), [CAI Neural API](https://github.com/joaopauloschuler/neural-api), [MPArith](https://github.com/JulStrat/MPArith), [TIntX](https://github.com/Xor-el/IntXLib4Pascal), [BigDecimalMath](https://github.com/benibela/bigdecimalmath), and [DelphiBigNumbers](https://github.com/rvelthuis/DelphiBigNumbers).
 - Other upstream sources — [JEDI Math](https://sourceforge.net/projects/jedimath/), [OptiVec](https://www.optivec.com/), [AMath/DAMath](https://www.wolfgang-ehrhardt.de/misc_en.html#amath), [MtxVec Core Edition](https://www.dewresearch.com/products/mtxvec/core/), and [ALGLIB Free Edition](https://www.alglib.net/download.php).
 - DFF Library — [community listing](https://github.com/juliomar/awesome-delphi#math) and [upstream collection](https://www.delphiforfun.org/Programs/Library/Default.htm).
-- mathlib-fp — [repository](https://github.com/ikelaiah/mathlib-fp), [2.30.0 qualification](../../releases/2.30.0/qualification.md), [2.25.0 FIR measurements](../../../benchmarks/fir-2.25.md) and the in-repository [capability inventory](../../reference/capabilities.md).
+- mathlib-fp — [repository](https://github.com/ikelaiah/mathlib-fp), [2.31.0 qualification](../../releases/2.31.0/qualification.md), [2.25.0 FIR measurements](../../../benchmarks/fir-2.25.md) and the in-repository [capability inventory](../../reference/capabilities.md).

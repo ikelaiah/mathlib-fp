@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [2.31.0] - Release candidate
+
 ### Added
 
 - `TVectorKit` gains `Sin`, `Exp`, `Ln`, `Sqrt` and their `Into` procedures

@@ -1,6 +1,6 @@
 # Real vector mathematics for 2.31
 
-**Phase 2 development contract.** The [Phase 1 study](../benchmarks/vector-2.31.md)
+**Implementation contract.** The [Phase 1 study](../benchmarks/vector-2.31.md)
 identified validation as a large part of channel calibration time. The
 [implementation](../src/AlgebraLib.VectorKernels.pas) adds checked
 elementwise transforms to `TVectorKit` and optimizes real `AxpyInto`.
@@ -125,10 +125,30 @@ A supplemental optimized Linux sweep tested the nearest binary64 value
 to each kπ for k = 1 through 20,860, both adjacent values and both signs.
 All 125,160 sine inputs passed the same 90-digit comparison.
 
-## Remaining engineering work
+## Engineering evidence
 
-Before release, expand independent boundary fixtures and fault injection,
-exercise additional subnormal placements, and qualify clean archives and
-package consumers. Review caller migration and the full performance panel.
+Run `python3 benchmarks/vector_study.py --checks-only --dense` for
+142,372 cases per profile. Use `--subnormal early`, `--subnormal middle`
+and `--subnormal late` separately to place one subnormal at the start,
+midpoint or end of Y. See the [reference procedure](../docs/releases/2.31.0/numerical-evidence-provenance.md)
+and [release checks](../docs/releases/2.31.0/qualification.md).
+
+### Subnormal input on Linux x86-64
+
+| Elements | First | Middle | Last | First, longer repeat |
+| --- | ---: | ---: | ---: | ---: |
+| 1,024 | 0.935× | 1.652× | 4.114× | 1.043× |
+| 65,536 | 1.010× | 1.725× | 4.147× | 1.093× |
+| 1,048,576 | 0.970× | 1.744× | 3.743× | 0.991× |
+
+The first short run at 1,024 tripped the 5% investigation threshold.
+To isolate it, compile the 2.30.0 vector unit under a different unit
+name alongside the integrated code. Time only the two real `AxpyInto`
+methods, raising the warm-up batch target from 1/12 to 1/4 second.
+Across nine fresh processes, six alternating batches each, the median
+slowdown did not recur. At the largest size the first three ratios were
+0.816, 1.002 and 0.919, and the full set ranged from 0.816 to 1.325.
+Expect little benefit when the first pair forces the RTL fallback.
+
 Single precision, complex functions, strided storage, expression fusion and
 new instruction-set requirements remain outside this change.
