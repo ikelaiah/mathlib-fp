@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "release": "2.30.0",
+  "release": "2.31.0",
   "support_matrix": "docs/project/support.md",
   "portability_evidence": "docs/releases/1.9.6/portability-evidence.json",
   "migration_rehearsal": "docs/releases/1.9.7/migration-rehearsal.json",
@@ -13,7 +13,7 @@
       "family": "real_vector_transforms",
       "unit": "AlgebraLib.VectorKernels",
       "entry_points": ["TVectorKit.Sin", "TVectorKit.SinInto", "TVectorKit.Exp", "TVectorKit.ExpInto", "TVectorKit.Ln", "TVectorKit.LnInto", "TVectorKit.Sqrt", "TVectorKit.SqrtInto"],
-      "maturity": "in development (2.31)",
+      "maturity": "stable",
       "scalars": ["double"],
       "shapes": ["contiguous vector"],
       "complexity": "Linear time and constant extra space with prepared output",

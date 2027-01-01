@@ -341,7 +341,7 @@ must have equal length; empty-vector sums, dots, and norms are zero, while
 
 ### Transform real vectors
 
-The 2.31 development version adds four elementwise operations for contiguous
+Version 2.31.0 adds four elementwise operations for contiguous
 `TRealVector` data. Import `AlgebraLib.Vectors` or `AlgebraLib.VectorKernels`.
 Use the function when you need a new array. Use the procedure to reuse a
 buffer across reports or to transform the input in place.

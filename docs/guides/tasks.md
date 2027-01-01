@@ -30,7 +30,7 @@ If a task is not supported by a documented entry point, it is marked
 | Center channels within each trial (2.27.0) | `AlgebraLib.NDArrays` | [Single-axis reductions](domains/algebra.md#reduce-one-array-axis) | [`63_center_trials.pas`](../../examples/63_center_trials.pas) |
 | Convert channel-first data to trial matrices (2.28.0) | `AlgebraLib.NDArrays` | [Reorder array axes](domains/algebra.md#reorder-array-axes) | [`64_reorder_trials.pas`](../../examples/64_reorder_trials.pas) |
 | Estimate one baseline per channel across trials (2.29.0) | `AlgebraLib.NDArrays` | [Reduce multiple axes](domains/algebra.md#reduce-multiple-axes) | [`65_channel_statistics.pas`](../../examples/65_channel_statistics.pas) |
-| Report power and RMS voltage (2.31 development) | `AlgebraLib.Vectors` | [Transform real vectors](domains/algebra.md#transform-real-vectors) | [`66_vector_transforms.pas`](../../examples/66_vector_transforms.pas) |
+| Report power and RMS voltage | `AlgebraLib.Vectors` | [Transform real vectors](domains/algebra.md#transform-real-vectors) | [`66_vector_transforms.pas`](../../examples/66_vector_transforms.pas) |
 | Solve a square dense system `A*X = B` | `AlgebraLib.DenseSolvers` | `Solve(A, B)` | [`15_typed_dense_solve.pas`](../../examples/15_typed_dense_solve.pas) |
 | Fit a tall model by least squares | `AlgebraLib.DenseDecompositions` | `LeastSquares(A, B, Info)` | [`16_dense_solver_selection.pas`](../../examples/16_dense_solver_selection.pas) |
 | Compute all eigenpairs of a symmetric matrix | `AlgebraLib.DenseDecompositions` | `FactorSymmetricEigen(A)` | [`16_dense_solver_selection.pas`](../../examples/16_dense_solver_selection.pas) |
