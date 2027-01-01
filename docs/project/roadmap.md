@@ -1433,7 +1433,7 @@ statistic of 100 and two degrees of freedom, the p-value is about
 1.93 × 10⁻²². See [Example 7](../../examples/07_probability.pas) and
 [qualification on Linux, Win64 and Win32](../releases/2.29.1/qualification.md).
 
-## Previous published stable release: 2.30.0 — Log probabilities
+## Previous release: 2.30.0 — Log probabilities
 
 The [post-2.29 review](#post-229-priority-review) identified a reporting
 failure. The 2.29.1 correction recovered representable probabilities.
@@ -1492,7 +1492,7 @@ steady-state allocations for operations documented as allocation-free.
 Investigate repeatable same-host regressions over 5%. These are objectives
 for a future review. The current MtxVec comparison has no timing results.
 
-## Release candidate target: 2.31.0 — Reusable real vectors
+## Previous release: 2.31.0 — Reusable real vectors
 
 The [2.30 baseline](../../benchmarks/vector-2.30.md#decision) identified
 input validation as a large part of calibration time. The

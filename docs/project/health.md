@@ -1,6 +1,6 @@
 # Release maintenance view
 
-The 2.31.0 candidate adds eight real vector methods. See
+Version 2.31.0 adds eight real vector methods. See
 [Example 66](../../examples/66_vector_transforms.pas) for channel calibration.
 
 - Units and declaration rows come from the [current API snapshot](../reference/api/public-api-2.31.0.json).
