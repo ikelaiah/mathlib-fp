@@ -13,6 +13,7 @@ Target qualifications and platform-specific limitations are defined by the
 | Complex scalar arithmetic | Stable | Single and double complex; elementary principal functions are double only | Single complex exposes the arithmetic needed by typed kernels, not the double elementary-function catalogue |
 | Special Functions III | Stable (2.16.0) | Double real | Positive gamma shapes, zeta above one, two real Lambert W branches, Bessel orders 0–32, and Airy functions and derivatives on `[-100, 120]` |
 | Array vector kernels | Stable | Double real and complex | The 1.3 array facade is retained; typed matrices provide the new single paths |
+| [Real vector transforms](../guides/domains/algebra.md#transform-real-vectors) | In development (2.31) | Double | Finite contiguous inputs, checked domains and reusable output. Sine is limited to ±65,536 radians |
 | Typed dense storage and views | Stable | Single/double real/complex | Dense row-major only; no broadcasting |
 | [Multidimensional arrays](../guides/domains/algebra.md#calibrate-multidimensional-arrays) | Stable (2.26.0) | Double | Immutable, copying positive-step slices, trailing-axis broadcasting |
 | [Multi-axis statistics](../guides/domains/algebra.md#reduce-multiple-axes) | Stable (2.29.0) | Double values | Sum, mean, population and sample variance and standard deviation on finite data |

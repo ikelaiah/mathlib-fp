@@ -1,51 +1,167 @@
-name: Audit integrated vector results for 2.31
+name: Vector 2.31 evidence
 on:
   push:
     branches: ['verify/vector-231']
 permissions:
-  actions: read
   contents: read
 jobs:
-  evidence:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+  windows:
+    runs-on: windows-latest
+
     steps:
-      - name: Validate Windows evidence archive
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+        with:
+          persist-credentials: false
+
+      - name: Install Lazarus 4.8 and Free Pascal 3.2.2
+        shell: pwsh
         run: |
-          gh api repos/$GITHUB_REPOSITORY/actions/artifacts/18391005122/zip > windows.zip
-          echo 'a7b62c598ea24d5def3ad76d607142df34973728bdab5b07747ca430b0500922  windows.zip' | sha256sum -c -
-          python3 - <<'PY'
-          import json, statistics, zipfile
-          with zipfile.ZipFile('windows.zip') as z:
-              assert z.testzip() is None
-              assert sorted(z.namelist())==['WIN32.json','WIN64-late.json','WIN64.json']
-              for name in z.namelist():
-                  doc=json.loads(z.read(name))
-                  key=name.split('.')[0]
-                  assert doc['fpc']=='3.2.2' and doc['os']==key[:5].lower()
-                  for p in ['checked','optimized']:
-                      checks=doc[p]
-                      assert checks['accuracy']['input_sha256']=='1c8f4e5f887c0e3b50fd62e3e040d7fd665c38a28c9bdb43f58e66c0544a9a29'
-                      assert len(checks['validation'])==4
-                      assert all('cases=20480' in x and x.endswith('guarded_diff=0') for x in checks['validation'])
-                      for f in ('sin','exp','ln','sqrt'):
-                          assert checks['accuracy'][f]['failures']==0
-                  trials=doc.pop('runs',[])
-                  assert len(trials)==(0 if key=='WIN32' else 3)
-                  print('::notice::'+key+' meta '+json.dumps(doc,separators=(',',':')))
-                  for i,trial in enumerate(trials):
-                      assert set(trial)=={'1024','65536','1048576'}
-                      for size,rows in trial.items():
-                          assert len(rows)==(4 if doc['late_subnormal'] else 16)
-                          for method,row in rows.items():
-                              assert len(row['ns'])==6 and min(row['ns'])>0
-                              assert row['median']==statistics.median(row['ns'])
-                              if method not in ('sin','exp','ln','sqrt','alloc_report'):
-                                  assert row['calls']==row['peak']==0
-                      packed={n:{k:[v['calls'],v['peak'],*v['ns']] for k,v in row.items()} for n,row in trial.items()}
-                      msg=f'::notice::{key} trial{i} '+json.dumps(packed,separators=(',',':'))
-                      assert len(msg)<4096
-                      print(msg)
-          PY
+          $installers = @(
+            @{
+              Name = 'lazarus-4.8-fpc-3.2.2-win64.exe'
+              Url = 'https://download.lazarus-ide.org/' + `
+                'Lazarus%20Windows%2064%20bits/Lazarus%204.8/' + `
+                'lazarus-4.8-fpc-3.2.2-win64.exe'
+              Hash = `
+                'ED25EE171D55E23CF14E0633159FDD2325EFBA56E186F8AB817AD3BF97D267D7'
+              Root = Join-Path $env:RUNNER_TEMP 'lazarus-win64'
+              Cpu = 'x86_64-win64'
+            }
+            @{
+              Name = 'lazarus-4.8-fpc-3.2.2-win32.exe'
+              Url = 'https://download.lazarus-ide.org/' + `
+                'Lazarus%20Windows%2032%20bits/Lazarus%204.8/' + `
+                'lazarus-4.8-fpc-3.2.2-win32.exe'
+              Hash = `
+                '81DA36A9AEAFEE55EAE29AAA636CCDB009F2BCEEE3215A87EC99F6F3F81B709E'
+              Root = Join-Path $env:RUNNER_TEMP 'lazarus-win32'
+              Cpu = 'i386-win32'
+            }
+          )
+
+          foreach ($item in $installers) {
+            $installer = Join-Path $env:RUNNER_TEMP $item.Name
+            Invoke-WebRequest -Uri $item.Url -OutFile $installer
+            $actualHash = (Get-FileHash -Algorithm SHA256 $installer).Hash
+            if ($actualHash -ne $item.Hash) {
+              throw "$($item.Name) checksum mismatch: $actualHash"
+            }
+
+            $install = Start-Process -FilePath $installer -ArgumentList @(
+              '/VERYSILENT'
+              '/SUPPRESSMSGBOXES'
+              '/NORESTART'
+              '/SP-'
+              "/DIR=$($item.Root)"
+            ) -Wait -PassThru
+            if ($install.ExitCode -ne 0) {
+              throw "$($item.Name) installer exited with $($install.ExitCode)"
+            }
+
+            $fpc = Join-Path $item.Root `
+              "fpc/3.2.2/bin/$($item.Cpu)/fpc.exe"
+            $lazbuild = Join-Path $item.Root 'lazbuild.exe'
+            if (-not (Test-Path $fpc) -or -not (Test-Path $lazbuild)) {
+              throw "Lazarus was not installed under $($item.Root)"
+            }
+            $version = (& $fpc '-iV').Trim()
+            if ($version -ne '3.2.2') {
+              throw "Expected $($item.Cpu) FPC 3.2.2, found $version"
+            }
+          }
+
+          $fpc64 = Join-Path $installers[0].Root `
+            'fpc/3.2.2/bin/x86_64-win64/fpc.exe'
+          $fpc386 = Join-Path $installers[1].Root `
+            'fpc/3.2.2/bin/i386-win32/fpc.exe'
+          $lazbuild64 = Join-Path $installers[0].Root 'lazbuild.exe'
+          $lazbuild386 = Join-Path $installers[1].Root 'lazbuild.exe'
+          @(
+            "FPC_WIN64=$fpc64"
+            "FPC_WIN32=$fpc386"
+            "LAZBUILD_WIN64=$lazbuild64"
+            "LAZBUILD_WIN32=$lazbuild386"
+          ) | Out-File `
+            -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Verify Free Pascal version
+        shell: pwsh
+        run: |
+          $version = (& $env:FPC_WIN64 '-iV').Trim()
+          Write-Host "Free Pascal version: $version"
+          if ($version -ne '3.2.2') {
+            throw "Expected FPC 3.2.2, found $version"
+          }
+
+      - name: Set up Python
+        uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38
+        with:
+          python-version: '3.13'
+
+      - name: Reproduce dense references, positions and allocations
+        shell: python
+        run: |
+          import json, os, pathlib, subprocess, statistics, sys
+          def run(*args):
+              r = subprocess.run([sys.executable,*args], capture_output=True,text=True)
+              if r.returncode:
+                  print("::error::"+(r.stdout+r.stderr)[-2250:].replace("\n"," | "))
+                  r.check_returncode()
+              return r.stdout
+          run('-m','pip','install','mpmath==1.3.0')
+          print(run('tools/generate_vector_reference.py','--check'))
+          dest=pathlib.Path('results')
+          dest.mkdir()
+          for case in ['win64','win32','early','middle','late']:
+              opts=['--checks-only','--dense'] if case.startswith('win') else ['--subnormal',case]
+              text=run('benchmarks/vector_study.py','--compiler',os.environ['FPC_WIN32' if case=='win32' else 'FPC_WIN64'],*opts)
+              (dest/(case+'.json')).write_text(text)
+              d=json.loads(text)
+              if case.startswith('win'):
+                  for p in ('checked','optimized'):
+                      rows=[d[p]['accuracy'][n] for n in ['sin','exp','ln','sqrt']]
+                      assert not any(r['failures'] for r in rows)
+                      print(f"::notice::{case} {p} {sum(r['count'] for r in rows)} cases, max scaled {max(r['scaled'] for r in rows)}, max tiny relative {max(r['tiny_relative'] for r in rows)}")
+              else:
+                  for size in ('1024','65536','1048576'):
+                      rows=[x[size] for x in d['runs']]
+                      assert all(r['resumed']['calls']==r['resumed']['peak']==0 for r in rows)
+                  print("::notice::"+case+" "+json.dumps({n:[round(r[n]['current']['median']/r[n]['resumed']['median'],5) for r in d['runs']] for n in d['runs'][0]}))
+      - name: Preserve numerical results
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: vector-boundaries
+          path: results
+          if-no-files-found: error
+      - name: Build and run Example 66 through a clean Lazarus package link
+        shell: pwsh
+        run: |
+          $pcp = Join-Path $env:RUNNER_TEMP 'profile'
+          $dir = Join-Path $env:RUNNER_TEMP 'consumer'
+          New-Item -ItemType Directory -Path $pcp,$dir | Out-Null
+          $pkg = (Resolve-Path packages/lazarus/mathlib_fp.lpk).Path
+          & $env:LAZBUILD_WIN64 "--pcp=$pcp" --add-package-link $pkg
+          if ($LASTEXITCODE -ne 0) { throw "package link failed" }
+          Copy-Item examples/66_vector_transforms.pas "$dir/VectorTransforms.lpr"
+          Set-Location $dir
+          @'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <CONFIG>
+            <ProjectOptions>
+              <Version Value="12"/>
+              <General><MainUnit Value="0"/><Title Value="VectorTransforms"/></General>
+              <RequiredPackages Count="1"><Item1><PackageName Value="mathlib_fp"/></Item1></RequiredPackages>
+              <Units Count="1"><Unit0><Filename Value="VectorTransforms.lpr"/><IsPartOfProject Value="True"/></Unit0></Units>
+            </ProjectOptions>
+            <CompilerOptions><Version Value="11"/><Target><Filename Value="VectorTransforms"/></Target></CompilerOptions>
+          </CONFIG>
+          '@ | Set-Content -Encoding utf8 VectorTransforms.lpi
+          & $env:LAZBUILD_WIN64 "--pcp=$pcp" --build-all VectorTransforms.lpi
+          if ($LASTEXITCODE -ne 0) { throw "consumer build failed" }
+          $result = @(& ./VectorTransforms.exe)
+          if ($LASTEXITCODE -ne 0) { throw "Vector example failed" }
+
+          if (($result -join '|') -cne 'Channel 2 power = 9.0 W|Channel 2 RMS voltage = 3.0 V|Channel 2 log power = 2.197225|Zero power rejected, previous report retained|Vector transforms: success') { throw 'Consumer mismatch' }
+          Write-Host "::notice::Clean Lazarus 4.8 consumer $result"

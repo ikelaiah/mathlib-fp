@@ -1493,13 +1493,15 @@ for a future review. The current MtxVec comparison has no timing results.
 
 ## Next release: 2.31.0 — Vector feasibility
 
-At 1,048,576 Double elements, a preallocated `AxpyInto` avoided two
-allocations and about 16 MiB of extra peak storage compared with allocating
-Scale then Add. The [diagnostic loops](../../benchmarks/vector-2.30.md#decision)
-suggest that input validation deserves investigation ahead of SIMD.
-Test error behavior and preserve the destination on failure before
-considering a replacement. The [proposal](../../tasks/spec-2.31.md) has
-no committed public names or release date.
+The [2.30 baseline](../../benchmarks/vector-2.30.md#decision) identified
+input validation as a large part of calibration time. The
+[2.31 feasibility study](../../benchmarks/vector-2.31.md) compares separate
+and paired scans, including a subnormal at the end of a channel. It also
+tests reusable log, exponential, square-root and bounded sine transforms.
+The development implementation adds [checked real transforms](../guides/domains/algebra.md#transform-real-vectors).
+[Example 66](../../examples/66_vector_transforms.pas) preserves the last
+good report when a sensor reads zero. See the [API contract](../../tasks/spec-2.31.md)
+for storage, failure behavior and the engineering checks still needed.
 
 ## Post-2.29 priority review
 

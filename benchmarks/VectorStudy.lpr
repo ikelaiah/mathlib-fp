@@ -97,7 +97,7 @@ begin
   Result := Tick - Start;
 end;
 
-procedure Measure(N: Integer; Late: Boolean);
+procedure Measure(N: Integer; Placement: string);
 var
   I, J, B: Integer;
   M, Last: TMethod;
@@ -116,10 +116,18 @@ begin
     Y[I] := (I mod 257 + 1) / 128.0;
   end;
   Last := High(M);
-  if Late then
+  if Placement <> '' then
   begin
-    { Exercise the worst placement for a valid exceptional value. }
-    PQWord(@Y[N - 1])^ := 1;
+    { Exercise the RTL suffix at different offsets without changing the
+      number of valid exceptional values. }
+    case Placement of
+      'early': I := 0;
+      'middle': I := N div 2;
+      'late': I := N - 1;
+    else
+      raise Exception.Create('unknown subnormal placement');
+    end;
+    PQWord(@Y[I])^ := 1;
     Last := ResumePass;
   end;
   for M := Low(M) to Last do
@@ -151,13 +159,20 @@ begin
 end;
 
 var
-  I: Integer;
+  I, First: Integer;
+  Placement: string;
 begin
   {$ifdef windows}
   if not QueryPerformanceFrequency(Frequency) then raise Exception.Create('frequency');
   {$else}
   Frequency := 1000000000;
   {$endif}
-  for I := 1 to ParamCount do
-    if ParamStr(I) <> 'late' then Measure(StrToInt(ParamStr(I)), ParamStr(1) = 'late');
+  Placement := '';
+  First := 1;
+  if (ParamStr(1) = 'early') or (ParamStr(1) = 'middle') or (ParamStr(1) = 'late') then
+  begin
+    Placement := ParamStr(1);
+    First := 2;
+  end;
+  for I := First to ParamCount do Measure(StrToInt(ParamStr(I)), Placement);
 end.

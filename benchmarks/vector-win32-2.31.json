@@ -1,0 +1,106 @@
+{
+  "cpu": "AMD64 Family 25 Model 1 Stepping 1, AuthenticAMD",
+  "system": "Windows-2025Server-10.0.26100-SP0",
+  "flags": [
+    "-B",
+    "-FcUTF8",
+    "-O3"
+  ],
+  "mpmath": "1.3.0",
+  "python": "3.13.17",
+  "fpc": "3.2.2",
+  "target": "i386",
+  "os": "win32",
+  "checked": {
+    "validation": [
+      "default cases=20480 traps=0 raw_diff=0 exp0_diff=0 nan_diff=0 guarded_diff=0",
+      "masked cases=20480 traps=0 raw_diff=0 exp0_diff=0 nan_diff=0 guarded_diff=0",
+      "trap-invalid cases=20480 traps=0 raw_diff=0 exp0_diff=0 nan_diff=0 guarded_diff=0",
+      "trap-denormal cases=20480 traps=0 raw_diff=0 exp0_diff=0 nan_diff=0 guarded_diff=0"
+    ],
+    "accuracy": {
+      "input_sha256": "1c8f4e5f887c0e3b50fd62e3e040d7fd665c38a28c9bdb43f58e66c0544a9a29",
+      "sin": {
+        "count": 2304,
+        "scaled": 9.773131346383089e-17,
+        "tiny_relative": 1.9513128030969658e-16,
+        "subnormal_ulp": 0.0,
+        "failures": 0
+      },
+      "exp": {
+        "count": 2946,
+        "scaled": 1.0345982216587062e-16,
+        "tiny_relative": 1.0642853534905598e-16,
+        "subnormal_ulp": 0.4999999999999928,
+        "failures": 0
+      },
+      "ln": {
+        "count": 307,
+        "scaled": 1.031394272329747e-16,
+        "tiny_relative": 5.551115123125783e-17,
+        "subnormal_ulp": 0.0,
+        "failures": 0
+      },
+      "sqrt": {
+        "count": 309,
+        "scaled": 1.1102230246251564e-16,
+        "tiny_relative": 8.865115929175827e-17,
+        "subnormal_ulp": 0.0,
+        "failures": 0
+      },
+      "plain_sin": {
+        "count": 2304,
+        "scaled": 1.149166606334953e-16,
+        "tiny_relative": 0.0947456475186701,
+        "subnormal_ulp": 0.0,
+        "failures": 318
+      }
+    }
+  },
+  "optimized": {
+    "validation": [
+      "default cases=20480 traps=0 raw_diff=0 exp0_diff=0 nan_diff=0 guarded_diff=0",
+      "masked cases=20480 traps=0 raw_diff=0 exp0_diff=0 nan_diff=0 guarded_diff=0",
+      "trap-invalid cases=20480 traps=0 raw_diff=0 exp0_diff=0 nan_diff=0 guarded_diff=0",
+      "trap-denormal cases=20480 traps=0 raw_diff=0 exp0_diff=0 nan_diff=0 guarded_diff=0"
+    ],
+    "accuracy": {
+      "input_sha256": "1c8f4e5f887c0e3b50fd62e3e040d7fd665c38a28c9bdb43f58e66c0544a9a29",
+      "sin": {
+        "count": 2304,
+        "scaled": 9.773131346383089e-17,
+        "tiny_relative": 1.9513128030969658e-16,
+        "subnormal_ulp": 0.0,
+        "failures": 0
+      },
+      "exp": {
+        "count": 2946,
+        "scaled": 1.0345982216587062e-16,
+        "tiny_relative": 1.0642853534905598e-16,
+        "subnormal_ulp": 0.4999999999999928,
+        "failures": 0
+      },
+      "ln": {
+        "count": 307,
+        "scaled": 1.031394272329747e-16,
+        "tiny_relative": 5.551115123125783e-17,
+        "subnormal_ulp": 0.0,
+        "failures": 0
+      },
+      "sqrt": {
+        "count": 309,
+        "scaled": 1.1102230246251564e-16,
+        "tiny_relative": 8.865115929175827e-17,
+        "subnormal_ulp": 0.0,
+        "failures": 0
+      },
+      "plain_sin": {
+        "count": 2304,
+        "scaled": 1.149166606334953e-16,
+        "tiny_relative": 0.0947456475186701,
+        "subnormal_ulp": 0.0,
+        "failures": 318
+      }
+    }
+  }
+}
