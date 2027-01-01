@@ -24,14 +24,17 @@ def bits(x):
     return int.from_bytes(struct.pack(">d", x), "big")
 
 
-def inputs():
+def inputs(dense=False):
     small = [0., -0., math.ulp(0.), math.nextafter(sys.float_info.min, 0.),
              sys.float_info.min, 1e-280, 1e-100, 1e-18, .125, .5, 1., 2., 10.]
     positive = small[2:] + [math.ldexp(1.125, i) for i in range(-1022, 1024, 7)]
     positive += [sys.float_info.max, math.nextafter(1., 0.), math.nextafter(1., 2.)]
+    if dense:
+        positive.extend(math.ldexp(m, e) for m in (1., 1.5, 1.875)
+                        for e in range(-1074, 1024))
     sine = small + [math.pi * k for k in (1, 2, 100, 10000)] + [65536.]
     sine += [i * 127.999 for i in range(513)]
-    for k in range(1, 20861, 101):
+    for k in range(1, 20861, 1 if dense else 101):
         x = float(mp.pi * k)
         sine.extend((math.nextafter(x, 0.), x, math.nextafter(x, math.inf)))
     exp = small + [i * 0.5 for i in range(-1500, 1420)]
@@ -45,9 +48,9 @@ def inputs():
             positive, [0., -0., *positive], sine)
 
 
-def accuracy(exe):
+def accuracy(exe, dense=False):
     mp.mp.dps = 90
-    grid = inputs()
+    grid = inputs(dense)
     cases = "".join(f"{op} {bits(x)}\n" for op, xs in enumerate(grid) for x in xs)
     output = subprocess.check_output([exe, "samples"], text=True, input=cases)
     results = iter(output.splitlines())
@@ -85,9 +88,9 @@ def accuracy(exe):
     return report
 
 
-def measure(exe, late):
+def measure(exe, placement):
     rows = {str(n): {} for n in SIZES}
-    cmd = [exe, "late"] if late else [exe]
+    cmd = [exe, placement] if placement else [exe]
     out = subprocess.check_output([*cmd, *map(str, SIZES)], text=True)
     for line in out.splitlines():
         n, method, *fields = line.split()
@@ -97,7 +100,7 @@ def measure(exe, late):
             raise ValueError(line)
         entry["ns"].append(round(ticks * 1e9 / (hz * reps * int(n)), 5))
     for row in rows.values():
-        if set(row) != set(METHODS[:4] if late else METHODS) or any(len(v["ns"]) != 6 for v in row.values()):
+        if set(row) != set(METHODS[:4] if placement else METHODS) or any(len(v["ns"]) != 6 for v in row.values()):
             raise ValueError("missing samples")
         for sample in row.values():
             sample["median"] = statistics.median(sample["ns"])
@@ -119,7 +122,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--compiler", default="fpc")
     parser.add_argument("--checks-only", action="store_true")
-    parser.add_argument("--late-subnormal", action="store_true",
+    parser.add_argument("--dense", action="store_true",
+                        help="sweep every multiple of pi in range and all binary64 exponents")
+    stress = parser.add_mutually_exclusive_group()
+    stress.add_argument("--subnormal", choices=("early", "middle", "late"))
+    stress.add_argument("--late-subnormal", action="store_true",
                         help="time only calibration with a subnormal at the end of Y")
     args = parser.parse_args()
     cpu = platform.processor()
@@ -146,11 +153,13 @@ def main():
             result.check_returncode()
             checks = build("VectorChecks", *extra)
             subprocess.run([checks], stdout=sys.stderr, check=True)
-            report[profile] = dict(validation=scans, accuracy=accuracy(checks))
+            report[profile] = dict(validation=scans, accuracy=accuracy(checks, args.dense))
         if not args.checks_only:
             study = build("VectorStudy")
-            report["late_subnormal"] = args.late_subnormal
-            report["runs"] = [measure(study, args.late_subnormal) for _ in range(3)]
+            placement = "late" if args.late_subnormal else args.subnormal
+            report["late_subnormal"] = placement == "late"
+            report["subnormal"] = placement
+            report["runs"] = [measure(study, placement) for _ in range(3)]
             summary(report["runs"])
     print(json.dumps(report, indent=2))
 

@@ -13,6 +13,8 @@ type
   private
     procedure Reject(Apply: TInto; const X: TRealVector; var D: TRealVector);
   published
+    procedure TestReferenceGrid;
+    procedure TestExceptionalPairs;
     procedure TestCalibrationReport;
     procedure TestStorageAndEmpty;
     procedure TestNonFiniteAndDomainErrors;
@@ -41,6 +43,63 @@ begin
   AssertEquals('length preserved', Length(Saved), Length(D));
   if Length(D) > 0 then
     AssertTrue('no partial writes', CompareMem(@D[0], @Saved[0], Length(D)*SizeOf(Double)));
+end;
+
+procedure TTestVectorTransforms.TestReferenceGrid;
+  procedure Check(Apply: TInto; Input, Expected: QWord);
+  const
+    Magnitude = QWord($7fffffffffffffff);
+    MinNormal = QWord($0010000000000000);
+  var
+    X: TRealVector;
+    Y: Double;
+    Actual: QWord;
+    LabelText: string;
+  begin
+    SetLength(X, 1);
+    Move(Input, X[0], SizeOf(Input));
+    Move(Expected, Y, SizeOf(Y));
+    Apply(X, X);
+    Move(X[0], Actual, SizeOf(Actual));
+    LabelText := 'input ' + IntToHex(Input, 16);
+    AssertTrue(LabelText, not (IsNan(X[0]) or IsInfinite(X[0])));
+    if (Expected and Magnitude) = 0 then
+      AssertTrue(LabelText, Actual = Expected)
+    else if (Expected and Magnitude) < MinNormal then
+      AssertTrue(LabelText, (Actual >= Expected - 1) and (Actual <= Expected + 1))
+    else if Abs(Y) < 1e-12 then
+      AssertTrue(LabelText, Abs((X[0] - Y) / Y) <= 2e-12)
+    else
+      AssertTrue(LabelText, Abs(X[0] - Y) <= 2e-12 * Max(1.0, Abs(Y)));
+  end;
+begin
+  {$I VectorTransformFixtures.inc}
+end;
+
+procedure TTestVectorTransforms.TestExceptionalPairs;
+var
+  X, Y, D: TRealVector;
+  I: Integer;
+begin
+  X := TRealVector.Create(1, 2, 3, 4, 5);
+  Y := TRealVector.Create(0, 0, 0, 0, 0);
+  for I := 0 to High(Y) do
+  begin
+    PQWord(@Y[I])^ := 1;
+    TVectorKit.AxpyInto(1.5, X, Y, D);
+    AssertEquals(7.5, D[4], 0);
+    Y[4] := Infinity;
+    try
+      TVectorKit.AxpyInto(1.0, X, Y, D);
+      Fail('accepted invalid Y suffix');
+    except
+      on E: EVectorError do
+        AssertEquals('AxpyInto: vector values must be finite.', E.Message);
+    end;
+    AssertEquals(1.5, D[0], 0);
+    Y[I] := 0;
+    Y[4] := 0;
+  end;
 end;
 
 procedure TTestVectorTransforms.TestCalibrationReport;

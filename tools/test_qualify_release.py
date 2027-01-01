@@ -34,6 +34,8 @@ class ArrayGateTests(unittest.TestCase):
                         "axis-permutation-mutations"]),
             ("2.29.0", ["ndarray-mutations", "array-reduction-mutations",
                         "axis-permutation-mutations", "multi-axis-mutations"]),
+            ("2.31.0", ["ndarray-mutations", "array-reduction-mutations",
+                        "axis-permutation-mutations", "multi-axis-mutations", "vector-mutations"]),
         ):
             with self.subTest(release=release):
                 gate = MagicMock(work=Path("build-temp"))
