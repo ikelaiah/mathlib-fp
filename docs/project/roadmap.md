@@ -1493,7 +1493,7 @@ steady-state allocations for operations documented as allocation-free.
 Investigate repeatable same-host regressions over 5%. These are objectives
 for a future review. The current MtxVec comparison has no timing results.
 
-## Previous published stable release: 2.31.0 — Reusable real vectors
+## Previous release: 2.31.0 — Reusable real vectors
 
 The [2.30 baseline](../../benchmarks/vector-2.30.md#decision) identified
 input validation as a large part of calibration time. The
@@ -1506,7 +1506,7 @@ good report when a sensor reads zero. See the [API contract](../../tasks/spec-2.
 for storage and failure behavior and the [qualification report](../releases/2.31.0/qualification.md)
 for accuracy and performance evidence.
 
-## Release candidate target: 2.32.0 — Strided channel views
+## Previous release: 2.32.0 — Strided channel views
 
 [Example 67](../../examples/67_strided_channels.pas) reads a single sensor
 without copying the channel. The [study](../../benchmarks/channel-2.32.md)

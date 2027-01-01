@@ -2,7 +2,7 @@
 
 Release notes, qualification records, audits, manifests, and machine-readable evidence are grouped by release.
 
-## 2.32.0 — release candidate
+## 2.32.0 — current stable release
 
 - [Release notes](2.32.0/release-notes.md) and [review notes](2.32.0/pr-notes.md)
 - [Qualification](2.32.0/qualification.md) and [channel workflow](2.32.0/workflow-qualification.md)
@@ -10,7 +10,7 @@ Release notes, qualification records, audits, manifests, and machine-readable ev
 - [Numerical catalogue](2.32.0/numerical-evidence.json) and [provenance](2.32.0/numerical-evidence-provenance.md)
 - [Performance contract](2.32.0/performance-evidence.json) and [channel study](../../benchmarks/channel-2.32.md)
 
-## 2.31.0 — current stable release
+## 2.31.0 — Reusable real vectors
 
 - [Release notes](2.31.0/release-notes.md) and [review notes](2.31.0/pr-notes.md)
 - [Qualification](2.31.0/qualification.md) and [log-power workflow](2.31.0/workflow-qualification.md)
