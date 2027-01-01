@@ -339,6 +339,57 @@ of their inputs as the destination. Inputs must be finite and paired vectors
 must have equal length; empty-vector sums, dots, and norms are zero, while
 `Mean`, `Min`, `Max`, and zero-vector normalization raise `EVectorError`.
 
+### Read interleaved channels
+
+A recording with three sensors stores one frame as `[left, middle, right]`.
+Use `TRealVectorView.Channel` to read one sensor without allocating a
+second array. The channel index starts at zero. Import `AlgebraLib.Vectors`
+or `AlgebraLib.VectorKernels`.
+
+```pascal
+program SensorMean;
+{$mode objfpc}{$H+}
+uses AlgebraLib.Vectors;
+var
+  Recording: TRealVector;
+  Middle: TRealVectorView;
+begin
+  Recording := TRealVector.Create(10, 3, 20, 11, 5, 21);
+  Middle := TRealVectorView.Channel(Recording, 1, 3);
+  WriteLn('Mean = ', Middle.Mean:0:1);
+end.
+```
+
+```text
+Mean = 4.0
+```
+
+Use `Slice(Recording, 4, 2, -3)` to read that channel backwards, starting
+at flat index four. `Count` is the number of samples. `At(0)` returns five
+for the reversed slice. The stride counts elements. It must be nonzero,
+and both ends must fit. `Channel` requires a positive frame width, a
+valid channel number and complete frames.
+
+A view keeps the allocation alive. Assigning `nil` to `Recording` or
+resizing it leaves the view on the original allocation. Changing an element
+through a shared array changes what the view reads. Synchronize writers.
+A short selection can retain a large recording. Use `ToVector` to take a
+snapshot, then release all views with `Default(TRealVectorView)` or let
+them go out of scope.
+
+`Sum`, `Mean` and `Norm2` read only the selected samples. Empty views have
+zero sum and norm. `Mean` requires at least one sample. Numeric operations
+reject nonfinite selected values. `CopyInto` preserves the original bits.
+`ScaleInto` checks all samples and the finite factor before writing.
+Both procedures reuse an independent buffer of the right size and raise
+`EVectorError` if it shares the view's backing array. Other aliases to the
+output observe writes. Use [Example 67](../../../examples/67_strided_channels.pas)
+for a complete report.
+
+For repeated passes over widely spaced samples, measure the cost of
+gathering once. The [channel study](../../../benchmarks/channel-2.32.md)
+shows when copying can pay for itself.
+
 ### Transform real vectors
 
 Version 2.31.0 adds four elementwise operations for contiguous

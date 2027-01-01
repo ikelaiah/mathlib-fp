@@ -79,6 +79,7 @@ closest to your project. For a shorter task-first route, use the
 | [`64_reorder_trials.pas`](64_reorder_trials.pas) | AlgebraLib | [Reorder array axes](../docs/guides/domains/algebra.md#reorder-array-axes) for a trial matrix (2.28.0) |
 | [`65_channel_statistics.pas`](65_channel_statistics.pas) | AlgebraLib | [Reduce multiple axes](../docs/guides/domains/algebra.md#reduce-multiple-axes) to estimate channel means and spread across trials (2.29.0) |
 | [`66_vector_transforms.pas`](66_vector_transforms.pas) | AlgebraLib | [Calibrate power readings](../docs/guides/domains/algebra.md#transform-real-vectors) and keep the previous log report on invalid input |
+| [`67_strided_channels.pas`](67_strided_channels.pas) | AlgebraLib | [Read the middle sensor](../docs/guides/domains/algebra.md#read-interleaved-channels) and scale its readings into a reusable buffer |
 
 ## Build and run
 

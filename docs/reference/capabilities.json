@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "release": "2.31.0",
+  "release": "2.32.0",
   "support_matrix": "docs/project/support.md",
   "portability_evidence": "docs/releases/1.9.6/portability-evidence.json",
   "migration_rehearsal": "docs/releases/1.9.7/migration-rehearsal.json",
@@ -9,6 +9,20 @@
   "provenance_audit": "docs/releases/1.9.9/provenance-audit.json",
   "api_snapshot_final": "docs/releases/1.9.9/api-snapshot-final.json",
   "capabilities": [
+    {
+      "family": "real_vector_views",
+      "unit": "AlgebraLib.VectorKernels",
+      "entry_points": ["TRealVectorView.Slice", "TRealVectorView.Channel", "TRealVectorView.At", "TRealVectorView.Count", "TRealVectorView.CopyInto", "TRealVectorView.ToVector", "TRealVectorView.Sum", "TRealVectorView.Mean", "TRealVectorView.Norm2", "TRealVectorView.ScaleInto"],
+      "maturity": "stable",
+      "scalars": ["double"],
+      "shapes": ["strided vector"],
+      "complexity": "Constant-time selection, linear reductions with constant extra space",
+      "accuracy": "Compensated sums and scaled Euclidean norms in selection order",
+      "docs": "docs/guides/domains/algebra.md",
+      "tests": "tests/TestVectorViews.pas",
+      "example": "examples/67_strided_channels.pas",
+      "limitations": ["read-only", "nonzero stride", "separate output storage", "retains the backing array"]
+    },
     {
       "family": "real_vector_transforms",
       "unit": "AlgebraLib.VectorKernels",
