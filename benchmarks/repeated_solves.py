@@ -51,7 +51,7 @@ def analyze(path):
         for phase in PHASES:
             ratios[phase] = []
             for r in RUNS:
-                old, new = (data[r, *case, phase, v] for v in ("control", "trial"))
+                old, new = (data[(r, *case, phase, v)] for v in ("control", "trial"))
                 if phase == "retained" and (new[1] > old[1] or new[2] > old[2]):
                     raise ValueError(f"Extra retained-solve memory {case}")
                 ratios[phase].append(old[0] / new[0])

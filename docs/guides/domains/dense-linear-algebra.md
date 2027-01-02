@@ -60,6 +60,30 @@ spectral APIs described below. LDLT, update/downdate, public workspace,
 parallel/SIMD factorizations, GPU, and external BLAS/LAPACK paths remain unsupported. The
 compatibility `IMatrix` methods do not change the typed API contracts.
 
+## Solve repeated systems
+
+When `A` stays fixed, create the factor once outside the loop. Use
+`FactorCholesky(A)` for a symmetric positive-definite matrix and
+`FactorLU(A)` for a general nonsingular square matrix. Rebuild the
+factor if the coefficients change. It owns a snapshot of the old values.
+
+[Example 69](../../../examples/69_repeated_solves.pas) solves for the
+displacements of two coupled springs. The first two loads occupy columns
+of one matrix. A later load arrives separately and uses the same factor.
+Each call returns independent storage, so keeping an earlier answer is safe.
+
+For LU, inspect `IsIllConditioned` before relying on a solution. The
+convenience function `Solve(A, B)` rejects a flagged system. Calling the
+factor directly leaves that decision to you. `SolveWithInfo` reports
+backward error. A small value can still accompany substantial solution
+error when nearly dependent equations amplify small changes in the data.
+
+The [2.35 development study](../../../benchmarks/repeated-solves-2.35.md)
+separates setup from repeated solves. Its optimized path uses contiguous
+Double factor and result storage on Linux x86-64 and Win64. The original
+right-hand side can be a view. Other scalar types, targets and strided
+result storage use the indexed algorithm.
+
 ## Common contracts
 
 All indices and shapes use zero-based `SizeInt`. Inputs must be finite.

@@ -1,8 +1,13 @@
 # 2.35.0 release checklist
 
 - [x] Review existing factor reuse and fix the [study protocol](spec-2.35.md).
-- [ ] Compare baseline and prototype costs, memory and numerical results.
-- [ ] Decide on API scope and implement the supported cases.
-- [ ] Verify parity, diagnostics, failure handling and platform coverage.
-- [ ] Update usage guidance, comparison, examples and release documentation.
+- [x] Compare [baseline and prototype costs](../benchmarks/repeated-solves-2.35.md),
+  allocations, scaled residuals and sensitivity.
+- [x] Optimize Double substitution on Linux x86-64 and Win64 behind the
+  existing LU and Cholesky factor interfaces. Retain the indexed fallback.
+- [x] Verify [integrated performance](https://github.com/ikelaiah/mathlib-fp/actions/runs/53253053412),
+  rounding parity, diagnostics, failure recovery and independent results.
+- [x] Add [Example 69](../examples/69_repeated_solves.pas), usage guidance
+  and a [comparison note](../docs/guides/topics/comparison.md).
+- [ ] Prepare 2.35.0 release metadata, versioned documentation and banner.
 - [ ] Qualify clean archives, review evidence and follow [RELEASING.md](../RELEASING.md).

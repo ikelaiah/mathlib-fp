@@ -1535,6 +1535,11 @@ Measure factorization separately from repeated right-hand sides. Compare
 scaled residuals and sensitivity to conditioning. Check rectangular
 products and memory reuse before choosing an API change.
 
+The [repeated solve study](../../benchmarks/repeated-solves-2.35.md)
+supports improving Double substitution behind the existing factor
+interfaces. [Example 69](../../examples/69_repeated_solves.pas) shows how
+to reuse one factor. See the [milestone checklist](../../tasks/todo-2.35.md).
+
 ## Post-2.29 priority review
 
 The 2026-12-31 review used [v2.29.0](https://github.com/ikelaiah/mathlib-fp/releases/tag/v2.29.0)
