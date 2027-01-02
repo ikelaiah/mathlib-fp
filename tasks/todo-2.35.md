@@ -9,5 +9,5 @@
   rounding parity, diagnostics, failure recovery and independent results.
 - [x] Add [Example 69](../examples/69_repeated_solves.pas), usage guidance
   and a [comparison note](../docs/guides/topics/comparison.md).
-- [ ] Prepare 2.35.0 release metadata, versioned documentation and banner.
+- [x] Prepare 2.35.0 release metadata, versioned documentation and banner.
 - [ ] Qualify clean archives, review evidence and follow [RELEASING.md](../RELEASING.md).

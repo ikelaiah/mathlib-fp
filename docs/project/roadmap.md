@@ -223,7 +223,8 @@ vector arithmetic is new public API and belongs to 1.4.0.
 | 2.32.0 | Strided real channels | Reduce one sensor directly and choose when to gather |
 | 2.33.0 | Opt-in AVX2 products | Process four Double columns with CPU and OS checks |
 | 2.34.0 | Reusable Double workers | Keep helpers across synchronous matrix products |
-| 2.35–2.39 (proposed) | [Performance and productivity](#priorities-for-230-through-30) | Test complete numerical workflows against named baselines |
+| 2.35.0 | Repeated linear solves | Speed up Double LU and Cholesky substitution without changing the API |
+| 2.36–2.39 (proposed) | [Performance and productivity](#priorities-for-230-through-30) | Test complete numerical workflows against named baselines |
 | 3.0.0 (unassigned major gate) | Compatibility review | A deliberate API migration only where previously announced breaking changes are still needed |
 
 The 2.1 and 2.2 scopes shipped in 2.2.0, stiff integration shipped in 2.3.0,
@@ -1477,7 +1478,7 @@ A correctness issue can take precedence over any row.
 | 2.39 | Reduce the time from download to a correct result | Compile equivalent Pascal recipes, document units and ownership, measure temporaries, rehearse migration and clean Lazarus installation |
 | 3.0 review | Decide whether an incompatible change is warranted | [Migration gate](#unassigned-major-gate-300-compatibility-and-integrated-workflows), workflow evidence and a public review of remaining gaps |
 
-The 2.35–2.39 studies are proposals. Reorder or split them as evidence
+The 2.36–2.39 studies are proposals. Reorder or split them as evidence
 changes. Continue compatible 2.x releases if a major change has no
 justification. GPU execution and a visualization companion remain outside
 the core schedule. No release date or broad performance claim follows
@@ -1523,22 +1524,25 @@ retain compensation and fall back to SSE2 or Pascal. See
 [qualified builds](../releases/2.33.0/qualification.md) and
 [public call timings](../../benchmarks/avx2-integrated-2.33.md).
 
-## Previous release: 2.34.0 — Reusable Double workers
+## Previous published stable release: 2.34.0 — Reusable Double workers
 
 [Caller-owned teams](../guides/domains/portable-performance.md#reuse-workers-for-double-products)
 reuse helpers for repeated Double products. [Batch timings](../../benchmarks/worker-batches-2.34.md)
 include setup and shutdown. Worker reuse remains opt-in.
 
-## Next release: 2.35.0 — Repeated linear solves
+## Release candidate target: 2.35.0 — Repeated linear solves
 
-Measure factorization separately from repeated right-hand sides. Compare
-scaled residuals and sensitivity to conditioning. Check rectangular
-products and memory reuse before choosing an API change.
+[LU and Cholesky solves](../guides/domains/dense-linear-algebra.md#solve-repeated-systems)
+use contiguous Double storage during substitution on Linux x86-64 and
+Win64. See [timings and accuracy](../../benchmarks/repeated-solves-2.35.md),
+[Example 69](../../examples/69_repeated_solves.pas) and the
+[milestone checklist](../../tasks/todo-2.35.md).
 
-The [repeated solve study](../../benchmarks/repeated-solves-2.35.md)
-supports improving Double substitution behind the existing factor
-interfaces. [Example 69](../../examples/69_repeated_solves.pas) shows how
-to reuse one factor. See the [milestone checklist](../../tasks/todo-2.35.md).
+## Next release: 2.36.0 — Complex spectra and matrices
+
+Test a spectrum-to-matrix workflow against independent fixtures. Check
+conjugation, branch cuts, signed zeros and real/complex conversion before
+choosing any API changes.
 
 ## Post-2.29 priority review
 

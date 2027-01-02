@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      width="1280" height="400" viewBox="0 0 1280 400" role="img" aria-labelledby="title desc">
   <!-- For each release edit title, version, headline and subtitle. Keep desc in sync with the illustration. -->
-  <title id="title">mathlib-fp v2.34.0 — One team. Many products.</title>
-  <desc id="desc">Four worker lanes process successive Double matrix products without restarting.</desc>
+  <title id="title">mathlib-fp v2.35.0 — Factor once. Solve often.</title>
+  <desc id="desc">One coefficient matrix times three displacement columns gives the three loads from Example 69.</desc>
   <defs>
     <linearGradient id="background" x2="1" y2=".5">
       <stop stop-color="#111c33"/><stop offset=".55" stop-color="#08142a"/><stop offset="1" stop-color="#10274a"/>
@@ -13,15 +13,6 @@
     <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
       <path d="M25 0H0V25" fill="none" stroke="#8ba3c7" opacity=".16"/>
     </pattern>
-    <g id="lane">
-      <circle cx="0" cy="0" r="10"/>
-      <path d="M18 0H428" stroke="currentColor" stroke-opacity=".55" stroke-width="2"/>
-      <rect x="44" y="-15" width="100" height="30" rx="6"/>
-      <rect x="180" y="-15" width="100" height="30" rx="6"/>
-      <rect x="316" y="-15" width="100" height="30" rx="6"/>
-      <path d="M69 -15v30 M94 -15v30 M119 -15v30 M205 -15v30 M230 -15v30 M255 -15v30 M341 -15v30 M366 -15v30 M391 -15v30" stroke="#0c2443" stroke-width="3"/>
-      <path d="M427 -6l7 6-7 6" stroke="currentColor" stroke-width="3" fill="none"/>
-    </g>
   </defs>
 
   <rect width="1280" height="400" rx="26" fill="url(#background)"/>
@@ -32,20 +23,43 @@
     <text x="106" y="171" font-family="Liberation Serif, serif" font-size="68" font-style="italic" font-weight="bold" text-anchor="middle">m</text>
     <text x="167" y="178" font-size="66" font-weight="bold" letter-spacing="-4">mathlib<tspan fill="#67e8f9">-fp</tspan></text>
     <rect x="543" y="132" width="128" height="45" rx="22.5" fill="#123258" stroke="#478fde" stroke-width="1.5"/>
-    <text id="version" x="607" y="162" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="bold" fill="#adebff">v2.34.0</text>
-    <text id="headline" x="62" y="280" font-size="43" font-weight="bold" letter-spacing="-1.5">One team. Many products.</text>
-    <text id="subtitle" x="64" y="334" font-size="28" fill="#b5d1f3">Reusable workers for Double matrices</text>
+    <text id="version" x="607" y="162" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="bold" fill="#adebff">v2.35.0</text>
+    <text id="headline" x="62" y="280" font-size="43" font-weight="bold" letter-spacing="-1.5">Factor once. Solve often.</text>
+    <text id="subtitle" x="64" y="334" font-size="28" fill="#b5d1f3">Faster Double LU and Cholesky solves</text>
   </g>
 
-  <g id="illustration" transform="translate(767 143)">
-    <g font-family="DejaVu Sans Mono, monospace" font-size="21" font-weight="bold" text-anchor="middle" fill="#c1dcff">
-      <text x="94" y="-50">01</text>
-      <text x="230" y="-50">02</text>
-      <text x="366" y="-50">03</text>
+  <g id="illustration" font-family="DejaVu Sans Mono, monospace"
+     font-size="26" text-anchor="middle" fill="#f8fafc">
+    <g font-size="29" font-weight="bold">
+      <text x="804" y="115" fill="#67e8f9">A</text>
+      <text x="989" y="115" fill="#8bb9ff">X</text>
+      <text x="1180" y="115" fill="#64ffce">B</text>
     </g>
-    <use xlink:href="#lane" color="#67e8f9" fill="#67e8f9"/>
-    <use xlink:href="#lane" y="47" color="#54bbff" fill="#54bbff"/>
-    <use xlink:href="#lane" y="94" color="#578fff" fill="#578fff"/>
-    <use xlink:href="#lane" y="141" color="#64ffce" fill="#64ffce"/>
+    <path d="M757 149h-9v107h9 M851 149h9v107h-9" stroke="#67e8f9" stroke-width="3" fill="none"/>
+    <path d="M927 149h-9v107h9 M1051 149h9v107h-9" stroke="#8bb9ff" stroke-width="3" fill="none"/>
+    <path d="M1118 149h-9v107h9 M1242 149h9v107h-9" stroke="#64ffce" stroke-width="3" fill="none"/>
+    <rect x="757" y="155" width="94" height="95" rx="9" fill="#67e8f9" opacity=".12"/>
+    <text x="780" y="191">4</text><text x="828" y="191">1</text>
+    <text x="780" y="234">1</text><text x="828" y="234">3</text>
+    <text x="889" y="213" font-size="32" fill="#adcaef">×</text>
+    <text x="1084" y="213" font-size="32" fill="#adcaef">=</text>
+    <rect x="925" y="155" width="40" height="95" rx="7" fill="#8bb9ff" opacity=".14"/>
+    <text x="945" y="191">1</text><text x="945" y="234">2</text>
+    <circle cx="945" cy="282" r="5" fill="#8bb9ff"/>
+    <rect x="969" y="155" width="40" height="95" rx="7" fill="#67e8f9" opacity=".14"/>
+    <text x="989" y="191">1</text><text x="989" y="234">-2</text>
+    <circle cx="989" cy="282" r="5" fill="#67e8f9"/>
+    <rect x="1013" y="155" width="40" height="95" rx="7" fill="#64ffce" opacity=".14"/>
+    <text x="1033" y="191">2</text><text x="1033" y="234">1</text>
+    <circle cx="1033" cy="282" r="5" fill="#64ffce"/>
+    <rect x="1116" y="155" width="40" height="95" rx="7" fill="#8bb9ff" opacity=".14"/>
+    <text x="1136" y="191">6</text><text x="1136" y="234">7</text>
+    <circle cx="1136" cy="282" r="5" fill="#8bb9ff"/>
+    <rect x="1160" y="155" width="40" height="95" rx="7" fill="#67e8f9" opacity=".14"/>
+    <text x="1180" y="191">2</text><text x="1180" y="234">-5</text>
+    <circle cx="1180" cy="282" r="5" fill="#67e8f9"/>
+    <rect x="1204" y="155" width="40" height="95" rx="7" fill="#64ffce" opacity=".14"/>
+    <text x="1224" y="191">9</text><text x="1224" y="234">5</text>
+    <circle cx="1224" cy="282" r="5" fill="#64ffce"/>
   </g>
 </svg>

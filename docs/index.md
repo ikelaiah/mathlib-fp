@@ -39,7 +39,11 @@ with reusable destinations and faster channel calibration.
 [Version 2.34.0](releases/2.34.0/release-notes.md) adds
 [reusable Double workers](guides/domains/portable-performance.md#reuse-workers-for-double-products).
 
-Consult the [2.34.0 API reference](reference/api/reference-2.34.0.md),
+The [2.35.0 candidate](releases/2.35.0/release-notes.md) speeds up
+[repeated Double solves](guides/domains/dense-linear-algebra.md#solve-repeated-systems)
+with LU and Cholesky factors.
+
+Consult the [2.35.0 API reference](reference/api/reference-2.35.0.md),
 [capability inventory](reference/capabilities.md),
 [support matrix](project/support.md), and
 [API conventions](reference/api/conventions-2.0.md).

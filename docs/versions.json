@@ -1,11 +1,15 @@
 {
   "schema_version": 1,
-  "current": "2.34.0",
-  "api_baseline": "2.34.0",
-  "release_state": "stable",
+  "current": "2.35.0",
+  "api_baseline": "2.35.0",
+  "release_state": "candidate",
   "site_url": "https://ikelaiah.github.io/mathlib-fp",
   "repository_url": "https://github.com/ikelaiah/mathlib-fp",
   "versions": [
+    {
+      "release": "2.35.0",
+      "source_ref": "release/2.35.0"
+    },
     {
       "release": "2.34.0",
       "source_ref": "v2.34.0"
@@ -198,5 +202,6 @@
       "release": "1.9.0",
       "source_ref": "v1.9.0"
     }
-  ]
+  ],
+  "published_stable": "2.34.0"
 }

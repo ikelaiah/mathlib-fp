@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [2.35.0] - Release candidate
+
 ### Changed
 
 - Accelerate substitution in dense Double LU and Cholesky solves on Linux

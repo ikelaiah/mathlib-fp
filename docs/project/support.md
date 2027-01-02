@@ -1,5 +1,13 @@
 # Supported platform matrix
 
+## Version 2.35.0 release candidate
+
+[Repeated linear solves](../guides/domains/dense-linear-algebra.md#solve-repeated-systems)
+use direct indexing for contiguous Double factor and result storage on
+Linux x86-64 and Win64. No compiler option is required. Win32, other
+scalar types and noncontiguous result storage retain indexed substitution.
+See the [qualification record](../releases/2.35.0/qualification.md).
+
 ## Version 2.34.0 support for reusable Double workers
 
 [Reusable Double workers](../guides/domains/portable-performance.md#reuse-workers-for-double-products)

@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://www.freepascal.org/"><img alt="Free Pascal 3.2.2+" src="https://img.shields.io/badge/Free%20Pascal-3.2.2+-blue.svg"></a>
   <a href="https://www.lazarus-ide.org/"><img alt="Lazarus 4.8+" src="https://img.shields.io/badge/Lazarus-4.8+-blue.svg"></a>
-  <img alt="Version 2.34.0" src="https://img.shields.io/badge/version-2.34.0-brightgreen.svg">
+  <img alt="Version 2.35.0 release candidate" src="https://img.shields.io/badge/version-2.35.0--rc-blue.svg">
   <a href="https://github.com/ikelaiah/mathlib-fp/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/ikelaiah/mathlib-fp/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE.md"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-yellow.svg"></a>
   <a href="https://ikelaiah.github.io/fp-toolkit/"><img alt="Part of FP Toolkit" src="https://img.shields.io/badge/part%20of-FP%20Toolkit-1D3EC2.svg"></a>
@@ -27,11 +27,11 @@
   release-qualified automated suite.
 
 > [!NOTE]
-> **New in 2.34.0** — Keep a [Double worker team](docs/guides/domains/portable-performance.md#reuse-workers-for-double-products)
-> across repeated matrix products. See [Example 68](examples/68_reuse_workers.pas),
-> [batch timings](benchmarks/worker-batches-2.34.md), the
-> [library comparison](docs/guides/topics/comparison.md) and
-> [release notes](docs/releases/2.34.0/release-notes.md).
+> **2.35.0 release candidate** on `release/2.35.0` speeds up
+> [repeated Double solves](docs/guides/domains/dense-linear-algebra.md#solve-repeated-systems).
+> See [Example 69](examples/69_repeated_solves.pas) and the
+> [candidate notes](docs/releases/2.35.0/release-notes.md).
+> Downloads below refer to stable **2.34.0**.
 
 ## 🚀 Quick start
 

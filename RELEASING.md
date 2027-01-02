@@ -25,6 +25,11 @@ Use this checklist for every mathlib-fp release.
   timing movements without treating machine-specific timings as hard limits.
 - [ ] Confirm the Lazarus package and complete test suite compile and pass for
   both Win64 and Win32.
+- [ ] From 2.35.0, check `repeated-solve-evidence` and the three loads in
+  [Example 69](examples/69_repeated_solves.pas) on both clean archives.
+  Review [paired solve timings](benchmarks/repeated-solves-2.35.md),
+  peak memory, scaled residuals and sensitivity separately. The benchmark
+  needs a checkout containing the v2.34.0 tag.
 - [ ] From 2.34.0, verify `team-evidence`, the partial-startup check and
   five detected faults in `team-mutations`. Inspect [batch evidence](benchmarks/worker-batches-2.34.md)
   against tuned controls and confirm serial fallback on Unix without `cthreads`.
@@ -273,6 +278,8 @@ lazbuild --build-all packages/lazarus/mathlib_fp.lpk
   published archives and check the tagged axis permutation fault results.
 - [ ] From 2.29.0, verify [Example 65](examples/65_channel_statistics.pas)
   in both published archives and inspect the tagged multi-axis fault results.
+- [ ] From 2.35.0, run [Example 69](examples/69_repeated_solves.pas)
+  from the source archives and through the Lazarus package link.
 - [ ] From 2.34.0, run [Example 68](examples/68_reuse_workers.pas) from both
   downloads and with a clean Lazarus profile. Verify the last reading is 1024.
 - [ ] From 2.33.0, rebuild [Example 52](examples/52_parallel_multiply.pas)

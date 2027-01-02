@@ -800,6 +800,9 @@ def main() -> int:
                 "--compiler", args.compiler,
                 "--work-dir", str(qualification.work / "team-mutations"),
             ], timeout=900)
+        if tuple(int(part) for part in args.release.split('.')) >= (2, 35, 0):
+            qualification.run("repeated-solve-evidence", [
+                sys.executable, str(ROOT / "tools/test_repeated_solves.py")])
         if tuple(int(part) for part in args.release.split('.')) >= (2, 20, 0):
             qualification.run(
                 "truncated-pca-fixture",

@@ -78,7 +78,7 @@ factor directly leaves that decision to you. `SolveWithInfo` reports
 backward error. A small value can still accompany substantial solution
 error when nearly dependent equations amplify small changes in the data.
 
-The [2.35 development study](../../../benchmarks/repeated-solves-2.35.md)
+The [2.35.0 study](../../../benchmarks/repeated-solves-2.35.md)
 separates setup from repeated solves. Its optimized path uses contiguous
 Double factor and result storage on Linux x86-64 and Win64. The original
 right-hand side can be a view. Other scalar types, targets and strided
