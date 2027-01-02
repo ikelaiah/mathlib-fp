@@ -4,7 +4,7 @@
 for mrMath and numerik.
 The other entries retain their 3 October 2026 review. This shortlist
 compares documented workflows, compiler support and licensing.
-See the [mathlib-fp 2.33.0 API](../../reference/api/reference-2.33.0.md)
+See the [mathlib-fp 2.34.0 API](../../reference/api/reference-2.34.0.md)
 and the [sensor workflow](#choosing-for-a-sensor-workflow) for a worked
 comparison with mrMath and numerik.
 
@@ -189,6 +189,7 @@ compiler, licensing and optional backend before choosing a product.
 | Calibrate real vectors repeatedly | [AddInto, ScaleInto and AxpyInto](../../../src/AlgebraLib.VectorKernels.pas), finite input checks and reusable destinations | Match Double inputs, validation and aliasing. Count temporaries for both expressions and reusable outputs |
 | Report log power in reusable buffers | [2.31.0](../domains/algebra.md#transform-real-vectors) adds checked real transforms and in-place output | Check zero power, unchanged output on failure and allocations alongside timing. [Calibration and report timings](../../../tasks/spec-2.31.md#phase-2-results) compare two Pascal implementations |
 | Multiply prepared Double matrices | [Public call timings](../../../benchmarks/avx2-integrated-2.33.md) compare AVX2 with SSE2 using the same compensated summation | Match validation, output reuse, worker count, compensation and hardware when testing MtxVec. These timings compare two mathlib-fp builds only. |
+| Reuse workers for many Double products | [`TDenseDoubleTeam`](../domains/portable-performance.md#reuse-workers-for-double-products) keeps a caller-selected team for synchronous calls. The [batch study](../../../benchmarks/worker-batches-2.34.md) includes startup and shutdown. | Compare complete batches against the best worker count for each library. Include output reuse, rounding, error handling and thread lifetime. The study measures mathlib-fp configurations only. |
 | Solve many systems | [Typed dense kernels and reusable factors](../domains/dense-linear-algebra.md), opt-in parallel products and selected Double SSE2 and AVX2 paths | Time the first and subsequent right-hand sides separately with the same precision, residual bound and thread count |
 | Read one interleaved channel | [Managed strided views](../domains/algebra.md#read-interleaved-channels) in 2.32.0 retain the source and support reversed slices | Compare view construction, source lifetime, overlap and repeated reductions against gathering once. Record peak bytes for the entire report |
 | Analyze a recording | [FFT plans, streaming filters and resampling](../domains/engineering.md) | Match normalization, sample rate, phase, boundary handling and plan reuse. Identify any separate DSP purchase |
@@ -242,4 +243,4 @@ library is declared superior on the basis of raw function counts.
 - GitHub projects — upstream repositories for [mrMath](https://github.com/mikerabat/mrmath), [numerik](https://github.com/ariaghora/numerik), [pas-core-math](https://github.com/joaopauloschuler/pas-core-math), [FastMath](https://github.com/neslib/FastMath), [CAI Neural API](https://github.com/joaopauloschuler/neural-api), [MPArith](https://github.com/JulStrat/MPArith), [TIntX](https://github.com/Xor-el/IntXLib4Pascal), [BigDecimalMath](https://github.com/benibela/bigdecimalmath), and [DelphiBigNumbers](https://github.com/rvelthuis/DelphiBigNumbers).
 - Other upstream sources — [JEDI Math](https://sourceforge.net/projects/jedimath/), [OptiVec](https://www.optivec.com/), [AMath/DAMath](https://www.wolfgang-ehrhardt.de/misc_en.html#amath), [MtxVec Core Edition](https://www.dewresearch.com/products/mtxvec/core/), and [ALGLIB Free Edition](https://www.alglib.net/download.php).
 - DFF Library — [community listing](https://github.com/juliomar/awesome-delphi#math) and [upstream collection](https://www.delphiforfun.org/Programs/Library/Default.htm).
-- mathlib-fp — [repository](https://github.com/ikelaiah/mathlib-fp), [2.33.0 qualification](../../releases/2.33.0/qualification.md), [2.25.0 FIR measurements](../../../benchmarks/fir-2.25.md) and the in-repository [capability inventory](../../reference/capabilities.md).
+- mathlib-fp — [repository](https://github.com/ikelaiah/mathlib-fp), [2.34.0 qualification](../../releases/2.34.0/qualification.md), [2.25.0 FIR measurements](../../../benchmarks/fir-2.25.md) and the in-repository [capability inventory](../../reference/capabilities.md).

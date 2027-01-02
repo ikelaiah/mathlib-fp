@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      width="1280" height="400" viewBox="0 0 1280 400" role="img" aria-labelledby="title desc">
   <!-- For each release edit title, version, headline and subtitle. Keep desc in sync with the illustration. -->
-  <title id="title">mathlib-fp v2.33.0 — Four columns at a time.</title>
-  <desc id="desc">Opt-in AVX2 for Double matrix products. One row of A times four columns of B gives four adjacent entries in C.</desc>
+  <title id="title">mathlib-fp v2.34.0 — One team. Many products.</title>
+  <desc id="desc">Four worker lanes process successive Double matrix products without restarting.</desc>
   <defs>
     <linearGradient id="background" x2="1" y2=".5">
       <stop stop-color="#111c33"/><stop offset=".55" stop-color="#08142a"/><stop offset="1" stop-color="#10274a"/>
@@ -13,25 +13,14 @@
     <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
       <path d="M25 0H0V25" fill="none" stroke="#8ba3c7" opacity=".16"/>
     </pattern>
-    <g id="four">
-      <rect width="13" height="13" rx="3"/>
-      <rect x="19" width="13" height="13" rx="3"/>
-      <rect x="38" width="13" height="13" rx="3"/>
-      <rect x="57" width="13" height="13" rx="3"/>
-    </g>
-    <g id="row">
-      <use xlink:href="#four"/>
-      <rect x="76" width="13" height="13" rx="3"/>
-      <rect x="95" width="13" height="13" rx="3"/>
-    </g>
-    <g id="matrix" fill="#30496c">
-      <path d="M-3 -9H-11V117H-3M111 -9H119V117H111" stroke="#a9c3e8" stroke-width="3" fill="none"/>
-      <use xlink:href="#row"/>
-      <use xlink:href="#row" y="19"/>
-      <use xlink:href="#row" y="38"/>
-      <use xlink:href="#row" y="57"/>
-      <use xlink:href="#row" y="76"/>
-      <use xlink:href="#row" y="95"/>
+    <g id="lane">
+      <circle cx="0" cy="0" r="10"/>
+      <path d="M18 0H428" stroke="currentColor" stroke-opacity=".55" stroke-width="2"/>
+      <rect x="44" y="-15" width="100" height="30" rx="6"/>
+      <rect x="180" y="-15" width="100" height="30" rx="6"/>
+      <rect x="316" y="-15" width="100" height="30" rx="6"/>
+      <path d="M69 -15v30 M94 -15v30 M119 -15v30 M205 -15v30 M230 -15v30 M255 -15v30 M341 -15v30 M366 -15v30 M391 -15v30" stroke="#0c2443" stroke-width="3"/>
+      <path d="M427 -6l7 6-7 6" stroke="currentColor" stroke-width="3" fill="none"/>
     </g>
   </defs>
 
@@ -43,30 +32,20 @@
     <text x="106" y="171" font-family="Liberation Serif, serif" font-size="68" font-style="italic" font-weight="bold" text-anchor="middle">m</text>
     <text x="167" y="178" font-size="66" font-weight="bold" letter-spacing="-4">mathlib<tspan fill="#67e8f9">-fp</tspan></text>
     <rect x="543" y="132" width="128" height="45" rx="22.5" fill="#123258" stroke="#478fde" stroke-width="1.5"/>
-    <text id="version" x="607" y="162" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="bold" fill="#adebff">v2.33.0</text>
-    <text id="headline" x="62" y="280" font-size="47" font-weight="bold" letter-spacing="-1.5">Four columns at a time.</text>
-    <text id="subtitle" x="64" y="334" font-size="28" fill="#b5d1f3">Opt-in AVX2 for Double matrix products</text>
+    <text id="version" x="607" y="162" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="bold" fill="#adebff">v2.34.0</text>
+    <text id="headline" x="62" y="280" font-size="43" font-weight="bold" letter-spacing="-1.5">One team. Many products.</text>
+    <text id="subtitle" x="64" y="334" font-size="28" fill="#b5d1f3">Reusable workers for Double matrices</text>
   </g>
 
-  <g id="illustration" transform="translate(731 130)">
-    <use xlink:href="#matrix"/>
-    <use xlink:href="#row" y="38" fill="#67e8f9"/>
-    <use xlink:href="#matrix" x="185"/>
-    <g transform="translate(204 0)" fill="#579aff">
-      <use xlink:href="#four"/>
-      <use xlink:href="#four" y="19"/>
-      <use xlink:href="#four" y="38"/>
-      <use xlink:href="#four" y="57"/>
-      <use xlink:href="#four" y="76"/>
-      <use xlink:href="#four" y="95"/>
+  <g id="illustration" transform="translate(767 143)">
+    <g font-family="DejaVu Sans Mono, monospace" font-size="21" font-weight="bold" text-anchor="middle" fill="#c1dcff">
+      <text x="94" y="-50">01</text>
+      <text x="230" y="-50">02</text>
+      <text x="366" y="-50">03</text>
     </g>
-    <use xlink:href="#matrix" x="370"/>
-    <use xlink:href="#four" x="389" y="38" fill="#64ffce"/>
-    <path d="M138 46l17 17M138 63l17-17M321 49h21M321 60h21" fill="none" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/>
-    <g font-family="DejaVu Sans Mono, monospace" font-size="25" font-weight="bold" text-anchor="middle">
-      <text x="54" y="166" fill="#67e8f9">A</text>
-      <text x="239" y="166" fill="#75aeff">B</text>
-      <text x="424" y="166" fill="#64ffce">C</text>
-    </g>
+    <use xlink:href="#lane" color="#67e8f9" fill="#67e8f9"/>
+    <use xlink:href="#lane" y="47" color="#54bbff" fill="#54bbff"/>
+    <use xlink:href="#lane" y="94" color="#578fff" fill="#578fff"/>
+    <use xlink:href="#lane" y="141" color="#64ffce" fill="#64ffce"/>
   </g>
 </svg>

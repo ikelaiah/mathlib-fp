@@ -1,5 +1,13 @@
 # Supported platform matrix
 
+## Version 2.34.0 release candidate
+
+[Reusable Double workers](../guides/domains/portable-performance.md#reuse-workers-for-double-products)
+use the Free Pascal thread manager. On Unix put `cthreads` first in
+the program's uses list. Without a manager the team runs on the caller
+alone. The same API works in portable, SSE2 and AVX2 builds. See the
+[qualification record](../releases/2.34.0/qualification.md).
+
 ## Version 2.33.0 support for AVX2 products
 
 [AVX2 Double products](../guides/domains/portable-performance.md#opt-in-avx2-double-multiplication)

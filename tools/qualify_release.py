@@ -792,6 +792,14 @@ def main() -> int:
             simd_gates(qualification, args.compiler, not args.skip_benchmark)
         if tuple(int(part) for part in args.release.split('.')) >= (2, 33, 0):
             avx2_gates(qualification, args.compiler, not args.skip_benchmark)
+        if tuple(int(part) for part in args.release.split('.')) >= (2, 34, 0):
+            qualification.run("team-evidence", [
+                sys.executable, str(ROOT / "tools/test_worker_study.py")])
+            qualification.run("team-mutations", [
+                sys.executable, str(ROOT / "tools/check_team_mutations.py"),
+                "--compiler", args.compiler,
+                "--work-dir", str(qualification.work / "team-mutations"),
+            ], timeout=900)
         if tuple(int(part) for part in args.release.split('.')) >= (2, 20, 0):
             qualification.run(
                 "truncated-pca-fixture",

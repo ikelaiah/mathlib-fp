@@ -234,3 +234,52 @@ release in `performance-results.json`.
 
 Win32 remains part of release qualification because address-space and
 dimension overflow can matter before numerical throughput does.
+
+## Reuse workers for Double products
+
+When a loop multiplies many independent `IDenseDoubleMatrix` pairs,
+create one `TDenseDoubleTeam` from `AlgebraLib.DenseKernels` outside
+the loop. [Example 68](../../../examples/68_reuse_workers.pas) applies
+gains to eight batches. Prepare the matrices and output before calling.
+
+```pascal
+Team := TDenseDoubleTeam.Create(4);
+try
+  for I := 0 to High(Inputs) do
+    Team.MultiplyInto(Inputs[I], Gains, Outputs[I]);
+finally
+  Team.Free;
+end;
+```
+
+The constructor accepts 1 through 64 workers **including the caller**.
+Start with two or four. Each extra worker reserves a thread stack and
+two events until `Free`. On Unix, place `cthreads` first in the program's
+uses list. Without a thread manager, `WorkerCount` reports one. A helper
+startup failure closes the helpers already started and raises an exception.
+The team never grows. `EffectiveMultiplyWorkers` can select fewer workers
+for a product, including serial execution on small shapes.
+
+Each call validates shape, finite inputs and the optional positive block
+size, then runs synchronously. The team borrows the matrices until return.
+Use one caller per team. Concurrent or nested multiplication on a busy
+team raises `EDenseMatrixError`. Workers reload the caller's floating-point
+controls for every product. Tiling, views, SIMD selection and the compensated
+inner sum follow `MultiplyBlockedInto`. Shared destination storage uses
+a temporary. A worker error is re-raised in row order after all workers
+finish. The team can then be used again.
+
+A second thread may call `Team.Cancel` while a product runs. The first
+accepted request returns true. Idle, repeated and late requests return
+false. A request does not affect the next call. Workers check for a stop
+between groups of at most 32 output rows. Allow for validation and an
+in-progress group to finish. A validation or computation error takes
+precedence. Otherwise the caller receives `EDenseMultiplyCancelled`, a
+subclass of `EDenseMatrixError`. Discard a directly written output on
+cancellation or computation failure. An aliased output is copied back
+only after success. Wait for all callers, including cancellation requests,
+to finish before freeing the team.
+
+[Complete batch timings](../../../benchmarks/worker-batches-2.34.md)
+include startup and shutdown. Compare with serial and `MultiplyParallelInto`
+on your machine. A one-off call rarely justifies retaining helpers.

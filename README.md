@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://www.freepascal.org/"><img alt="Free Pascal 3.2.2+" src="https://img.shields.io/badge/Free%20Pascal-3.2.2+-blue.svg"></a>
   <a href="https://www.lazarus-ide.org/"><img alt="Lazarus 4.8+" src="https://img.shields.io/badge/Lazarus-4.8+-blue.svg"></a>
-  <img alt="Version 2.33.0" src="https://img.shields.io/badge/version-2.33.0-brightgreen.svg">
+  <img alt="Version 2.34.0 release candidate" src="https://img.shields.io/badge/version-2.34.0--rc-blue.svg">
   <a href="https://github.com/ikelaiah/mathlib-fp/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/ikelaiah/mathlib-fp/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE.md"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-yellow.svg"></a>
   <a href="https://ikelaiah.github.io/fp-toolkit/"><img alt="Part of FP Toolkit" src="https://img.shields.io/badge/part%20of-FP%20Toolkit-1D3EC2.svg"></a>
@@ -27,12 +27,11 @@
   release-qualified automated suite.
 
 > [!NOTE]
-> **New in 2.33.0** — Rebuild with `-dMFP_DENSE_AVX2` to enable
-> [four-column Double products](docs/guides/domains/portable-performance.md#opt-in-avx2-double-multiplication)
-> on supported Linux x86-64 and Win64 machines. See
-> [Example 52](examples/52_parallel_multiply.pas), [release notes](docs/releases/2.33.0/release-notes.md),
-> [public call timings](benchmarks/avx2-integrated-2.33.md) and
-> the [library comparison](docs/guides/topics/comparison.md).
+> **2.34.0 release candidate** on `release/2.34.0` adds
+> [reusable Double workers](docs/guides/domains/portable-performance.md#reuse-workers-for-double-products).
+> See [Example 68](examples/68_reuse_workers.pas) and the
+> [candidate notes](docs/releases/2.34.0/release-notes.md).
+> Downloads below refer to stable **2.33.0**.
 
 ## 🚀 Quick start
 
