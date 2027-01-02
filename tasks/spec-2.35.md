@@ -1,6 +1,6 @@
 # 2.35.0 repeated linear solves
 
-The [roadmap](../docs/project/roadmap.md#release-candidate-target-2350--repeated-linear-solves)
+The [roadmap](../docs/project/roadmap.md#previous-release-2350--repeated-linear-solves)
 asks what a caller gains by retaining a factor across new right-hand sides.
 Version 2.34.0 already provides immutable LU and Cholesky factors with
 fresh solve results. Measure that baseline before adding any interface.

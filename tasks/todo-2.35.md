@@ -10,4 +10,7 @@
 - [x] Add [Example 69](../examples/69_repeated_solves.pas), usage guidance
   and a [comparison note](../docs/guides/topics/comparison.md).
 - [x] Prepare 2.35.0 release metadata, versioned documentation and banner.
-- [ ] Qualify clean archives, review evidence and follow [RELEASING.md](../RELEASING.md).
+- [x] Verify [clean archives](../docs/releases/2.35.0/qualification.md#archive-verification)
+  and the [Lazarus consumer](https://github.com/ikelaiah/mathlib-fp/actions/runs/53291462109).
+  Record final checks on [PR #115](https://github.com/ikelaiah/mathlib-fp/pull/115).
+- [ ] Merge, verify main CI, tag, publish and verify downloads and documentation.

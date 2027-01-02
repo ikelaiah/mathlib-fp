@@ -1,6 +1,6 @@
 # Release maintenance view
 
-The 2.35.0 candidate speeds up repeated Double solves. See the
+Version 2.35.0 speeds up repeated Double solves. See the
 [factorization and solve timings](../../benchmarks/repeated-solves-2.35.md).
 
 - Units and declaration rows come from the [current API snapshot](../reference/api/public-api-2.35.0.json).

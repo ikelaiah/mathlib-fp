@@ -1524,13 +1524,13 @@ retain compensation and fall back to SSE2 or Pascal. See
 [qualified builds](../releases/2.33.0/qualification.md) and
 [public call timings](../../benchmarks/avx2-integrated-2.33.md).
 
-## Previous published stable release: 2.34.0 — Reusable Double workers
+## Previous release: 2.34.0 — Reusable Double workers
 
 [Caller-owned teams](../guides/domains/portable-performance.md#reuse-workers-for-double-products)
 reuse helpers for repeated Double products. [Batch timings](../../benchmarks/worker-batches-2.34.md)
 include setup and shutdown. Worker reuse remains opt-in.
 
-## Release candidate target: 2.35.0 — Repeated linear solves
+## Previous release: 2.35.0 — Repeated linear solves
 
 [LU and Cholesky solves](../guides/domains/dense-linear-algebra.md#solve-repeated-systems)
 use contiguous Double storage during substitution on Linux x86-64 and

@@ -1,4 +1,4 @@
-# mathlib-fp 2.35.0 release candidate
+# mathlib-fp 2.35.0
 
 When the coefficients stay fixed, keep one LU or Cholesky factor and
 solve each new set of right-hand sides with it. [Example 69](../../../examples/69_repeated_solves.pas)

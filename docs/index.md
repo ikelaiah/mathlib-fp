@@ -39,7 +39,7 @@ with reusable destinations and faster channel calibration.
 [Version 2.34.0](releases/2.34.0/release-notes.md) adds
 [reusable Double workers](guides/domains/portable-performance.md#reuse-workers-for-double-products).
 
-The [2.35.0 candidate](releases/2.35.0/release-notes.md) speeds up
+[Version 2.35.0](releases/2.35.0/release-notes.md) speeds up
 [repeated Double solves](guides/domains/dense-linear-algebra.md#solve-repeated-systems)
 with LU and Cholesky factors.
 

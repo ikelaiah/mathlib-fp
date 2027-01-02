@@ -1,6 +1,6 @@
 # Supported platform matrix
 
-## Version 2.35.0 release candidate
+## Version 2.35.0 support for repeated Double solves
 
 [Repeated linear solves](../guides/domains/dense-linear-algebra.md#solve-repeated-systems)
 use direct indexing for contiguous Double factor and result storage on
