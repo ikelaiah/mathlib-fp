@@ -58,13 +58,13 @@ jobs:
                   require(member(src['archive'] + '.sha256').decode().split()[0] == src['sha256'], 'source receipt')
                   print(f"::notice::{platform} clean source {src['sha256']} files {src['files']}")
                   require({'simd-mutations','truncated-pca-mutations','numerical-mutation'} <= {g['name'] for g in r['gates'] if g['status']=='passed'}, 'regression suites')
-                  print(f"::notice::{platform} counts {len(r['gates'])} gates, {src['files']} files")
+                  print(f"{platform} counts {len(r['gates'])} gates, {src['files']} files")
                   require('Ran 7 tests' in log('team-evidence') and 'OK' in log('team-evidence'),'worker study')
                   for text in ('partial startup passed','control passed','Team mutations detected: 5/5'):
                       require(text in log('team-mutations'),text)
                   for text in ('Last scaled reading = 1024','Products checked = 8','Worker reuse: success'):
                       require(text in log('example-68_reuse_workers-run'),text)
-                  print(f"::notice::{platform} team control, partial startup, 5 faults, 7 evidence tests and Example 68 passed")
+                  print(f"{platform} team control, partial startup, 5 faults, 7 evidence tests and Example 68 passed")
                   ex07=log('example-07_probability-run')
                   for expected in ('Chi-square 1600, df 2, ln(p) = -800', 'Chi-square 2000, df 2, ln(p) = -1000'):
                       require(expected in ex07, expected)
@@ -170,7 +170,7 @@ jobs:
                       out = log('tests-'+mode+'-run')
                       require([int(re.search('Number of '+k+r':\s+(\d+)',out)[1]) for k in ['run tests','errors','failures']] == [1251,0,0],mode)
                   require(re.search(rb'(?m)^\s*0 unfreed memory blocks\s*:\s*0',data('tests/checked-heap/heaptrc.log')), 'heap')
-                  print(f'::notice::{platform} {count} gates, 1251 tests per profile, clean heap, 69 examples, 51 contracts, 45 numerical faults, 11 vector faults, 10 view faults, 9 multi-axis, 8 permutation, 12 reduction, 8 array, 8 FIR, 11 checkpoint, 8 resampling, 17 smoothing and 13 masked faults')
+                  print(f'::notice::{platform} {count} gates, 1251 tests per profile, clean heap, 69 examples, 51 contracts, partial startup, five team faults, seven evidence tests, 45 numerical faults, 11 vector faults, 10 view faults, 9 multi-axis, 8 permutation, 12 reduction, 8 array, 8 FIR, 11 checkpoint, 8 resampling, 17 smoothing and 13 masked faults')
                   perf = json.loads(data('performance-results.json'))
                   require(len(perf['rows'])==34 and all(c['enforcement']=='advisory' or c['status']=='pass' for c in perf['comparisons']), 'performance requirements')
                   fft=[r for r in perf['rows'] if r['id'].startswith('dsp-fft-large-')]
