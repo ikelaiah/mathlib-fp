@@ -1,0 +1,117 @@
+name: Check worker batches proto
+on:
+  push:
+    branches: ['verify/batches-234']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+        with:
+          ref: f723cfb889cf0aabd8ab043851da0c66396ef90c
+          persist-credentials: false
+
+      - name: Install Lazarus 4.8 and Free Pascal 3.2.2
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP `
+            'lazarus-4.8-fpc-3.2.2-win64.exe'
+          $url = 'https://download.lazarus-ide.org/' + `
+            'Lazarus%20Windows%2064%20bits/Lazarus%204.8/' + `
+            'lazarus-4.8-fpc-3.2.2-win64.exe'
+          Invoke-WebRequest -Uri $url -OutFile $installer
+          $expected = `
+            'ED25EE171D55E23CF14E0633159FDD2325EFBA56E186F8AB817AD3BF97D267D7'
+          if ((Get-FileHash -Algorithm SHA256 $installer).Hash -ne $expected) {
+            throw 'Lazarus installer checksum mismatch'
+          }
+          $root = Join-Path $env:RUNNER_TEMP 'lazarus-win64'
+          $install = Start-Process -FilePath $installer -ArgumentList @(
+            '/VERYSILENT'
+            '/SUPPRESSMSGBOXES'
+            '/NORESTART'
+            '/SP-'
+            "/DIR=$root"
+          ) -WindowStyle Hidden -Wait -PassThru
+          if ($install.ExitCode -ne 0) { exit $install.ExitCode }
+          $fpc = Join-Path $root 'fpc/3.2.2/bin/x86_64-win64/fpc.exe'
+          $lazbuild = Join-Path $root 'lazbuild.exe'
+          if ((& $fpc '-iV').Trim() -ne '3.2.2') {
+            throw 'Expected FPC 3.2.2'
+          }
+          @(
+            "FPC_WIN64=$fpc"
+            "LAZBUILD_WIN64=$lazbuild"
+          ) | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Check and time Win64
+        shell: pwsh
+        run: |
+          Write-Host "::notice::CPU $((Get-CimInstance Win32_Processor | Select-Object -First 1).Name)"
+          @'
+          import hashlib, platform, os, subprocess, sys, zlib, base64
+          from pathlib import Path
+          print('Host',platform.platform(),os.cpu_count(),platform.processor())
+          out=Path('build-temp/workers/samples.csv')
+          p=subprocess.run([sys.executable,'-u','benchmarks/worker_batches.py','--prototype','--compiler',os.environ.get('FPC_WIN64','fpc')],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+          print(p.stdout)
+          if p.returncode:
+              print('::error::'+p.stdout[-2800:].replace('\n',' | '))
+              sys.exit(1)
+          print('::notice::Batch '+p.stdout.replace('\n',' | '))
+          print('::notice::Verified',len(out.read_bytes().splitlines())-1,'samples on',platform.platform(),os.cpu_count(),'CPUs')
+          data=out.read_bytes()
+          print('::notice::SHA256 '+hashlib.sha256(data).hexdigest())
+          encoded=base64.b64encode(zlib.compress(data)).decode()
+          for start in range(0,len(encoded),3950):
+              print('::notice::Data',start,encoded[start:start+3950])
+          '@ | python -
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: worker-samples-win64
+          path: build-temp/workers/samples.csv
+          if-no-files-found: error
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: f723cfb889cf0aabd8ab043851da0c66396ef90c
+          persist-credentials: false
+      - name: Check and time Linux
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y fp-compiler fp-units-fcl
+          echo "::notice::CPU $(grep -m1 'model name' /proc/cpuinfo)"
+          python3 - <<'PYCODE'
+          import hashlib, platform, os, subprocess, sys, zlib, base64
+          from pathlib import Path
+          print('Host',platform.platform(),os.cpu_count(),platform.processor())
+          out=Path('build-temp/workers/samples.csv')
+          p=subprocess.run([sys.executable,'-u','benchmarks/worker_batches.py','--prototype','--compiler',os.environ.get('FPC_WIN64','fpc')],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+          print(p.stdout)
+          if p.returncode:
+              print('::error::'+p.stdout[-2800:].replace('\n',' | '))
+              sys.exit(1)
+          print('::notice::Batch '+p.stdout.replace('\n',' | '))
+          print('::notice::Verified',len(out.read_bytes().splitlines())-1,'samples on',platform.platform(),os.cpu_count(),'CPUs')
+          data=out.read_bytes()
+          print('::notice::SHA256 '+hashlib.sha256(data).hexdigest())
+          encoded=base64.b64encode(zlib.compress(data)).decode()
+          for start in range(0,len(encoded),3950):
+              print('::notice::Data',start,encoded[start:start+3950])
+          PYCODE
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: worker-samples-linux
+          path: build-temp/workers/samples.csv
+          if-no-files-found: error
