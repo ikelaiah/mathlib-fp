@@ -13,4 +13,11 @@
 - [x] Verify [clean archives](../docs/releases/2.35.0/qualification.md#archive-verification)
   and the [Lazarus consumer](https://github.com/ikelaiah/mathlib-fp/actions/runs/53291462109).
   Record final checks on [PR #115](https://github.com/ikelaiah/mathlib-fp/pull/115).
-- [ ] Merge, verify main CI, tag, publish and verify downloads and documentation.
+- [x] Merge PR #115 and verify [main CI](https://github.com/ikelaiah/mathlib-fp/actions/runs/53298150447)
+  on [`4ad8eab`](https://github.com/ikelaiah/mathlib-fp/commit/4ad8eab34cddc5780cd63933155599e85411798d) before tagging.
+- [x] Publish [v2.35.0](https://github.com/ikelaiah/mathlib-fp/releases/tag/v2.35.0) and verify the banner,
+  checksums, both source archives, GitHub ZIP and [Win64 package consumers](https://github.com/ikelaiah/mathlib-fp/actions/runs/53299144540).
+- [x] Verify the [deployed manual](https://github.com/ikelaiah/mathlib-fp/actions/runs/53299109738)
+  and all 605 offline downloads across 49 versions. See
+  [tag qualification](https://github.com/ikelaiah/mathlib-fp/actions/runs/53299109674) and
+  [the release record](https://github.com/ikelaiah/mathlib-fp/pull/115) for evidence and checksums.
