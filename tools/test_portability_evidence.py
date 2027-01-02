@@ -176,6 +176,19 @@ class PortabilityEvidenceTests(unittest.TestCase):
             with self.subTest(kernel=text):
                 self.assertTrue(audit_source_texts(source, dense_sse2=text))
 
+    def test_team_include_is_scanned_once_in_its_owner(self) -> None:
+        team = "{$i AlgebraLib.DenseTeam.inc}"
+        owner = "src/AlgebraLib.DenseKernels.pas"
+        self.assertFalse(audit_source_texts({owner: team}, dense_team="BeginThread;"))
+        self.assertTrue(audit_source_texts({owner: team}))
+        self.assertTrue(audit_source_texts({owner: team * 2}, dense_team=""))
+        self.assertTrue(audit_source_texts({"src/Other.pas": team}, dense_team=""))
+        for content in ("uses Dynlibs;", "{$linklib blas}", "{$i AlgebraLib.DenseAVX2.inc}"):
+            with self.subTest(content=content):
+                self.assertTrue(audit_source_texts(
+                    {owner: team}, dense_team=content, dense_avx2=""
+                ))
+
     def test_source_audit_accepts_standard_portable_units(self) -> None:
         findings = audit_source_texts(
             {
