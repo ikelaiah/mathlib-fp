@@ -1,4 +1,4 @@
-name: Verify archived worker study
+name: Verify repeated study samples
 on:
   push:
     branches: ['verify/workers-234']
@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        job: [164861547977, 164861547793]
+        job: [164863047514, 164863047735]
     steps:
       - name: Verify the archived timings against the original check digest
         env:
@@ -28,15 +28,15 @@ jobs:
           url='actions/jobs/'+job
           for attempt in range(40):
               info=json.loads(api(url))
-              assert info['run_id']==53236473157 and info['head_sha']=='0575576472bb00c9f0ec81451d46eac8b8a42080'
-              run=json.loads(api('actions/runs/53236473157'))
+              assert info['run_id']==53236945643 and info['head_sha']=='42419e870abbfd10de135f6610e4d66e8b3141d0'
+              run=json.loads(api('actions/runs/53236945643'))
               if run['status']=='completed':break
               time.sleep(30)
           assert info['conclusion']=='success'
           [digest]=[item['message'].split()[1] for item in json.loads(api('check-runs/'+job+'/annotations')) if item['message'].startswith('SHA256 ')]
           import io, zipfile
           for attempt in range(4):
-              p=subprocess.run(['gh','api','repos/ikelaiah/mathlib-fp/actions/runs/53236473157/logs'],capture_output=True)
+              p=subprocess.run(['gh','api','repos/ikelaiah/mathlib-fp/actions/runs/53236945643/logs'],capture_output=True)
               if p.returncode==0:break
               print('::warning::Archive request failed',p.returncode, re.findall(r'HTTP [0-9]{3}',p.stderr.decode('utf8','replace')))
               time.sleep(15)
