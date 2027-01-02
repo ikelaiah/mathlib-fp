@@ -52,3 +52,18 @@ that cannot repay setup. Measure memory retained between calls. Specify
 whether cancellation can interrupt a product, which writes are observable
 and when borrowed matrix storage is released. The study allows a partial
 output and tests cooperative cancellation at the scheduler boundary.
+
+## Whole-batch protocol
+
+Before selecting a public interface, time 1, 8 and 64 independent AVX2
+products on the two common shapes. Include setup, all calls and final
+shutdown. Use the same validation and a separate prepared output for
+every product. The baseline is the minimum of the median batch times
+for serial blocked and fresh parallel calls requesting 1, 2, 4 and 8
+workers. Compare retained teams of 2, 4 and 8. Rotate the order for
+three samples in each of three processes. Repeat on the integrated
+library. Require at least one common shape and team size to improve the
+64-product median in two of three processes on both hosts before
+recommending reuse. Report losses and host variation. Verify every
+result against the serial reference. Record caller heap deltas
+separately from native thread resources.
