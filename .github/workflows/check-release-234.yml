@@ -1,4 +1,4 @@
-name: Verify both 2.34.0 candidate qualification bundles
+name: Verify both 2.34.0 stable branch qualification bundles
 on:
   push:
     branches: ['verify/batches-234']
@@ -10,11 +10,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Fetch both evidence bundles from candidate run 53242218475
+      - name: Fetch both evidence bundles from stable branch run 53245220670
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for pair in linux:18443707802 windows:18443862579; do
+          for pair in linux:18444699556 windows:18444129518; do
             platform=${pair%:*}
             url="repos/$GITHUB_REPOSITORY/actions/artifacts/${pair#*:}"
             gh api "$url" > "$platform.json"
@@ -32,7 +32,7 @@ jobs:
           def inspect(platform, expected, count):
               meta = json.loads(Path(platform + '.json').read_bytes())
               run = meta['workflow_run']
-              require(run['id'] == 53242218475 and run['head_sha'] == '4c4d73ef250fd8bd9222ef0b102be269acd40772', 'release SHA')
+              require(run['id'] == 53245220670 and run['head_sha'] == 'bc12fd1aa18861f72392af3e5eef9a62c8662500', 'release SHA')
               require(meta['name'] == f'qualification-2.34.0-{platform}-x86-64', 'artifact name')
               archive = Path(platform + '.zip')
               with archive.open('rb') as f:
@@ -54,7 +54,7 @@ jobs:
                   src = ctx['source_archive']
                   require(r['release'] == '2.34.0' and r['compiler'] == '3.2.2', 'release and FPC')
                   require(ctx['network_isolated'] == (platform == 'linux') and src['clean_tree'] and src['files'] == 1111, 'archive context')
-                  require(src['sha256']=={'linux': 'eb4eff52f3ed28671afd6e1f1f58bb1c8662a0863e1010074f83e4b0c57979ce', 'windows': '11a6a223285e0d724198946e9215d8bc729cddc5c95febb37acbf4d37adad333'}[platform], 'independent source receipt')
+                  require(src['sha256']=={'linux': '9eb5f1a819c75140a941c60c8b058faba63b8f0d9ccaaa01d3a9d4ffaa2edc17', 'windows': '4cf335586d3f4af3d90bdac40a4d4c0bd9eed835a25e9b1c23d5477c27f49a08'}[platform], 'independent source receipt')
                   require(member(src['archive'] + '.sha256').decode().split()[0] == src['sha256'], 'source receipt')
                   print(f"::notice::{platform} clean source {src['sha256']} files {src['files']}")
                   require({'simd-mutations','truncated-pca-mutations','numerical-mutation'} <= {g['name'] for g in r['gates'] if g['status']=='passed'}, 'regression suites')
@@ -184,9 +184,9 @@ jobs:
                   blob = data(name)
                   digest = hashlib.sha256(blob).hexdigest()
                   if platform == 'windows':
-                      require(digest == 'a8f27728fda61ceb97c5f3eb3597b8f67c561b04ce499720ec235c2e702e6d31', 'independent Windows ZIP')
+                      require(digest == 'd673d5d97131a60631c453a8fd0869379dcf11ad0f5bd95ee450e00fa908c924', 'independent Windows ZIP')
                   if platform == 'linux':
-                      require(digest == 'b6066cd5f5f4aa1ea1860d3df28d8024ff07b76cf58df18ac0591eafb1609ea3','independently rebuilt docs')
+                      require(digest == 'd44c6705adcc252525cafa3ce7d5cfee11db1a40c438ee1e800138ff656ad45e','independently rebuilt docs')
                   [dense]=[v for v in perf['comparisons'] if v['benchmark']=='dense-gemm-large-auto' and v['baseline']=='dense-gemm-large-portable']
                   require(dense['review_ratio']==1.5 and dense['enforcement']=='advisory','dense policy')
                   print(f"{platform} 2x12 exact, 2x649 rejected, 2x360 splits, legacy preserved, FIR {errors}, dense {dense}")
@@ -194,12 +194,12 @@ jobs:
                   with zipfile.ZipFile(io.BytesIO(blob)) as doc:
                       require(doc.testzip() is None,'offline CRC')
                       info=json.loads(doc.read(name[:-4]+'/release.json'))
-                      require(info['release']=='2.34.0' and info['page_count']==351 and info['source_ref']=='release/2.34.0','docs release')
+                      require(info['release']=='2.34.0' and info['page_count']==351 and info['source_ref']=='v2.34.0','docs release')
                       hashes = {n:hashlib.sha256(doc.read(n).replace(b'\r\n',b'\n')).hexdigest() for n in doc.namelist()}
                       print(f'::notice::{platform} docs {digest} paths {len(hashes)}')
                       return hashes
-          linux = inspect('linux','152b1012d582e054683e46f9393410221992f17212e1455b7e890e8672da9e4d',228)
-          windows = inspect('windows','e86acb22bb37b9427b73c0db96965966b7882b169d4332ee9bb534e1d3515cfa',229)
+          linux = inspect('linux','fff54a5f01b1baf08e8de3259f091e9002a62d99e29f2907786ba63c4690b74f',228)
+          windows = inspect('windows','9f54e1b32cc9b13061a41d4198832b879686be64d3d04ea5072b8f756bb3e0f4',229)
           require(len(linux) == 886 and linux == windows,'documentation mismatch after normalizing line endings')
           print('::notice::All 886 documentation paths and normalized contents matched, including both benchmark files')
           PY

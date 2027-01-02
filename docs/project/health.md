@@ -1,6 +1,6 @@
 # Release maintenance view
 
-The 2.34.0 candidate adds caller-owned Double workers. See the
+Version 2.34.0 adds caller-owned Double workers. See the
 [whole-batch timings](../../benchmarks/worker-batches-2.34.md).
 
 - Units and declaration rows come from the [current API snapshot](../reference/api/public-api-2.34.0.json).

@@ -1477,7 +1477,7 @@ A correctness issue can take precedence over any row.
 | 2.39 | Reduce the time from download to a correct result | Compile equivalent Pascal recipes, document units and ownership, measure temporaries, rehearse migration and clean Lazarus installation |
 | 3.0 review | Decide whether an incompatible change is warranted | [Migration gate](#unassigned-major-gate-300-compatibility-and-integrated-workflows), workflow evidence and a public review of remaining gaps |
 
-The 2.34–2.39 studies are proposals. Reorder or split them as evidence
+The 2.35–2.39 studies are proposals. Reorder or split them as evidence
 changes. Continue compatible 2.x releases if a major change has no
 justification. GPU execution and a visualization companion remain outside
 the core schedule. No release date or broad performance claim follows
@@ -1516,14 +1516,14 @@ compares direct access and gathering once for repeated passes.
 See the [ownership and overlap contract](../../tasks/spec-2.32.md)
 and [qualification report](../releases/2.32.0/qualification.md).
 
-## Previous published stable release: 2.33.0 — Opt-in AVX2 products
+## Previous release: 2.33.0 — Opt-in AVX2 products
 
 [Four-column Double products](../guides/domains/portable-performance.md#opt-in-avx2-double-multiplication)
 retain compensation and fall back to SSE2 or Pascal. See
 [qualified builds](../releases/2.33.0/qualification.md) and
 [public call timings](../../benchmarks/avx2-integrated-2.33.md).
 
-## Release candidate target: 2.34.0 — Reusable Double workers
+## Previous release: 2.34.0 — Reusable Double workers
 
 [Caller-owned teams](../guides/domains/portable-performance.md#reuse-workers-for-double-products)
 reuse helpers for repeated Double products. [Batch timings](../../benchmarks/worker-batches-2.34.md)

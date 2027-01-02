@@ -2,7 +2,7 @@
 
 Release notes, qualification records, audits, manifests, and machine-readable evidence are grouped by release.
 
-## 2.34.0 — release candidate
+## 2.34.0 — current stable release
 
 - [Release notes](2.34.0/release-notes.md) and [review notes](2.34.0/pr-notes.md)
 - [Qualification](2.34.0/qualification.md) and [worker workflow](2.34.0/workflow-qualification.md)
@@ -10,7 +10,7 @@ Release notes, qualification records, audits, manifests, and machine-readable ev
 - [Numerical catalogue](2.34.0/numerical-evidence.json) and [provenance](2.34.0/numerical-evidence-provenance.md)
 - [Performance contract](2.34.0/performance-evidence.json) and [batch study](../../benchmarks/worker-batches-2.34.md)
 
-## 2.33.0 — current stable release
+## 2.33.0 — Opt-in AVX2 products
 
 - [Release notes](2.33.0/release-notes.md) and [review notes](2.33.0/pr-notes.md)
 - [Qualification](2.33.0/qualification.md) and [matrix workflow](2.33.0/workflow-qualification.md)
