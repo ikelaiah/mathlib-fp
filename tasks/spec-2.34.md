@@ -1,9 +1,11 @@
 # 2.34.0 worker reuse feasibility
 
-The [roadmap](../docs/project/roadmap.md#next-release-2340--worker-reuse-feasibility)
-asks whether repeated independent products justify retaining workers.
-Study a single caller that owns a fixed team for a sequence of synchronous
-Double products. No shared scheduler, public API or change to the default.
+The [roadmap](../docs/project/roadmap.md#previous-release-2340--reusable-double-workers)
+called for testing whether repeated independent products justify retaining
+workers. The prototype used a fixed team owned by one caller for a sequence
+of synchronous Double products. It left the defaults unchanged. See the
+[integrated study](../benchmarks/worker-batches-2.34.md) for the public API
+decision.
 
 ## Phase 1 protocol fixed before timing
 

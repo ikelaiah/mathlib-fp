@@ -11,4 +11,7 @@
   concurrent use rules, unsupported targets and fallback behavior.
 - [x] Update examples, performance guidance, comparison, roadmap and API
   documentation.
-- [ ] Run release qualification and follow [RELEASING.md](../RELEASING.md).
+- [x] Verify [clean archives](../docs/releases/2.34.0/qualification.md#archive-verification)
+  and the [Lazarus consumer](https://github.com/ikelaiah/mathlib-fp/actions/runs/53242234428).
+  Record final checks on [PR #113](https://github.com/ikelaiah/mathlib-fp/pull/113).
+- [ ] Merge, verify main CI, tag, publish and verify downloads and documentation.

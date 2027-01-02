@@ -1,4 +1,4 @@
-# mathlib-fp 2.34.0 release candidate
+# mathlib-fp 2.34.0
 
 Create a [Double worker team](../../guides/domains/portable-performance.md#reuse-workers-for-double-products)
 once to process repeated matrix products. [Example 68](../../../examples/68_reuse_workers.pas)

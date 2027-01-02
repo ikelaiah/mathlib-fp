@@ -1,6 +1,6 @@
 # Supported platform matrix
 
-## Version 2.34.0 release candidate
+## Version 2.34.0 support for reusable Double workers
 
 [Reusable Double workers](../guides/domains/portable-performance.md#reuse-workers-for-double-products)
 use the Free Pascal thread manager. On Unix put `cthreads` first in
