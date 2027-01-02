@@ -486,6 +486,14 @@
         "Calibrated volts = 1.5, 2.0, 0.0"
       ],
       "final_line": "Strided channels: success"
+    },
+    {
+      "path": "examples/68_reuse_workers.pas",
+      "contains": [
+        "Last scaled reading = 1024",
+        "Products checked = 8"
+      ],
+      "final_line": "Worker reuse: success"
     }
   ]
 }
