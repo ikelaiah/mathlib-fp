@@ -1,0 +1,38 @@
+# 2.34.0 worker reuse feasibility
+
+The [roadmap](../docs/project/roadmap.md#next-release-2340--worker-reuse-feasibility)
+asks whether repeated independent products justify retaining workers.
+Study a single caller that owns a fixed team for a sequence of synchronous
+Double products. No shared scheduler, public API or change to the default.
+
+## Phase 1 protocol fixed before timing
+
+- Compare `MultiplyBlockedInto` (serial), the current `MultiplyParallelInto`
+  (new threads per call) and a benchmark-only dispatch of that same call
+  to retained helpers. Preserve all validation, row boundaries, caller
+  participation, floating-point controls, work limits and arithmetic.
+  Count the caller as one worker. Record requested and effective counts.
+- Use 1, 2, 4 and 8 requested workers on 32³ (serial fallback), 64³ (at
+  most two), 127×129×65 (uneven rows and tail), 128³ and 256³. Alternate
+  two prepared input pairs with distinct outputs. Poison the destination
+  and compare every result bit with `MultiplyInto` outside the timer.
+- Run FPC 3.2.2 -O3 portable and native AVX2 builds on Linux x86-64 and
+  Win64. Report the local VM separately. Use a monotonic timer. Record
+  creation through worker readiness, the first call per case, seven warm
+  paired samples with rotating call order, and teardown through final join.
+  Repeat in three independent processes. Report throughput and the estimated
+  number of calls to repay setup, first call and teardown against both
+  alternatives. Flag warm median regressions over 5%. Keep the raw data.
+- For a given build, shape and requested count with multiple effective
+  workers, require a median paired gain of at least 1.15× over new threads
+  and 1.05× over serial in the same process. Require at least two of three
+  processes on **each** hosted target for a common case to justify Phase 2.
+  Qualify only winning cases. A faster dispatch alone is insufficient.
+  Retain the serial and fresh-thread options regardless of outcome.
+- Require deterministic results under changing rounding modes and active
+  counts, no leaked heap blocks or live helpers after shutdown, safe
+  partial startup failure, cancellation before and during work, first
+  exception by partition order after draining all workers, and successful
+  reuse after failure. Use bounded subprocess timeouts and a checked build.
+  Cancellation is cooperative. Discard partial output on cancellation.
+  Any safety failure blocks adoption regardless of speed.
