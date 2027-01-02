@@ -56,6 +56,7 @@ jobs:
             fpc -B -O3 -FcUTF8 -Fusrc -Futests -FU"$out" -FE"$out" \
               "${flags[@]}" tests/TestRunner.lpr
             "$out/TestRunner" --suite=TParallelMultiplyTest --format=plain
+            "$out/TestRunner" --suite=TDoubleTeamTest --format=plain
           done
 
       - name: Build and run examples
@@ -216,6 +217,8 @@ jobs:
                 "-dMFP_DENSE_$isa" '-dMFP_TEST_SIMD' 'tests/TestRunner.lpr'
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
               & "./$out/TestRunner.exe" '--suite=TParallelMultiplyTest' '--format=plain'
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+              & "./$out/TestRunner.exe" '--suite=TDoubleTeamTest' '--format=plain'
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             }
           }

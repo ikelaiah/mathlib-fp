@@ -36,7 +36,10 @@ with reusable destinations and faster channel calibration.
 [Version 2.33.0](releases/2.33.0/release-notes.md) adds
 [opt-in AVX2 Double products](guides/domains/portable-performance.md#opt-in-avx2-double-multiplication).
 
-Consult the [2.33.0 API reference](reference/api/reference-2.33.0.md),
+[Version 2.34.0](releases/2.34.0/release-notes.md) adds
+[reusable Double workers](guides/domains/portable-performance.md#reuse-workers-for-double-products).
+
+Consult the [2.34.0 API reference](reference/api/reference-2.34.0.md),
 [capability inventory](reference/capabilities.md),
 [support matrix](project/support.md), and
 [API conventions](reference/api/conventions-2.0.md).

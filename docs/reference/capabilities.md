@@ -96,8 +96,8 @@ Version 2.19.0 adds an opt-in kernel for existing dense calls and keeps the
 Version 2.17.0 added exact integer
 and rational arithmetic. The library retains opt-in parallel dense multiplication
 for all four scalar kinds with bitwise agreement with the serial blocked
-kernel. Qualification status is recorded in the
-[release report](../releases/2.33.0/qualification.md). It retains
+kernel. [Caller-owned worker teams](../guides/domains/portable-performance.md#reuse-workers-for-double-products) support Double products only. Qualification status is recorded in the
+[release report](../releases/2.34.0/qualification.md). It retains
 GLM/PLS prediction persistence, frequency-weighted offset/exposure GLMs, grouped and chronological validation,
 PLS1 regression, stable SOS IIR filtering and reusable spectral processing.
 Sparse direct solving now includes a

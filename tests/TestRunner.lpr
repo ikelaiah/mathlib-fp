@@ -25,6 +25,7 @@ uses
   , TestMultiAxis
   , TestDenseDecompositions
   , TestParallelMultiply
+  , TestDoubleTeam
   , TestSparseMatrices
   , TestIterativeSolvers
   , TestStructuredSolvers

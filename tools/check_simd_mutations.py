@@ -54,7 +54,7 @@ def check_case(compiler, work, name, source, needle, replacement, fallback, avx2
     # Copy all files into the same fresh directory for each build.
     with tempfile.TemporaryDirectory(dir=work) as tmp:
         tree = Path(tmp)
-        for filename in (UNIT, PAIR, QUAD):
+        for filename in (UNIT, PAIR, QUAD, "AlgebraLib.DenseTeam.inc"):
             shutil.copyfile(ROOT / "src" / filename, tree / filename)
         if source:
             path = tree / source

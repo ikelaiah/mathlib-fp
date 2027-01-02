@@ -193,6 +193,28 @@ procedure MultiplyAutoInto(const A, B, Destination:
 function SelectedMultiplyPath(const Rows, InnerDimension,
   Columns: SizeInt): TDenseMultiplyPath;
 
+type
+  EDenseMultiplyCancelled = class(EDenseMatrixError);
+
+  { Caller-owned synchronous Double products. Create with 1..64 workers
+    including the caller. WorkerCount is the available capacity, one without
+    a thread manager. Only Cancel may race a call. Free after all users exit.
+    On cancellation or arithmetic failure discard a direct destination. }
+  TDenseDoubleTeam = class
+  private
+    FState: TObject;
+    FWorkerCount: SizeInt;
+    FPhase: LongInt;
+  public
+    constructor Create(const Workers: SizeInt);
+    destructor Destroy; override;
+    procedure MultiplyInto(const A, B, Destination: IDenseDoubleMatrix;
+      const BlockSize: SizeInt = DENSE_MULTIPLY_BLOCK_SIZE);
+    { True only for the first accepted request during the current call. }
+    function Cancel: Boolean;
+    property WorkerCount: SizeInt read FWorkerCount;
+  end;
+
 { Opt-in parallel blocked multiplication. The caller chooses WorkerCount in
   1..DENSE_PARALLEL_MAX_WORKERS; ordinary multiply calls never start threads.
   Output rows are partitioned across EffectiveMultiplyWorkers workers, the
@@ -1900,7 +1922,10 @@ begin
     specialize CopyMatrix<Single>(Context.Work, Destination);
 end;
 
-procedure MultiplyParallelInto(const A, B, Destination: IDenseDoubleMatrix;
+{$i AlgebraLib.DenseTeam.inc}
+
+procedure ParallelDoubleProduct(const Team: TDenseDoubleTeam;
+  const A, B, Destination: IDenseDoubleMatrix;
   const WorkerCount: SizeInt; const BlockSize: SizeInt);
 const
   Operation = 'MultiplyParallelInto(double)';
@@ -1925,10 +1950,37 @@ begin
     Context.Work := TDenseDoubleMatrix.Zeros(A.Rows, B.Cols)
   else
     Context.Work := Destination;
-  RunRowPartitions(@DoubleRowsKernel, @Context, A.Rows,
-    EffectiveMultiplyWorkers(A.Rows, A.Cols, B.Cols, WorkerCount));
+  if Team = nil then
+    RunRowPartitions(@DoubleRowsKernel, @Context, A.Rows,
+      EffectiveMultiplyWorkers(A.Rows, A.Cols, B.Cols, WorkerCount))
+  else
+  begin
+    TDoubleTeamState(Team.FState).Execute(Context,
+      EffectiveMultiplyWorkers(A.Rows, A.Cols, B.Cols, WorkerCount));
+    { Linearize cancellation before publishing an aliased result. }
+    if InterlockedCompareExchange(Team.FPhase, tpPublishing, tpRunning) = tpCancelled then
+      raise EDenseMultiplyCancelled.Create('Double product cancelled');
+  end;
   if Context.Work <> Destination then
     specialize CopyMatrix<Double>(Context.Work, Destination);
+end;
+
+procedure MultiplyParallelInto(const A, B, Destination: IDenseDoubleMatrix;
+  const WorkerCount: SizeInt; const BlockSize: SizeInt);
+begin
+  ParallelDoubleProduct(nil, A, B, Destination, WorkerCount, BlockSize);
+end;
+
+procedure TDenseDoubleTeam.MultiplyInto(const A, B, Destination: IDenseDoubleMatrix;
+  const BlockSize: SizeInt);
+begin
+  if InterlockedCompareExchange(FPhase, tpRunning, tpIdle) <> tpIdle then
+    raise EDenseMatrixError.Create('Double team is already in use');
+  try
+    ParallelDoubleProduct(Self, A, B, Destination, FWorkerCount, BlockSize);
+  finally
+    InterlockedExchange(FPhase, tpIdle);
+  end;
 end;
 
 procedure MultiplyParallelInto(const A, B, Destination:

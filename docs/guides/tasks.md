@@ -31,6 +31,7 @@ If a task is not supported by a documented entry point, it is marked
 | Convert channel-first data to trial matrices (2.28.0) | `AlgebraLib.NDArrays` | [Reorder array axes](domains/algebra.md#reorder-array-axes) | [`64_reorder_trials.pas`](../../examples/64_reorder_trials.pas) |
 | Estimate one baseline per channel across trials (2.29.0) | `AlgebraLib.NDArrays` | [Reduce multiple axes](domains/algebra.md#reduce-multiple-axes) | [`65_channel_statistics.pas`](../../examples/65_channel_statistics.pas) |
 | Read a sensor from an interleaved recording | `AlgebraLib.Vectors` | [Read interleaved channels](domains/algebra.md#read-interleaved-channels) | [`67_strided_channels.pas`](../../examples/67_strided_channels.pas) |
+| Apply gains to many batches with one worker team | `AlgebraLib.DenseKernels` | [Reuse workers](domains/portable-performance.md#reuse-workers-for-double-products) | [`68_reuse_workers.pas`](../../examples/68_reuse_workers.pas) |
 | Report power and RMS voltage | `AlgebraLib.Vectors` | [Transform real vectors](domains/algebra.md#transform-real-vectors) | [`66_vector_transforms.pas`](../../examples/66_vector_transforms.pas) |
 | Solve a square dense system `A*X = B` | `AlgebraLib.DenseSolvers` | `Solve(A, B)` | [`15_typed_dense_solve.pas`](../../examples/15_typed_dense_solve.pas) |
 | Fit a tall model by least squares | `AlgebraLib.DenseDecompositions` | `LeastSquares(A, B, Info)` | [`16_dense_solver_selection.pas`](../../examples/16_dense_solver_selection.pas) |
