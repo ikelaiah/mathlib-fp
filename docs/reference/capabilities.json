@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "release": "2.33.0",
+  "release": "2.34.0",
   "support_matrix": "docs/project/support.md",
   "portability_evidence": "docs/releases/1.9.6/portability-evidence.json",
   "migration_rehearsal": "docs/releases/1.9.7/migration-rehearsal.json",
@@ -317,6 +317,7 @@
       "family": "dense_parallel_multiplication",
       "unit": "AlgebraLib.DenseKernels",
       "entry_points": [
+        "TDenseDoubleTeam",
         "MultiplyParallelInto",
         "EffectiveMultiplyWorkers",
         "DenseThreadingAvailable",
@@ -343,6 +344,7 @@
       "limitations": [
         "opt-in caller-chosen worker count 1..64; ordinary calls stay serial",
         "Unix programs need a thread manager such as cthreads, otherwise one worker",
+        "reusable worker teams support Double products only",
         "multiplication only; LU, Cholesky and FFT remain serial"
       ]
     },

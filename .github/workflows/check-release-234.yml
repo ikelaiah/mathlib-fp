@@ -1,4 +1,4 @@
-name: Check worker batches integrated
+name: Verify 2.34 AVX2 Lazarus package consumer on Win64
 on:
   push:
     branches: ['verify/batches-234']
@@ -15,7 +15,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
         with:
-          ref: 784a0a486931e950264b87e5577e64dc219e67fc
+          ref: b4cd482236bff8ae1a8043cc6ada7e315ec18e54
           persist-credentials: false
 
       - name: Install Lazarus 4.8 and Free Pascal 3.2.2
@@ -50,68 +50,36 @@ jobs:
             "FPC_WIN64=$fpc"
             "LAZBUILD_WIN64=$lazbuild"
           ) | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-
-      - name: Check and time Win64
+      - name: Build and run Example 68 through a clean Lazarus package link
         shell: pwsh
         run: |
-          Write-Host "::notice::CPU $((Get-CimInstance Win32_Processor | Select-Object -First 1).Name)"
+          $pcp = Join-Path $env:RUNNER_TEMP 'profile'
+          $dir = Join-Path $env:RUNNER_TEMP 'consumer'
+          New-Item -ItemType Directory -Path $pcp,$dir | Out-Null
+          $pkg = (Resolve-Path packages/lazarus/mathlib_fp.lpk).Path
+          $config = [IO.File]::ReadAllText($pkg)
+          if (-not $config.Contains('CustomOptions Value="-FcUTF8"')) { throw 'expected package options' }
+          [IO.File]::WriteAllText($pkg,$config.Replace('CustomOptions Value="-FcUTF8"', 'CustomOptions Value="-FcUTF8 -dMFP_DENSE_AVX2"'))
+          & $env:LAZBUILD_WIN64 "--pcp=$pcp" --add-package-link $pkg
+          if ($LASTEXITCODE -ne 0) { throw "package link failed" }
+          Copy-Item examples/68_reuse_workers.pas "$dir/ReuseWorkers.lpr"
+          Set-Location $dir
           @'
-          import hashlib, platform, os, subprocess, sys, zlib, base64
-          from pathlib import Path
-          print('Host',platform.platform(),os.cpu_count(),platform.processor())
-          out=Path('build-temp/workers/samples.csv')
-          p=subprocess.run([sys.executable,'-u','benchmarks/worker_batches.py','--compiler',os.environ.get('FPC_WIN64','fpc')],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
-          print(p.stdout)
-          if p.returncode:
-              print('::error::'+p.stdout[-2800:].replace('\n',' | '))
-              sys.exit(1)
-          print('::notice::Batch '+p.stdout.replace('\n',' | '))
-          print('::notice::Verified',len(out.read_bytes().splitlines())-1,'samples on',platform.platform(),os.cpu_count(),'CPUs')
-          data=out.read_bytes()
-          print('::notice::SHA256 '+hashlib.sha256(data).hexdigest())
-          encoded=base64.b64encode(zlib.compress(data)).decode()
-          for start in range(0,len(encoded),3950):
-              print('::notice::Data',start,encoded[start:start+3950])
-          '@ | python -
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: worker-samples-win64
-          path: build-temp/workers/samples.csv
-          if-no-files-found: error
-  linux:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 35
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: 784a0a486931e950264b87e5577e64dc219e67fc
-          persist-credentials: false
-      - name: Check and time Linux
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y fp-compiler fp-units-fcl
-          echo "::notice::CPU $(grep -m1 'model name' /proc/cpuinfo)"
-          python3 - <<'PYCODE'
-          import hashlib, platform, os, subprocess, sys, zlib, base64
-          from pathlib import Path
-          print('Host',platform.platform(),os.cpu_count(),platform.processor())
-          out=Path('build-temp/workers/samples.csv')
-          p=subprocess.run([sys.executable,'-u','benchmarks/worker_batches.py','--compiler',os.environ.get('FPC_WIN64','fpc')],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
-          print(p.stdout)
-          if p.returncode:
-              print('::error::'+p.stdout[-2800:].replace('\n',' | '))
-              sys.exit(1)
-          print('::notice::Batch '+p.stdout.replace('\n',' | '))
-          print('::notice::Verified',len(out.read_bytes().splitlines())-1,'samples on',platform.platform(),os.cpu_count(),'CPUs')
-          data=out.read_bytes()
-          print('::notice::SHA256 '+hashlib.sha256(data).hexdigest())
-          encoded=base64.b64encode(zlib.compress(data)).decode()
-          for start in range(0,len(encoded),3950):
-              print('::notice::Data',start,encoded[start:start+3950])
-          PYCODE
+          <?xml version="1.0" encoding="UTF-8"?>
+          <CONFIG>
+            <ProjectOptions>
+              <Version Value="12"/>
+              <General><MainUnit Value="0"/><Title Value="ReuseWorkers"/></General>
+              <RequiredPackages Count="1"><Item1><PackageName Value="mathlib_fp"/></Item1></RequiredPackages>
+              <Units Count="1"><Unit0><Filename Value="ReuseWorkers.lpr"/><IsPartOfProject Value="True"/></Unit0></Units>
+            </ProjectOptions>
+            <CompilerOptions><Version Value="11"/><Target><Filename Value="ReuseWorkers"/></Target><Other><CustomOptions Value="-dMFP_DENSE_AVX2"/></Other></CompilerOptions>
+          </CONFIG>
+          '@ | Set-Content -Encoding utf8 ReuseWorkers.lpi
+          & $env:LAZBUILD_WIN64 "--pcp=$pcp" --build-all ReuseWorkers.lpi
+          if ($LASTEXITCODE -ne 0) { throw "consumer build failed" }
+          $result = @(& ./ReuseWorkers.exe)
+          if ($LASTEXITCODE -ne 0) { throw "Matrix example failed" }
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: worker-samples-linux
-          path: build-temp/workers/samples.csv
-          if-no-files-found: error
+          if ($result[-1] -cne 'Worker reuse: success' -or $result[0] -notmatch '1024') { throw 'consumer mismatch' }
+          Write-Host "::notice::Clean Lazarus AVX2 package consumer $result"

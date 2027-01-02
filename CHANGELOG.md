@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [2.34.0] - Release candidate
+
+### Added
+
+- Reuse a caller-owned [`TDenseDoubleTeam`](docs/guides/domains/portable-performance.md#reuse-workers-for-double-products)
+  across synchronous Double matrix products. `Cancel` requests a cooperative
+  stop. Existing multiplication calls and build defaults are unchanged.
+- [Example 68](examples/68_reuse_workers.pas) applies gains to eight batches
+  with one team. See [whole-batch timings](benchmarks/worker-batches-2.34.md)
+  for the cost of starting and closing a team.
+
 ## [2.33.0] - 2027-01-01
 
 ### Added
