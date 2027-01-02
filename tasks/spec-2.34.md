@@ -36,3 +36,19 @@ Double products. No shared scheduler, public API or change to the default.
   reuse after failure. Use bounded subprocess timeouts and a checked build.
   Cancellation is cooperative. Discard partial output on cancellation.
   Any safety failure blocks adoption regardless of speed.
+
+## Phase 1 decision
+
+**Proceed to Phase 2 design with a narrow scope.** The
+[hosted measurements](../benchmarks/workers-2.34.md) support studying
+caller-owned reuse for repeated AVX2 Double matrix products. The two
+common cases used eight workers on four logical CPUs. Smaller teams
+substantially reduce the cost of starting fresh workers, particularly
+on Linux. Keep the portable default and the existing selection policy.
+
+Before committing to public signatures, time end-to-end batches against
+the fastest existing serial or fresh-thread choice. Include short batches
+that cannot repay setup. Measure memory retained between calls. Specify
+whether cancellation can interrupt a product, which writes are observable
+and when borrowed matrix storage is released. The study allows a partial
+output and tests cooperative cancellation at the scheduler boundary.
