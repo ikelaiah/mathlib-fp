@@ -494,6 +494,14 @@
         "Products checked = 8"
       ],
       "final_line": "Worker reuse: success"
+    },
+    {
+      "path": "examples/69_repeated_solves.pas",
+      "contains": [
+        "First two loads, second displacement = 2, -2",
+        "Later displacement = 2, 1"
+      ],
+      "final_line": "Repeated solves: success"
     }
   ]
 }

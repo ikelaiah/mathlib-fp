@@ -8,7 +8,7 @@ uses
   Classes, SysUtils, Math, fpcunit, testregistry,
   MathBase.SharedTypes, MathBase.Complex, AlgebraLib.Matrices,
   AlgebraLib.DenseMatrices, AlgebraLib.DenseKernels,
-  AlgebraLib.DenseSolvers;
+  AlgebraLib.DenseDecompositions, AlgebraLib.DenseSolvers;
 
 type
   TDenseMatrixTest = class(TTestCase)
@@ -19,6 +19,8 @@ type
     procedure TestSingleAndComplexOperationParity;
     procedure TestEmptyOddAndExtremeMultiply;
     procedure TestLUSolveAndReuse;
+    procedure TestRepeatedSolveParity;
+    procedure TestRepeatedSolveOwnershipAndErrors;
     procedure TestSingleAndComplexSolve;
     procedure TestCholesky;
     procedure TestValidationLeavesDestinationUnchanged;
@@ -305,6 +307,174 @@ begin
   AssertEquals('factor reuse rhs 1', 1.0, MultiX[0, 0], 1E-13);
   AssertEquals('factor reuse rhs 2', 2.0, MultiX[0, 1], 1E-13);
   AssertTrue('factor diagnostic is finite', Factor.PivotRatio > 0.0);
+end;
+
+{ A normal view clones into contiguous storage. Also exercise a caller
+  implementation whose Clone returns a writable, padded rectangle. }
+type
+  TPaddedRHS = class(TInterfacedObject, IDenseDoubleMatrix)
+    Values: IDenseDoubleMatrix;
+    function GetRows: SizeInt;
+    function GetCols: SizeInt;
+    function GetValue(const Row, Col: SizeInt): Double;
+    procedure SetValue(const Row, Col: SizeInt; const Value: Double);
+    function GetIsContiguous: Boolean;
+    function GetDataPointer: Pointer;
+    function GetStorageIdentity: Pointer;
+    function Clone: IDenseDoubleMatrix;
+    function View(const R, C, M, N: SizeInt): IDenseDoubleMatrix;
+    function RowView(const R: SizeInt): IDenseDoubleMatrix;
+    function ColumnView(const C: SizeInt): IDenseDoubleMatrix;
+    function DiagonalView(const D: SizeInt): IDenseDoubleMatrix;
+  end;
+
+function TPaddedRHS.GetRows: SizeInt; begin Result := Values.Rows; end;
+function TPaddedRHS.GetCols: SizeInt; begin Result := Values.Cols; end;
+function TPaddedRHS.GetIsContiguous: Boolean; begin Result := False; end;
+function TPaddedRHS.GetDataPointer: Pointer; begin Result := nil; end;
+function TPaddedRHS.GetStorageIdentity: Pointer; begin Result := Values.StorageIdentity; end;
+
+function TPaddedRHS.GetValue(const Row, Col: SizeInt): Double;
+begin
+  Result := Values[Row, Col];
+end;
+
+procedure TPaddedRHS.SetValue(const Row, Col: SizeInt; const Value: Double);
+begin
+  Values[Row, Col] := Value;
+end;
+
+function TPaddedRHS.View(const R, C, M, N: SizeInt): IDenseDoubleMatrix;
+begin
+  Result := Values.View(R, C, M, N);
+end;
+
+function TPaddedRHS.RowView(const R: SizeInt): IDenseDoubleMatrix;
+begin
+  Result := Values.RowView(R);
+end;
+
+function TPaddedRHS.ColumnView(const C: SizeInt): IDenseDoubleMatrix;
+begin
+  Result := Values.ColumnView(C);
+end;
+
+function TPaddedRHS.DiagonalView(const D: SizeInt): IDenseDoubleMatrix;
+begin
+  Result := Values.DiagonalView(D);
+end;
+
+function TPaddedRHS.Clone: IDenseDoubleMatrix;
+var
+  I, J: SizeInt;
+begin
+  Result := TDenseDoubleMatrix.Zeros(GetRows, GetCols + 2).View(0, 1, GetRows, GetCols);
+  for I := 0 to GetRows - 1 do
+    for J := 0 to GetCols - 1 do Result[I, J] := Values[I, J];
+end;
+
+procedure TDenseMatrixTest.TestRepeatedSolveParity;
+var
+  A, P, B, RHS, Direct, Reference: IDenseDoubleMatrix;
+  LU: IDenseDoubleLU;
+  Chol: IDenseDoubleCholesky;
+  Wrapper: TPaddedRHS;
+  Mode, Saved: TFPURoundingMode;
+  I, J: Integer;
+  Left, Right: Double;
+  SPD: Boolean;
+begin
+  A := TDenseDoubleMatrix.Zeros(7, 9).View(0, 1, 7, 7);
+  P := TDenseDoubleMatrix.Zeros(7, 7);
+  B := TDenseDoubleMatrix.Zeros(7, 5).View(0, 1, 7, 3);
+  for I := 0 to 6 do
+  begin
+    for J := 0 to 6 do
+    begin
+      if I = J then A[I, J] := 10 + I
+      else A[I, J] := ((I + J) mod 5 - 2) / 7;
+      P[(I + 2) mod 7, J] := A[I, J];
+    end;
+    for J := 0 to 2 do B[I, J] := (I * 3 - J * 5) / 11;
+  end;
+  Wrapper := TPaddedRHS.Create;
+  RHS := Wrapper;
+  Wrapper.Values := B;
+  LU := FactorLU(P);
+  Chol := FactorCholesky(A);
+  Saved := GetRoundMode;
+  try
+    for Mode := Low(TFPURoundingMode) to High(TFPURoundingMode) do
+    begin
+      SetRoundMode(Mode);
+      for SPD := False to True do
+      begin
+        if SPD then
+        begin
+          Direct := Chol.Solve(B);
+          Reference := Chol.Solve(RHS);
+        end
+        else
+        begin
+          Direct := LU.Solve(B);
+          Reference := LU.Solve(RHS);
+        end;
+        AssertTrue(Direct.IsContiguous);
+        AssertFalse(Reference.IsContiguous);
+        for I := 0 to 6 do
+          for J := 0 to 2 do
+          begin
+            Left := Direct[I, J];
+            Right := Reference[I, J];
+            AssertTrue('substitution changed bits', CompareMem(@Left, @Right, SizeOf(Double)));
+          end;
+        AssertTrue(GetRoundMode = Mode);
+      end;
+    end;
+  finally
+    SetRoundMode(Saved);
+  end;
+end;
+
+procedure TDenseMatrixTest.TestRepeatedSolveOwnershipAndErrors;
+var
+  A, B, X, Y: IDenseDoubleMatrix;
+  LU: IDenseDoubleLU;
+  Chol: IDenseDoubleCholesky;
+  Info: TDenseSolveDiagnostics;
+  SPD: Boolean;
+begin
+  A := TDenseDoubleMatrix.FromValues(2, 2, [2.0, 3.0, 3.0, 8.0]);
+  B := TDenseDoubleMatrix.FromValues(2, 2, [5.0, 7.0, 11.0, 14.0]);
+  LU := FactorLU(A);
+  Chol := FactorCholesky(A);
+  A[0, 0] := 0;
+  for SPD := False to True do
+  begin
+    B[1, 1] := NaN;
+    try
+      if SPD then Chol.Solve(B) else LU.Solve(B);
+      Fail('nonfinite last entry accepted');
+    except on EDenseMatrixError do ; end;
+    AssertEquals(5.0, B[0, 0], 0.0);
+    B[1, 1] := 14;
+    if SPD then X := Chol.SolveWithInfo(B, Info)
+    else X := LU.SolveWithInfo(B, Info);
+    AssertTrue(Info.BackwardError < 1E-14);
+    AssertEquals(2.0, X[0, 1], 1E-13);
+    X[0, 1] := -1;
+    if SPD then Y := Chol.Solve(B) else Y := LU.Solve(B);
+    AssertEquals(2.0, Y[0, 1], 1E-13);
+    AssertEquals(7.0, B[0, 1], 0.0);
+    AssertTrue(X.StorageIdentity <> Y.StorageIdentity);
+  end;
+  B := TDenseDoubleMatrix.Zeros(2, 0);
+  AssertEquals(0, LU.Solve(B).Cols);
+  AssertEquals(0, Chol.Solve(B).Cols);
+  A := TDenseDoubleMatrix.Zeros(0, 0);
+  B := TDenseDoubleMatrix.Zeros(0, 3);
+  AssertEquals(3, FactorLU(A).Solve(B).Cols);
+  AssertEquals(3, FactorCholesky(A).Solve(B).Cols);
 end;
 
 procedure TDenseMatrixTest.TestSingleAndComplexSolve;

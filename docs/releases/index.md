@@ -2,7 +2,15 @@
 
 Release notes, qualification records, audits, manifests, and machine-readable evidence are grouped by release.
 
-## 2.34.0 — current stable release
+## 2.35.0 — current stable release
+
+- [Release notes](2.35.0/release-notes.md) and [review notes](2.35.0/pr-notes.md)
+- [Qualification](2.35.0/qualification.md) and [repeated solves workflow](2.35.0/workflow-qualification.md)
+- [API reference](../reference/api/reference-2.35.0.md) and [snapshot](../reference/api/public-api-2.35.0.json)
+- [Numerical catalogue](2.35.0/numerical-evidence.json) and [provenance](2.35.0/numerical-evidence-provenance.md)
+- [Performance contract](2.35.0/performance-evidence.json) and [solve study](../../benchmarks/repeated-solves-2.35.md)
+
+## 2.34.0 — Reusable Double workers
 
 - [Release notes](2.34.0/release-notes.md) and [review notes](2.34.0/pr-notes.md)
 - [Qualification](2.34.0/qualification.md) and [worker workflow](2.34.0/workflow-qualification.md)

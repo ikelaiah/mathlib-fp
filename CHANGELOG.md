@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [2.35.0] - 2027-01-02
+
+### Changed
+
+- Accelerate substitution in dense Double LU and Cholesky solves on Linux
+  x86-64 and Win64. Keep the same scalar order, diagnostics and fresh results.
+  [Example 69](examples/69_repeated_solves.pas) reuses a factor for changing
+  loads. See the [measured costs](benchmarks/repeated-solves-2.35.md).
+
 ## [2.34.0] - 2027-01-02
 
 ### Added

@@ -589,6 +589,55 @@ begin
     Result[I] := FPermutation[I];
 end;
 
+{$if defined(CPUX86_64) and (defined(WIN64) or defined(LINUX))}
+{$define DENSE_DOUBLE_SUBSTITUTION}
+{ The factor and the cloned right-hand side stay alive throughout
+  substitution. Preserve the scalar loop order and each row's rounding. }
+generic function TryDoubleSubstitution<T>(const Factor, X: specialize IDenseMatrix<T>;
+  Cholesky: Boolean): Boolean;
+var
+  F, Y: PDouble;
+  N, Width, FirstRow, I, J, K: SizeInt;
+  Sum: Double;
+begin
+  Result := False;
+  if TypeInfo(T) <> TypeInfo(Double) then Exit;
+  if not (Factor.IsContiguous and X.IsContiguous) then Exit;
+  N := Factor.Rows;
+  Width := X.Cols;
+  if (Factor.Cols <> N) or (X.Rows <> N) or (N = 0) or (Width = 0) then Exit;
+  F := Factor.DataPointer;
+  Y := X.DataPointer;
+  if (F = nil) or (Y = nil) then Exit;
+  { LU has a unit lower triangle. Cholesky uses L and its transpose. }
+  if Cholesky then FirstRow := 0 else FirstRow := 1;
+  for I := FirstRow to N - 1 do
+    for J := 0 to Width - 1 do
+    begin
+      Sum := Y[I * Width + J];
+      for K := 0 to I - 1 do
+        Sum := Sum - F[I * N + K] * Y[K * Width + J];
+      if Cholesky then Sum := Sum / F[I * N + I];
+      Y[I * Width + J] := Sum;
+    end;
+  for I := N - 1 downto 0 do
+    for J := 0 to Width - 1 do
+    begin
+      Sum := Y[I * Width + J];
+      if Cholesky then
+      begin
+        for K := I + 1 to N - 1 do
+          Sum := Sum - F[K * N + I] * Y[K * Width + J];
+      end
+      else
+        for K := I + 1 to N - 1 do
+          Sum := Sum - F[I * N + K] * Y[K * Width + J];
+      Y[I * Width + J] := Sum / F[I * N + I];
+    end;
+  Result := True;
+end;
+{$endif}
+
 function TDenseLUImpl.Solve(const B: specialize IDenseMatrix<T>):
   specialize IDenseMatrix<T>;
 var
@@ -618,6 +667,9 @@ begin
         Result[PivotRow, J] := Temp;
       end;
   end;
+  {$ifdef DENSE_DOUBLE_SUBSTITUTION}
+  if specialize TryDoubleSubstitution<T>(FCombined, Result, False) then Exit;
+  {$endif}
   for I := 1 to FSize - 1 do
     for J := 0 to B.Cols - 1 do
     begin
@@ -757,6 +809,9 @@ begin
           'Cholesky Solve: right-hand-side element [%d,%d] must be finite.',
           [I, J]);
   Result := B.Clone;
+  {$ifdef DENSE_DOUBLE_SUBSTITUTION}
+  if specialize TryDoubleSubstitution<T>(FFactor, Result, True) then Exit;
+  {$endif}
   for I := 0 to FSize - 1 do
     for J := 0 to B.Cols - 1 do
     begin

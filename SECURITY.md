@@ -4,6 +4,7 @@
 
 | Version | Supported |
 | ------- | --------- |
+| 2.35.x | :white_check_mark: |
 | 2.34.x | :white_check_mark: |
 | 2.33.x | :white_check_mark: |
 | 2.32.x | :white_check_mark: |
@@ -46,8 +47,8 @@
 
 Each minor release line is supported for security fixes from its release date
 until the earlier of one year or six months after the next minor release line
-is published. The 2.33.x line is supported through 2027-07-02,
-six months after the 2.34.0 release on 2027-01-02.
+is published. The 2.33.x and 2.34.x lines are supported through 2027-07-02,
+six months after their respective successors were published on 2027-01-02.
 The 2.29.x, 2.30.x, 2.31.x and 2.32.x lines are supported
 through 2027-07-01, six months after their respective successors
 were released on 2027-01-01.

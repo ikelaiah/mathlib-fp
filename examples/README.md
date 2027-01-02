@@ -81,6 +81,7 @@ closest to your project. For a shorter task-first route, use the
 | [`66_vector_transforms.pas`](66_vector_transforms.pas) | AlgebraLib | [Calibrate power readings](../docs/guides/domains/algebra.md#transform-real-vectors) and keep the previous log report on invalid input |
 | [`67_strided_channels.pas`](67_strided_channels.pas) | AlgebraLib | [Read the middle sensor](../docs/guides/domains/algebra.md#read-interleaved-channels) and scale its readings into a reusable buffer |
 | [`68_reuse_workers.pas`](68_reuse_workers.pas) | AlgebraLib | [Reuse workers for Double products](../docs/guides/domains/portable-performance.md#reuse-workers-for-double-products) across eight batches |
+| [`69_repeated_solves.pas`](69_repeated_solves.pas) | AlgebraLib | [Reuse a Cholesky factor](../docs/guides/domains/dense-linear-algebra.md#solve-repeated-systems) across changing loads |
 
 ## Build and run
 

@@ -65,8 +65,8 @@ version is
 | Reduction or stable magnitude | `Sum`, `Dot`, `DotConjugate`, `Norm2` | None |
 | Apply a scalar function | `Apply(A, Callback)` / `ApplyInto` | Result / alias-safe temporary |
 | Solve once | `Solve(A, B)` | LU factor plus result |
-| Solve repeatedly | `FactorLU(A).Solve(B)` | Factor once, result per solve |
-| Symmetric/Hermitian positive-definite solve | `FactorCholesky(A).Solve(B)` | Factor once, result per solve |
+| Solve repeatedly | `F := FactorLU(A)`, then `F.Solve(B)` | [Reuse the factor](dense-linear-algebra.md#solve-repeated-systems), result per solve |
+| Symmetric/Hermitian positive-definite solve | `F := FactorCholesky(A)`, then `F.Solve(B)` | Factor once, result per solve |
 | Least squares, minimum norm, or full symmetric/Hermitian eigen | See the [dense solver-selection guide](dense-linear-algebra.md#choose-a-dense-solver) | Reusable typed factors |
 | Use the old API | `FromIMatrix`, `ToIMatrix` | Explicit deep copy |
 
